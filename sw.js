@@ -1,7 +1,9 @@
-const cacheName='oboi-v4.0'
+const cacheName='oboi-v4.1'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(['./','./index.html','./icon.svg','./app.webmanifest'])
+ // Optional artwork must never block installation.
+ await cache.add('./guests.json').catch(()=>{})
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -14,6 +16,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
  const cache=await caches.open(cacheName)
  const key=req.mode==='navigate'?self.registration.scope:u.href
+ if(u.pathname.endsWith("/guests.json")){const hit=await cache.match(key);if(hit)return hit}
  try{
  const res=await fetch(req)
  if(res.ok&&(!req.mode||req.mode!=='navigate'||res.headers.get('content-type')?.includes('text/html')))await cache.put(key,res.clone())
