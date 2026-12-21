@@ -414,23 +414,6 @@
    segment(ux,uy,elbowX,elbowY,10,8,color)
    segment(elbowX,elbowY,hx,hy,8,7+7*depth,'#d9bce9')
  }
- // Render the scenery on a separate coarse grid so backgrounds recede behind the cast.
- const scenery=document.createElement('canvas'),sky=scenery.getContext('2d')
- function backdrop(i,t,X,Y){
-   const w=Math.round(rush.width*.58),h=Math.round(rush.height*.58)
-   if(scenery.width!==w||scenery.height!==h){scenery.width=w;scenery.height=h}
-   const actor=c;c=sky
-   try{
-     c.setTransform(w/(2*X),0,0,h/(2*Y),w/2,h/2)
-     c.save()
-     const pan=sin(t*tau)*5
-     c.translate(pan,4*cos(t*tau));c.scale(1.09,1.09)
-     cinematicBackground(i,t,X,Y);c.restore()
-     c.fillStyle=halo(0,-26,max(Y*.96,X*.82),'#19173229','#16132c70','#0e0e24dc')
-     c.fillRect(-X,-Y,2*X,2*Y)
-   }finally{c=actor}
-   c.imageSmoothingEnabled=false;c.drawImage(scenery,-X,-Y,X*2,Y*2)
- }
  function pounce(t){
    if(!rush.isConnected)document.body.append(rush)
    const W=rush.clientWidth,H=rush.clientHeight
@@ -968,382 +951,252 @@
      }
    })
  }
- // Original mini-cinematics, made from the same faceted kitten geometry.
- const palettes=[
-   ['#13192a','#425749','#b9e59c'],['#21122f','#7562b7','#ffc8f4'],
-   ['#15243b','#59628e','#d1dfff'],['#101427','#284f88','#7de6ff'],
-   ['#211633','#553a87','#e3c3ff'],['#19203b','#435585','#a9eaff'],
-   ['#230f32','#69263b','#ff6b92'],['#152036','#2f456b','#82edff']
+ // Full-screen reactions: readable poses, cushioned landings, and paper-cut accents.
+ // The scratch sequence uses its own renderer and never enters this timeline.
+ const scenes=[
+   ['#a8c8a9','#709c88','#e9edb7','#8fa76a'],
+   ['#c5b5e3','#9b8cbf','#f4dd9e','#bc87b6'],
+   ['#c9b9a2','#948da3','#f1e0a9','#a67b83'],
+   ['#a0b7d2','#808fb8','#ded9f3','#6e82a5'],
+   ['#c6aed3','#9c83b2','#f4d294','#ad7fa5'],
+   ['#b2bfd9','#8c9ebd','#f1d4b8','#7d89a9'],
+   ['#c4a4b7','#a583a3','#f2d4ad','#a86d87'],
+   ['#a9c7ce','#83a9b5','#f4dfb2','#7f9fae']
  ]
  function ring(x,y,r,color,width=2,squash=1){
    if(r<=0||width<=0)return
    layer(x,y,0,1,squash,()=>{const p=new Path2D();p.arc(0,0,r,0,tau);shape(p,color,width)})
  }
- function arc(x,y,r,from,to,color,width){
-   if(r<=0||width<=0)return
-   const p=new Path2D();p.arc(x,y,r,from,to);shape(p,color,width)
+ function leaf(x,y,angle,size,color){
+   layer(x,y,angle,size,size,()=>shape('M0 0 Q-12 -4 -6 -16 Q6 -13 0 0Z',color))
  }
- function energized(x,y,angle,length,color,metal=false){
-   layer(x,y,angle,1,1,()=>{
-     if(metal){
-       shape('M-7 0 L-9 -55 L0 -87 L9 -55 L7 0Z','#aab0c8')
-       shape('M0 -1 V-87 L9 -55 L7 0Z','#828aab')
-     }else{
-       shape('M0 -2 V-'+length,color,11)
-     }
-     shape('M-6 0 H6 V21 H-6Z','#56506e')
-     if(metal){shape('M-16 -2 Q0 5 16 -2','#eac18a',6);oval(0,22,6,5,'#c7a2ef')}
-     else{shape('M-7 1 H7 M-6 16 H6','#cad4e5',3);oval(2,7,2,2,color)}
-   })
- }
- function gate(x,y,angle,color,u){
-   layer(x,y,angle,.56,1,()=>{
-     const r=43*max(.001,u)
-     if(r<.1)return
-     oval(0,0,r,r,halo(0,0,r,'#132137','#253658','#090d25'))
-     for(let k=0;k<3;k++){
-       if(r<=4*k)continue
-       ring(0,0,r-4*k,color+(k?'64':'50'),4.5-k)
-       arc(0,0,r-4*k,k*2+u*5,k*2+u*5+2.7,color,k===0?3:2)
-     }
-   })
- }
- function hero(p){
-   // Feet, torso, arms and face are independent so the costume follows the cat.
-   const {x=0,y=0,tilt=0,size=1,look=0,eyes=1,red=0,zombie=0,sigil=0,
-     suit='#9985df',trim='#e7c2ef',hands=[[-34,55],[34,55]],feet=[[-15,98],[15,98]],
-     costume='',cape=0,prop}=p
-   layer(x,y,tilt,size,size,()=>{
-     if(cape){
-       const end=sin(p.time*14)*13-tilt*54
-       shape('M-24 23 L24 23 Q'+(37+end)+' 62 '+(52+end)+' 89 Q0 79 '+(-48+end)+' 92Z',
-         linear(-30,20,45,95,cape,'#282444'))
-     }
-     catBody({...p,feet,suit,trim,tilt})
-     if(costume==='armor'){
-       shape('M-21 45 L0 38 L21 45 L17 65 L0 75 L-17 65Z','#929bb8')
-       shape('M0 43 V71 M-17 60 L0 67 L17 60','#7887a5',2)
-     }else if(costume==='robe'){
-       shape('M-18 30 L0 61 L18 30 L10 80 H-10Z','#342b50')
-       shape('M-18 32 L0 60 L18 32','#c8b7f4',3)
-       oval(0,60,5,6,'#ad8ebb')
-     }else if(costume==='web'){
-       shape('M-22 40 L0 52 L22 40 M-20 66 L0 52 L20 66 M0 40 V75','#b6c8fe',2)
-       shape('M-8 51 L0 44 L8 51 L0 61Z','#d4edff')
-     }else if(costume==='space'){
-       shape('M-24 47 L24 47 M-16 51 H16 V62 H-16Z','#373350')
-       oval(-7,56,3,3,'#70edff');oval(5,56,3,3,'#da9cff')
-     }
-     const beat=p.time*tau
-     const turn=look*.44+sin(beat*2-.45)*.16-tilt*.54
-     const nod=.11*sin(beat*3-.4)-.06*cos(beat)+.14*(p.duck||0)
-     const lean=.095*sin(beat*2-.62)-tilt*.5
-     const blink=sigil||zombie?1:1-pulse(p.time,.765,.813,.019)
-     layer(3*sin(turn),1.9*sin(beat*3),lean,1,1,()=>{
-     portrait({...p,eyes:eyes*blink,look,red,zombie,sigil},turn,nod)
-     layer(27*sin(turn),29*sin(nod),0,1,1,()=>{
-     if(costume==='armor'){
-       shape('M-52 -11 L-45 -34 L-28 -44 L0 -49 L28 -44 L45 -34 L52 -11 L40 -16 L28 -30 L-28 -30 L-40 -16Z',
-         '#959dbc')
-       shape('M-49 -1 L-47 20 L-35 29 L-32 17 M49 -1 L47 20 L35 29 L32 17','#bed0e6',6)
-       shape('M0 -49 V-31','#514e7c',2)
-     }else if(costume==='robe'){
-       shape('M-47 -28 L-6 -76 L17 -82 L10 -64 L47 -28Z','#64548d')
-       shape('M-51 -28 Q0 -42 51 -28 Q0 -9 -51 -28Z','#67578e')
-       shape('M-21 -48 L24 -42','#c2a8ef',5)
-       oval(9,-48,4,4,'#9278a7')
-     }else if(costume==='web'){
-       // Original violet-and-indigo domino mask; the kitten's normal ears stay visible.
-       const mask='M-52 -8 Q-46 -26 -21 -16 L0 -10 L21 -16 Q46 -26 52 -8 L48 15 Q24 27 0 11 Q-24 27 -48 15Z'
-       shape(mask,linear(-45,-10,45,15,'#6546ac','#34578e','#b152bc'))
-       for(const d of [-1,1])layer(23*d,2,-d*.13,1,1,()=>{
-         shape('M-18 0 Q0 -19 18 -6 Q10 15 -18 0Z','#e7faff')
-         shape('M-18 0 Q0 -19 18 -6 Q10 15 -18 0Z','#272642',3)
-       })
-       shape('M0 -11 V10','#bcdaf7',2)
-     }
-     })
-     })
-     hands.forEach(([hx,hy],j)=>arm(2*j-1,hx,hy,suit))
-     if(prop)prop()
-     for(let i=0;i<2;i++){
-       const [hx,hy]=hands[i]
-       paw(hx,hy,.67,(i*2-1)*.23,zombie>.7)
-     }
-   })
- }
- function cinematicBackground(i,t,X,Y){
-   const [base,mid,accent]=palettes[i]
-   c.fillStyle=linear(-X,-Y,X,Y,base,mid,base);c.fillRect(-X,-Y,2*X,2*Y)
-   const phase=step(t,.12,.8)
-   
-   if(i===0){
-     oval(55,-115,35,35,'#cde9b2')
-     for(let k=0;k<9;k++){
-       const x=-X+k*X/4,y=95+12*sin(k*2)
-       shape('M'+(x-10)+' '+(y+48)+' V'+y+' L'+x+' '+(y-10)+' L'+(x+10)+' '+y+' V'+(y+48)+'Z','#304533')
-     }
-     shape('M'+(-X)+' 149 Q0 108 '+X+' 149 V'+Y+' H'+(-X)+'Z','#152c2c')
-     for(let k=0;k<5;k++)oval(-X+2*X*((k*.37+phase*.18)%1),147+11*k,50,5,'#a5c9b635')
-   }else if(i===2){
-     const arch='M-115 164 V-51 Q-115 -126 0 -178 Q115 -126 115 -51 V164'
-     shape(arch,'#53617e',21);shape(arch,'#afbbd3',4)
-     for(let side of [-1,1]){
-       shape('M'+side*103+' -125 V122','#999fbd',12)
-       shape('M'+side*70+' -99 V20','#4e5878',3)
-       shape('M'+side*84+' -103 L'+side*108+' -103 V-27 L'+side*96+' -38 L'+side*84+' -27Z','#ac86ce')
-     }
-   }else if(i===3){
-     oval(-66,-103,57,57,linear(-104,-145,-15,-62,'#8894bb','#4b709c','#293454'))
-     layer(-66,-103,-.24,1,1,()=>ring(0,0,74,'#b3bde5',3,.34))
-   }else if(i===4){
-     for(let d of [-1,1]){
-       shape('M'+d*X+' -155 H'+d*76+' V158 H'+d*X+'Z','#292537')
-       for(let y=-120;y<156;y+=42){
-         shape('M'+d*76+' '+y+' H'+d*X,'#a290b6',4)
-         for(let j=0;j<5;j++){
-           const x=d*(81+j*8)
-           shape('M'+x+' '+(y-4)+' v-'+(18+j%3*5),['#936c9f','#768db7','#aa94bb'][j%3],5)
-         }
-       }
-     }
-     ring(0,-93,57,'#c4b8fa',3);shape('M-52 -93 H52 M0 -145 V-42','#a991cf',3)
-   }else if(i===5){
-     for(let k=0;k<12;k++){
-       const x=-X+k*X/6,w=12+(k*7%19),h=72+(k*31%123)
-       shape('M'+x+' '+(Y-h)+' H'+(x+w)+' V'+Y+' H'+x+'Z','#202941')
-       for(let j=1;j<h/12;j++)if((j+k)%3!==0)
-         oval(x+w*.5,Y-j*12,2.4,3,'#adbacf')
-     }
-     oval(59,-125,26,26,'#d7e8ff')
-   }else if(i===7){
-     for(let y=-Math.ceil(Y/26)*26;y<Y;y+=26)shape('M'+(-X)+' '+y+' H'+X,'#8398ac39',1.2)
-     for(let x=-Math.ceil(X/26)*26;x<X;x+=26)shape('M'+x+' '+(-Y)+' V'+Y,'#8398ac39',1.2)
-     shape('M'+(-X)+' 104 H'+X+' V'+Y+' H'+(-X)+'Z','#18273e')
-   }else{
-     for(let k=0;k<18;k++){
-       const angle=k*tau/18+phase*.45
-       layer(0,-55,angle,1,1,()=>shape('M0 -56 L-6 -'+(Y*1.6)+' H6Z',accent+'40'))
-     }
-     for(let k=0;k<3;k++)ring(0,-55,62+k*35+15*phase,accent+'58',1.5)
+ function paperBackdrop(i,t,X,Y){
+   const [wall,ground,cream,detail]=scenes[i],w=2*X
+   c.fillStyle=wall;c.fillRect(-X,-Y,w,2*Y)
+   const d=10*sin(t*tau*.5),high=min(158,Y*.73)
+   oval(-76+d,-high,26,26,cream)
+   for(let j=0;j<7;j++){
+     const x=-X+w*(j+.5)/7+d*.38,y=-high+17*sin(j*2.7)
+     if(i===3){oval(x,y,1.8,1.8,'#e1dded');continue}
+     oval(x,y,18,6,'#ffffff2c')
+     oval(x+7,y-4,9,7,'#ffffff24')
    }
+   // Small set pieces read as village dioramas, not as the old cinematic backdrops.
+   if(i===2){
+     const x=min(X-19,87)
+     shape('M'+x+' 89 v-113','#a198ae',7)
+     layer(x,-24,0,1,1,()=>shape('M0 0 H34 L25 13 L34 27 H0Z','#bd8993'))
+   }else if(i===3){
+     const x=min(X-28,83)
+     oval(x,-107,17,17,'#b7b0ce')
+     layer(x,-107,-.3,1,.34,()=>ring(0,0,26,'#d7cce3',2))
+   }else if(i===4){
+     for(const side of [-1,1]){
+       const x=side*min(X-15,103)
+       shape('M'+x+' 86 v-90','#9583a8',4)
+       oval(x,-8,8,9,'#dab89e')
+       shape('M'+(x-8)+' -10 h16','#9d83aa',3)
+     }
+   }else if(i===6){
+     for(const side of [-1,1]){
+       const x=side*min(X-17,106)
+       shape('M'+x+' 88 v-59','#a77994',5)
+       oval(x,25,9,10,'#d8a1ac')
+     }
+   }
+   for(let j=0;j<9;j++){
+     const x=-X+w*(j+.5)/9-d*.55,k=13+12*(.5+.5*cos(j*2.7))
+     if(i===5||i===7){
+       c.fillStyle=detail;c.fillRect(x-18,83-k*2.6,32,110)
+       c.fillStyle='#ffffff33';c.fillRect(x-9,90-k*2.6,5,7)
+     }else{
+       shape('M'+x+' 91 v-'+(k*1.6),detail,8)
+       oval(x-10,81-k*1.5,k*.79,k*.59,detail)
+       oval(x+10,79-k*1.56,k*.69,k*.73,detail)
+     }
+   }
+   shape('M'+(-X)+' 94 Q'+(-X*.45)+' 75 0 89 Q'+(X*.4)+' 102 '+X+' 89 V'+Y+' H'+(-X)+'Z',ground)
+   for(let j=0;j<18;j++){
+     const x=-X+w*((j*.381)%1),y=106+(j*.317%1)*max(0,Y-110)
+     layer(x,y,j*.7,.64,.64,()=>shape('M-7 0 Q0 -3 7 0 M-3 5 Q0 3 3 5','#ffffff30',2))
+   }
+ }
+ function villageCat(p){
+   const {x,y,tilt,sx,sy,t,hands,feet,look,eyes,mouth,costume,prop,zombie=0,sigil=0}=p
+   const clothes=['#8caa86','#bb88af','#a9adc0','#8178a4','#8870a2','#7f83b2','#a47690','#a18bbd']
+   const shirt=clothes[costume]
+   layer(x,y,tilt,sx,sy,()=>{
+     // Stretch is anchored at the soles; the face and costume lag behind the torso subtly.
+     const tail=new Path2D()
+     tail.moveTo(20,-30);tail.quadraticCurveTo(57,-19,52,-48+6*sin(t*tau*2))
+     shape(tail,'#a891ce',11)
+     feet.forEach(([fx,fy],j)=>{
+       segment(j===0?-14:14,-23,fx,fy,9,7,shirt)
+       paw(fx,fy,.53,j===0?-.2:.2)
+     })
+     if(costume===1||costume===3||costume===4)
+       shape('M-20 -66 Q-27 -43 -37 -11 Q0 -23 36 -11 Q24 -42 21 -66Z','#806492')
+     oval(0,-38,30,31,shirt)
+     oval(0,-37,16,19,costume===2?'#d8cfd8':'#ebc7db')
+     if(costume===2)shape('M-25 -45 Q0 -22 25 -45 M-24 -54 Q0 -37 24 -54','#8a859e',3)
+     if(costume===3)shape('M-25 -36 H25','#574a77',7)
+     if(costume===5)shape('M-13 -45 L0 -53 L13 -45 L0 -32Z','#d4c8ed')
+     if(costume===7)shape('M-10 -50 H10 M0 -50 V-34','#e4d7ed',4)
+     layer(0,-86,0,1,1,()=>hands.forEach(([hx,hy],j)=>arm(j*2-1,hx,hy+86,shirt)))
+     const o={...sleeper(0),dx:0,dy:0,tilt:-tilt*.46,sy:1,open:eyes,right:eyes,look,
+       down:0,ears:.08*sin(t*tau*2-.55),flick:.06*sin(t*tau*2),mouth,fury:0,red:0,zombie,sigil}
+     layer(0,-85,0,1.04,1.04,()=>{
+       head(o)
+       if(costume===2){
+         shape('M-50 -22 Q-44 -52 0 -54 Q44 -52 50 -22 L36 -28 Q0 -45 -36 -28Z','#9a9bb5')
+         shape('M-47 -23 Q0 -45 47 -23','#d3c7d6',4)
+       }else if(costume===4){
+         shape('M-43 -33 Q-28 -49 -14 -65 Q5 -77 23 -73 L13 -59 L32 -36Z','#806394')
+         shape('M-46 -34 Q0 -48 46 -34 Q0 -21 -46 -34Z','#a582b3')
+         shape('M-27 -45 L27 -40','#d3afd1',5)
+       }else if(costume===5){
+         shape('M-45 -4 Q-34 -21 -9 -12 L0 -7 L9 -12 Q34 -21 45 -4 L39 13 Q24 18 0 7 Q-24 18 -39 13Z','#7878a8')
+         for(const d of [-1,1])layer(23*d,0,-d*.13,1,1,()=>{
+           shape('M-13 2 Q-6 -9 12 -5 Q9 8 -13 2Z','#ede1ed')
+         })
+       }else if(costume===6)shape('M-42 -23 Q0 -39 42 -23','#945d86',8)
+       else if(costume===1)oval(-37,-28,6,7,'#ecc095')
+     })
+     if(prop)prop()
+     hands.forEach(([hx,hy],j)=>paw(hx,hy,.58,(j*2-1)*.19))
+
+   })
  }
  function epicScene(id,t){
    if(!rush.isConnected)document.body.append(rush)
    const W=rush.clientWidth,H=rush.clientHeight
    if(!W||!H)return
-   const i=id-firstEpic,[base,mid,accent]=palettes[i]
-   const inView=pulse(t,.015,.99,.14),stageScale=min(W/260,H/380)
-   const density=min(.46,330/max(W,H),.395/stageScale)
+   const i=id-firstEpic,[wall,,cream,detail]=scenes[i]
+   const stageScale=min(W/276,H/365),density=min(.52,345/max(W,H),.48/stageScale)
    const w=max(1,Math.round(W*density)),h=max(1,Math.round(H*density))
    if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
-   rush.style.opacity=String(inView)
-   rush.style.backgroundColor=base
+   rush.style.opacity=String(pulse(t,0,1,.08))
+   rush.style.backgroundColor=wall
    const small=c;c=rushCtx
    try{
      c.setTransform(w/W,0,0,h/H,0,0);c.lineCap=c.lineJoin='round'
      c.clearRect(0,0,W,H)
-     const X=W/2/stageScale,Y=H/2/stageScale,q=t*tau,beat=sin(q*3)
+     const X=W/2/stageScale,Y=H/2/stageScale
      layer(W/2,H*.5,0,stageScale,stageScale,()=>{
-       backdrop(i,t,X,Y)
-       // Timelines are evaluated from normalized time, independent of the frame rate.
-       const S=(a,b)=>step(t,a,b),P=(a,b,r)=>pulse(t,a,b,r)
-       const burst=(x,y,start,duration,color,radius)=>{
-         const u=(t-start)/duration
-         if(u<=0||u>=1)return
-         const r=radius*(1-(1-u)**3)
-         ring(x,y,r,color+'79',2.7*(1-u))
-       }
-       let y=-42-2*beat,x=0,size=1,tilt=.02*beat,after=()=>{}
-       const p={time:t,feet:[[-15,98],[15,98]],hands:[[-34,55],[34,55]],eyes:1-P(.125,.17,.018),look:0}
+       paperBackdrop(i,t,X,Y)
+       const P=(a,b,r)=>pulse(t,a,b,r),S=(a,b)=>step(t,a,b)
+       const hop=(a,b)=>sin(PI*S(a,b))**1.25
+       const q=t*tau,blink=P(.105,.18,.025)+P(.83,.9,.025)
+       const p={t,x:0,y:78,tilt:0,sx:1,sy:1,look:0,eyes:1-blink,mouth:0,costume:i,
+         hands:[[-31,-36],[31,-36]],feet:[[-15,0],[15,0]]}
+       let lift=0,squash=0,accent=0,after=()=>{}
        if(i===0){
-         const z=S(.22,.38)*S(.94,.83),walk=S(.36,.79),stride=sin(q*5),lunge=P(.69,.91,.08)
-         size=.88+.48*walk+.42*lunge
-         tilt=z*(.2*stride-.13)+.09*sin(q*19)*P(.2,.38,.07)
-         x=10*stride*z;y=78-98*size+z*(7*abs(stride)+50*lunge)
-         p.zombie=z;p.eyes=(1-P(.19,.35,.055))*(1-.18*z);p.look=-.45*stride
-         p.suit='#79a887';p.trim='#c6dcaf'
-         for(const d of [-1,1]){
-           const j=d>0?1:0
-           p.hands[j]=[d*(34+12*z),56-z*(24+d*11*stride+14*lunge)]
-           p.feet[j]=[d*(14+6*stride),98-15*z*max(0,d*stride)]
-         }
-         for(let k=0;k<16;k++){
-           const u=(t*1.6+k*.137)%1
-           oval(74*cos(k*2.39+q),97-190*u,7+14*u,5+9*u,'#a5e5ab38')
-         }
-         after=()=>burst(0,-29,.275,.22,accent,112)
+         // Startled pause, two little zombie steps, then a sheepish smile.
+         const z=P(.18,.83,.15),walk=P(.35,.76,.14),stride=sin(q*4)
+         squash=.18*P(.14,.28,.05)+.08*z;lift=18*hop(.21,.41)
+         p.x=-32*walk+54*S(.42,.75)-22*S(.76,.94)
+         p.tilt=.15*stride*walk-.17*z;p.zombie=z;p.look=-.45*stride*walk
+         p.eyes=(1-blink)*(1-.16*z);p.mouth=.52*P(.23,.44,.06)
+         p.hands=[[-33-10*z,-36-26*z+5*stride], [33+10*z,-36-26*z-5*stride]]
+         p.feet=[[-15,-13*max(0,stride)*walk],[15,-13*max(0,-stride)*walk]]
+         accent=.25
        }else if(i===1){
-         const close=P(.19,.49,.09),spring=S(.48,.73),jump=4*spring*(1-spring)
-         const crouch=P(.385,.55,.055)+.68*P(.695,.81,.04)
-         size=.9+1.23*close+.22*S(.71,.81)
-         y=74-98*size+close*125-109*jump+14*crouch
-         tilt=-.14*close+.12*jump;x=-19*close+20*sin(q*2)*jump
-         p.look=.85*cos(q);p.eyes=S(.12,.21)*(1-P(.39,.5,.04))
-         p.cape='#d071bc';p.suit='#8272c4';p.trim='#ffc5e8'
-         p.hands=[[-33-25*jump,54-24*jump],[33+15*jump,53-75*jump-24*S(.7,.82)]]
-         p.feet=[[-16-12*jump,98-17*jump-14*crouch],[18,98-10*crouch]]
-         for(let k=0;k<36;k++){
-           const a=tau*k/36+q*.17,r=65+phaseOf(t*3,k)*145
-           layer(0,-20,a,1,1,()=>shape('M0 '+r+' v'+(8+60*jump),'#997eae66',1+k%3))
-         }
-         after=()=>{
-           burst(0,72,.72,.21,accent,125)
-           const cut=-X-100+(2*X+200)*S(.385,.52)
-           layer(cut,0,-.27,1,1,()=>{
-             c.fillStyle='#28223e';c.fillRect(-18,-Y*2,36,Y*4);c.fillRect(7+20,-Y*2,4,Y*4)
-           })
-           const bar=16+26*close
-           c.fillStyle='#17122d';c.fillRect(-X,-Y,X*2,bar);c.fillRect(-X,Y-bar,X*2,bar)
-           const end=P(.711,.985,.09)
-           layer(0,130+25*(1-end),-.06,end,end,()=>{
-             c.fillStyle=milk;c.font='bold 15px sans-serif';c.textAlign='center'
-             c.fillText('КОТ • ПРОБУЖДЕНИЕ',0,0)
-             shape('M-87 8 H87',accent,2)
-           })
-         }
+         // Big entrance: wind-up, one bowing leap, rebound, then a proud pose.
+         const bow=P(.13,.4,.1),jump=hop(.35,.68),land=P(.64,.77,.046)
+         squash=.28*bow+.25*land;lift=77*jump
+         p.x=29*jump;p.tilt=-.22*bow+.19*jump
+         p.eyes=(1-blink)*(1-.95*bow);p.mouth=.8*jump
+         p.hands=[[-33-13*jump,-35-39*jump],[33+13*jump,-36-47*jump-24*P(.72,.93,.08)]]
+         p.feet=[[-15-9*jump,-11*jump],[15+9*jump,-17*jump]]
+         accent=.53
        }else if(i===2||i===3){
-         const metal=i===2,color=metal?'#9499b8':'#78adcf'
-         // Trail samples use the same moving grip, shoulder and blade angle as the sword.
-         const strike=u=>{
-           const wind=pulse(u,.12,.43,.105),slash=step(u,.33,.46),back=step(u,.57,.69)
-           const spin=metal?0:tau*step(u,.695,.86)
-           const reach=slash-back,drive=pulse(u,.28,.62,.125)+.65*pulse(u,.545,.8,.11)
-           const angle=.48+.45*wind-2.37*reach+spin-.23*back
-           const hx=37-61*reach+6*wind,hy=39-25*wind+13*reach
-           return {angle,hx,hy,drive,x:-19+35*reach,y:-39+8*wind-12*drive,
-             tilt:.16*wind-.2*reach+.09*back,length:metal?87:92*step(u,.12,.29)}
-         }
-         const pose=strike(t),{angle,hx,hy,drive,length}=pose
-         ;({x,y,tilt}=pose)
-         p.suit=metal?'#9ca8c6':'#555071';p.trim=metal?'#d8dcf0':'#a78ed1'
-         p.costume=metal?'armor':'space';p.cape=metal?'#9360a9':'#6954b2'
-         p.look=sin(angle);p.eyes=1-.32*drive;p.duck=drive
-         p.hands=[[-33-12*drive,48+12*drive],[hx,hy]]
-         // Keep the soles planted through the wind-up and step into each strike.
-         p.feet=[-1,1].map(d=>{
-           const fx=d*(17+14*drive),knee=12*P(d<0?.29:.56,d<0?.44:.71,.07)
-           return [fx,(59-y-fx*sin(tilt)-knee)/cos(tilt)]
-         })
+         const metal=i===2
+         const wind=P(.14,.42,.12),hit=P(.405,.65,.085),rest=P(.66,.93,.1)
+         const swing=S(.37,.54)-S(.65,.83)
+         const angle=.58+.63*wind-1.94*swing
+         const hx=37-26*swing,hy=-41-21*wind-15*hit
+         const length=metal?43:48*S(.19,.34)
+         squash=.17*wind+.12*hit;lift=13*hop(.39,.61)
+         p.x=-21*wind+(metal?32:43)*hit;p.tilt=.18*wind-.25*hit
+         p.look=.6*wind-.7*hit;p.eyes=(1-blink)*(1-.56*wind);p.mouth=.38*hit
+         p.hands=[[-32-10*hit,-37-10*rest],[hx,hy]]
+         p.feet=[[-15-12*hit,0],[15+10*hit,-8*hop(.38,.57)]]
          p.prop=()=>layer(hx,hy,angle,1,1,()=>{
-           if(length>1)energized(0,-9,0,length,color,metal)
-           else shape('M0 -9 V12','#cbc9df',10)
+           shape('M0 0 V10','#665875',7)
+           if(length>1){
+             if(metal)shape('M-5 -3 L-6 -32 L0 -43 L6 -32 L5 -3Z','#bbc1d2')
+             else shape('M0 -3 V-'+length,'#91bdce',8)
+             shape('M-8 -3 H8',metal?'#d6b797':'#a2a3bf',4)
+           }
          })
-         const tip=(u,r)=>{
-           const f=strike(u),a=f.angle+f.tilt
-           return [f.x+f.hx*cos(f.tilt)-f.hy*sin(f.tilt)+sin(a)*r,f.y+f.hx*sin(f.tilt)+f.hy*cos(f.tilt)-cos(a)*r]
-         }
-         after=()=>{
-           const slash=P(.325,.533,.055)+P(.564,metal?.763:.91,.055)
-           if(slash>.01){
-             for(let k=1;k<=11;k++){
-               const [ax,ay]=tip(t-.006*k,length+9),[bx,by]=tip(t-.006*(k-1),length+9)
-               shape('M'+ax+' '+ay+' L'+bx+' '+by,color+'73',(12-k)*1.5*slash)
-             }
-           }
-         }
+         accent=metal?.49:.56
        }else if(i===4){
-         const charge=P(.16,.53,.13),fire=S(.455,.735),levitate=P(.26,.9,.19)
-         y=-28-32*levitate+4*beat;tilt=-.1*charge+.16*P(.46,.61,.05)
-         p.suit='#4b3b74';p.trim='#b3a5db';p.costume='robe';p.cape='#655087'
-         const hx=38+13*charge,hy=52-22*charge,angle=.66-.98*charge
-         const tx=hx+44*sin(angle),ty=hy-44*cos(angle)
-         p.hands=[[-36-14*levitate,46-17*levitate+7*sin(q*3)],[hx,hy]]
-         p.feet=[[-15-7*levitate,98-10*levitate+5*beat],[15+7*levitate,98-10*levitate-5*beat]]
-         p.look=.85-1.6*fire
-         p.prop=()=>{
-           const wand='M'+hx+' '+hy+' L'+tx+' '+ty
-           shape(wand,'#785d75',6)
-           oval(tx,ty,4+3*charge,4+3*charge,'#ab8fbf')
-         }
-         layer(0,83,0,1,.28,()=>layer(0,0,q,levitate,levitate,()=>{
-           ring(0,0,76,'#a389ba',2);ring(0,0,68,'#89769d',1)
-         }))
-         after=()=>{
-           if(t>.455&&t<.8)for(let k=0;k<15;k++){
-             const u=step(t-k*.005,.455,.735)
-             const bx=mix(34,-70,u),by=mix(-75,-57,u)-64*sin(PI*u)
-             oval(bx,by,(15-k)*.49,(15-k)*.49,'#ac91c9')
-           }
-           burst(-70,-57,.727,.2,'#ffd999',65)
-         }
+         const wind=P(.13,.46,.14),cast=P(.43,.64,.08),float=hop(.42,.85),hail=P(.66,.92,.1)
+         const hx=32+8*wind,hy=-36-32*wind-20*cast
+         squash=.12*wind;lift=33*float;p.tilt=-.17*wind+.15*cast
+         p.look=.75*wind-.55*hail;p.mouth=.55*cast
+         p.hands=[[-31-10*float,-38-12*float],[hx,hy]]
+         p.prop=()=>layer(hx,hy,.52-.9*wind,1,1,()=>{
+           shape('M0 8 V-28','#866375',5)
+           leaf(1,-27,.46,.59,'#c7ab8f')
+         })
+         accent=.49
        }else if(i===5){
-         const a=.87*cos(q*1.28+.45),speed=sin(q*1.28+.45)
-         const length=104+13*sin(q),anchor=-134
-         tilt=-a*.67;size=.81+.32*speed*speed
-         p.costume='web';p.suit='#584da1';p.trim='#526caa'
-         p.hands=[[-43,44+24*speed],[43,-17]]
-         p.feet=[[-28,85+15*speed],[24,85-15*speed]]
-         // Solve the body origin from the swinging wrist so silk stays attached.
-         const wx=length*sin(a),wy=anchor+length*cos(a)
-         x=wx-size*(43*cos(tilt)+17*sin(tilt));y=wy-size*(43*sin(tilt)-17*cos(tilt))
-         const shift=38-35*cos(q*1.28+.45)
-         x+=shift
-         shape('M'+shift+' '+(-Y)+' V'+anchor+' L'+(wx+shift)+' '+wy,'#b2bcd1',2.3)
-         for(let k=-3;k<=3;k++)shape('M'+shift+' '+anchor+' L'+(shift+36*k)+' '+(-Y),'#d0edff88',1.5)
-         for(let k=0;k<10;k++){
-           const u=phaseOf(t*2,k)
-           shape('M'+(X*(u*2-1))+' '+(85+k*10)+' h'+(45*speed),'#cdd6ff7f',1.5)
-         }
+         const swing=P(.19,.8,.2),sway=sin(q*1.85-.8)*swing,landing=P(.75,.89,.06)
+         lift=50*swing;squash=.26*landing;p.tilt=sway*.37;p.x=sway*58
+         p.hands=[[-34,-38+14*sway],[30-17*sway,-40-55*swing]]
+         p.feet=[[-15-7*swing,-18*swing],[15+9*swing,-9*swing]]
+         p.mouth=.63*swing
+         const [hx,hy]=p.hands[1],wristX=p.x+hx*cos(p.tilt)-hy*sin(p.tilt)
+         const wristY=p.y-lift+hx*sin(p.tilt)+hy*cos(p.tilt)
+         if(swing>.02)shape('M'+(wristX*.22)+' '+(-Y)+' Q'+(wristX*.52)+' -84 '+wristX+' '+wristY,'#e9dfed',2.4)
+         accent=.76
        }else if(i===6){
-         const u=P(.145,.925,.18),focus=P(.415,.786,.132)
-         size=1+u*.88+focus*1.48;y=-40+40*u;x=-65*focus
-         p.red=u;p.sigil=u*(q+12*S(.28,.65));p.eyes=(1-P(.16,.3,.06))*(1-.14*u)
-         p.suit='#61537b';p.trim='#a37ca7'
-         p.hands=[[-35+25*u,55-15*u],[35-25*u,55-15*u]]
-         after=()=>{
-           const ox=x+22*size,oy=y+size*(2+22*(tilt-.03))
-           for(let k=0;k<3;k++)burst(ox,oy,.36+k*.115,.31,'#ff607f',130)
+         const gather=P(.13,.49,.14),reveal=P(.43,.72,.084),shy=P(.73,.97,.09)
+         squash=.17*gather;lift=14*hop(.43,.65);p.sx+=.14*reveal
+         p.tilt=-.16*gather+.13*shy;p.eyes=clamp(1-blink-.98*gather+.22*reveal)
+         p.sigil=reveal>.12?1.8*reveal:0;p.mouth=.34*reveal
+         p.hands=[[-30+7*gather,-37-28*gather],[30-6*gather,-37-28*gather]]
+         accent=.47
+       }else{
+         const peer=P(.12,.38,.1),drop=S(.4,.55),pop=hop(.55,.82),land=P(.8,.92,.045)
+         p.x=-53*peer+49*P(.54,.91,.12);lift=48*pop-33*P(.43,.59,.07)
+         squash=.16*peer+.24*land;p.tilt=-.18*peer+.23*pop
+         p.mouth=.8*P(.34,.7,.1)
+         p.hands=[[-33-11*pop,-37-38*pop],[33+11*pop,-37-38*pop]]
+         p.feet=[[-15,-13*pop],[15,-8*pop]]
+         const open=P(.12,.95,.15)
+         for(const [x,col] of [[-53,'#bf907b'],[49,'#759cae']]){
+           if(open>.01){
+             oval(x,84,38*open,9*open,detail)
+             ring(x,82,35*open,col,7,.25)
+           }
          }
-       }else if(i===7){
-         // Two synchronized views of one body crossing the same aperture.
-         const open=P(.04,.956,.13),drop=clamp((t-.22)/.48),travel=drop*drop*252
-         const floor=103,roof=-149,span=floor-roof
-         const bounce=clamp((t-.7)/.24),hop=4*bounce*(1-bounce)
-         size=.91;y=floor-95+travel-80*hop
-         tilt=.07*beat+.25*hop+.25*sin(PI*drop)
-         p.duck=P(.67,.79,.05)
-         for(let k=0;k<14;k++){
-           const u=phaseOf(t*2,k)
-           const dx=(k%2?1:-1)*(65+24*sin(k))
-           const pathY=roof+span*u
-           if(drop>0&&drop<1)shape('M'+dx+' '+pathY+' v'+(17*drop),'#7091b477',2)
+         // A short paper puff hides the hand-off from one opening to the other.
+         if(drop>.06&&drop<.96)after=()=>{
+           const v=sin(PI*drop)
+           oval(-40+78*drop,68-15*v,31*v,14*v,'#e8e4de')
          }
-         const flail=P(.19,.89,.16)
-         p.hands=[[-38-11*flail,54-42*flail+10*flail*beat],[38+11*flail,54-42*flail-10*flail*beat]]
-         p.feet=[[-18,97-13*hop-10*flail*max(0,beat)],[18,97-8*hop-10*flail*max(0,-beat)]]
-         p.look=sin(q);p.eyes=1-P(.69,.75,.023)
-         // After exiting, land on the newly closed lower gate.
-         y+=10*P(.675,.77,.036)
-         for(const d of [-1,1]){
-           const cy=d<0?roof:floor,col=d<0?'#cc927c':'#6dacca'
-           const v=open*(d<0?1:1-S(.65,.756))
-           if(v>.01)layer(0,cy,PI/2,.83*v,1.87*v,()=>gate(0,0,0,col,1))
-         }
-         c.save();c.beginPath();c.rect(-X,roof,2*X,span);c.clip()
-         if(drop<.91)hero({...p,x,y,tilt,size})
-         if(drop>.01)hero({...p,x,y:y-span,tilt,size})
-         c.restore()
-         for(const d of [-1,1]){
-           const cy=d<0?roof:floor,col=d<0?'#cc927c':'#6dacca'
-           const v=open*(d<0?1:1-S(.65,.756))
-           if(v>.01)layer(0,cy,0,v,.24*v,()=>arc(0,0,79,0,PI,col,8))
-         }
-         burst(0,roof,.42,.24,'#ffa77c',75)
-         burst(0,floor,.682,.18,accent,62)
-         return
+         accent=.58
        }
-       if(i!==5&&i!==6){
-         const floor=i===1?80:i===4?86:i===0?84:66
-         oval(x,floor,46,6,halo(x,floor,46,'#19152eae','#19152e00'))
-       }
-       hero({...p,x,y,tilt,size})
+       p.sx+=squash*.57;p.sy-=squash;p.y-=lift
+       const floor=clamp(lift/114)
+       oval(p.x,85,32-11*floor,5-2*floor,'#473c6250')
+       villageCat(p)
        after()
+       // Paper petals and rounded ticks, no glow, flash, or glitter layer.
+       for(let j=0;j<5;j++){
+         const u=(t-accent-j*.014)/.235
+         if(u<=0||u>=1)continue
+         const a=-PI+(j+.55)*PI/5,r=12+29*ease(u),s=pulse(u,0,1,.23)
+         const x=p.x+(45+r)*cos(a),y=p.y-100+(40+r)*sin(a)
+         if(i===0||i===4||i===7)leaf(x,y,a,.83*s,cream)
+         else layer(x,y,a,1,s,()=>shape('M-4 0 H4',cream,5))
+       }
      })
      pixelFilter(rush)
    }finally{c=small}
  }
- const phaseOf=(t,k)=>(t*.97+k*.171)%1
  function render(sec,id,t){
 
    c.clearRect(0,0,width,height)
