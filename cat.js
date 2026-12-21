@@ -1468,11 +1468,182 @@
    return true
  }
  let firstIdle=true,aim=null
+ // Pull the page as a sheet only from the non-interactive header at scroll top.
+ // Native scroll, pinch zoom and the cat's own tap/hold gestures keep their targets.
+ const sheet=header.closest('main'),dock=document.querySelector('footer')
+ const pullCanvas=document.createElement('canvas'),pullCtx=pullCanvas.getContext('2d',{willReadFrequently:true})
+ pullCanvas.id='cat-pull-stage'
+ pullCanvas.setAttribute('aria-hidden','true')
+ const noPull='button,a,input,select,textarea,summary,label,[contenteditable],[role=button],#visitor'
+ let pull=null,pullFrame=0
+ const topOfPage=()=>Math.abs(window.scrollY)<=2
+ function pullAllowed(target){
+   return !!pullCtx&&!pull&&topOfPage()&&header.contains(target)&&!target.closest(noPull)
+     &&canAnimate()&&!demo()&&!danceDemo()&&!isOverlay(scene)&&!hand
+     &&!$('dialog').open&&!document.body.classList.contains('typing')
+     &&(window.visualViewport?.scale||1)<=1.01
+ }
+ function startPull(type,id,x,y,target){
+   if(!pullAllowed(target))return
+   pull={type,id,x0:x,y0:y,lastY:y,lastAt:performance.now(),samples:[],offset:0}
+   if(type==='touch')window.addEventListener('touchmove',moveTouch,{passive:false})
+ }
+ function stopPull(){
+   if(!pull)return
+   const old=pull;pull=null
+   window.removeEventListener('touchmove',moveTouch)
+   if(!old.started)return
+   cancelAnimationFrame(pullFrame);pullFrame=0
+   pullCanvas.remove()
+   header.classList.remove('cat-pull-active')
+   sheet.style.removeProperty('--cat-pull-y');dock.style.removeProperty('--cat-pull-y')
+   delete sheet.dataset.catPull;delete dock.dataset.catPull
+   if(old.type==='pointer'&&header.hasPointerCapture?.(old.id))header.releasePointerCapture(old.id)
+   resetIdle()
+ }
+ function paintPull(g,offset,now,progress=0){
+   const old=c;c=pullCtx
+   try{
+     const rect=g.rect,edge=g.edge+offset,worldY=g.y
+     const grip=step(offset,7,43)
+     const climb=mix(worldY,max(g.floorY,edge-25*g.s),grip)
+     const quick=g.release==='snap',drop=quick?step(progress,.08,.54):0
+     const slide=quick?sin(PI*step(progress,.07,.61))*13:0
+     const rebound=quick?pulse(progress,.48,.78,.08):0
+     const settle=g.release==='soft'?step(progress,.57,.97):quick?step(progress,.65,.99):0
+     const found=g.release?mix(g.holdY,worldY,quick?drop:step(progress,0,.7)):climb
+     const y=max(g.floorY,(quick?found+9*rebound:found)-slide)
+     const x=g.x+(quick?sin(PI*drop)*13:0)
+     const reach=(1-drop)*(1-settle)
+     const phase=(now-g.began)/1000,tension=clamp(offset/87)
+     const express=quick?1-pulse(progress,.44,.84,.12)*.88:g.release==='soft'?1-.94*step(progress,.54,.79):.84+.16*grip
+     const k=step(offset,0,20)*(1-settle)
+     const s=g.s
+     c.setTransform(pullCanvas.width/rect.w,0,0,pullCanvas.height/rect.h,0,0)
+     c.clearRect(0,0,rect.w,rect.h)
+     layer(x-rect.left,y-rect.top,0,s,s,()=>{
+       const lip=(edge-y)/s
+       const pawX=33+18*grip,pawY=mix(34,Math.max(14,lip+2),k)
+       if(reach>.025&&k>.02){
+         // The cuff follows the translated sheet, so both paws visually hold its edge.
+         shape('M-25 41 Q0 25 25 41 L29 53 Q0 67 -29 53Z',linear(0,32,0,64,'#9886d8','#dfb5e3'))
+         for(const d of [-1,1]){
+           shape('M'+(d*21)+' 39 Q'+(d*(46+4*grip))+' '+(pawY+16)+' '+(d*pawX)+' '+pawY,'#ac91d8',12)
+         }
+       }
+       const o={...sleeper(phase),dx:0,dy:0,down:.55*reach,look:0,
+         ears:quick?-.26*rebound:-.13*tension,open:express,right:express,tilt:.055*sin(phase*12)*tension-.19*rebound,
+         sy:1+.065*tension-.27*rebound,mouth:quick?.74*pulse(progress,.04,.48,.12):.15*tension}
+       head(o)
+       if(reach>.025&&k>.02)for(const d of [-1,1])paw(d*pawX,pawY,.83,-d*.2,true)
+       else{paw(-28,33,1);paw(27,33,1)}
+       if(quick&&rebound>.1){
+         for(const d of [-1,1])layer(55*d,37,-d*.5,rebound,rebound,()=>shape('M0 0 L1 -7','#f7cde6',3))
+       }
+     })
+     pixelFilter(pullCanvas)
+     pullCanvas.style.opacity=String(1-settle)
+   }finally{c=old}
+ }
+ function drawPull(g,offset,now,progress=0){
+   sheet.style.setProperty('--cat-pull-y',offset+'px')
+   dock.style.setProperty('--cat-pull-y',offset+'px')
+   paintPull(g,offset,now,progress)
+ }
+ function queuePull(){
+   if(pullFrame)return
+   pullFrame=requestAnimationFrame(now=>{
+     pullFrame=0;if(!pull?.started||pull.release)return
+     drawPull(pull,pull.offset,now)
+   })
+ }
+ function beginPull(g){
+   const box=canvas.getBoundingClientRect()
+   const left=max(0,min(innerWidth-1,box.left+cx-96)),w=min(192,innerWidth-left)
+   const top=max(0,sheet.getBoundingClientRect().top)
+   const h=min(innerHeight-top,Math.max(230,box.bottom-top+132))
+   if(w<1||h<1||!scale){stopPull();return false}
+   g.rect={left,top,w,h};g.edge=top;g.x=box.left+cx;g.y=box.bottom-44*scale
+   g.s=scale;g.floorY=max(top+55*scale,header.getBoundingClientRect().top+43*scale);g.began=performance.now();g.started=true
+   pullCanvas.width=max(1,Math.round(w*.34));pullCanvas.height=max(1,Math.round(h*.34))
+   Object.assign(pullCanvas.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px',opacity:'1'})
+   document.body.append(pullCanvas)
+   sheet.dataset.catPull=dock.dataset.catPull='drag'
+   header.classList.add('cat-pull-active')
+   clearTimeout(feedback);resetTaps();setScene(1,g.began)
+   if(g.type==='pointer')header.setPointerCapture?.(g.id)
+   return true
+ }
+ function movePull(event,x,y){
+   const g=pull;if(!g||g.release)return
+   const dx=x-g.x0,dy=y-g.y0
+   if(!topOfPage()||motion.matches||$('dialog').open){stopPull();return}
+   if(!g.started){
+     if(dy<-3||abs(dx)>max(6,dy*1.1)){stopPull();return}
+     if(dy<3)return
+     // Claim the initial downwards touch before Safari starts native overscroll.
+     if(event.cancelable)event.preventDefault()
+     if(dy<8)return
+     if(!beginPull(g))return
+   }
+   if(event.cancelable)event.preventDefault()
+   const now=performance.now()
+   g.samples.push([now,y]);while(g.samples.length>1&&g.samples[0][0]<now-125)g.samples.shift()
+   g.lastAt=now;g.lastY=y
+   const drag=max(0,dy-5)
+   g.offset=150*drag/(drag+68)
+   queuePull()
+ }
+ function releasePull(){
+   const g=pull
+   if(!g?.started){stopPull();return}
+   window.removeEventListener('touchmove',moveTouch)
+   cancelAnimationFrame(pullFrame);pullFrame=0
+   const now=performance.now(),a=g.samples[0]||[now,g.lastY]
+   const speed=abs(g.lastY-a[1])/max(16,g.lastAt-a[0])
+   const quick=g.offset>21&&now-g.lastAt<105&&speed>.48
+   const initial=g.offset,duration=quick?575:630
+   g.release=quick?'snap':'soft';g.holdY=mix(g.y,max(g.floorY,g.edge+initial-25*g.s),step(initial,7,43))
+   sheet.dataset.catPull=dock.dataset.catPull=g.release
+   const returnFrame=at=>{
+     if(pull!==g)return
+     const p=clamp((at-now)/duration)
+     const back=step(p,0,quick?.48:.73)
+     drawPull(g,initial*(1-back),at,p)
+     if(p<1)pullFrame=requestAnimationFrame(returnFrame);else stopPull()
+   }
+   pullFrame=requestAnimationFrame(returnFrame)
+ }
+ const changed=(e,id)=>Array.from(e.changedTouches).find(touch=>touch.identifier===id)
+ function moveTouch(e){
+   if(pull?.type!=='touch'||pull.release)return
+   if(e.touches.length!==1){stopPull();return}
+   const pt=changed(e,pull.id)
+   if(pt)movePull(e,pt.clientX,pt.clientY)
+ }
+ header.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||pull)return
+   const pt=e.changedTouches[0]
+   startPull('touch',pt.identifier,pt.clientX,pt.clientY,e.target)
+ },{passive:true})
+ window.addEventListener('touchend',e=>{if(pull?.type==='touch'&&!pull.release&&changed(e,pull.id))releasePull()},{passive:true})
+ window.addEventListener('touchcancel',e=>{if(pull?.type==='touch'&&changed(e,pull.id))stopPull()},{passive:true})
+ header.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
+     startPull('pointer',e.pointerId,e.clientX,e.clientY,e.target)
+ })
+ window.addEventListener('pointermove',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)movePull(e,e.clientX,e.clientY)})
+ window.addEventListener('pointerup',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId&&!pull.release)releasePull()})
+ window.addEventListener('pointercancel',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)stopPull()})
+ window.addEventListener('scroll',()=>{if(pull&&!topOfPage())stopPull()},{passive:true})
+ window.addEventListener('resize',stopPull)
+ window.addEventListener('blur',stopPull)
+ window.addEventListener('hashchange',stopPull)
  const idleScenes=[2,4,5,6,...Array.from({length:10},(_,i)=>firstIdleScene+i)]
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
  function readyForIdle(){
-   if(demo()||danceDemo()||hand||tapCount||$('dialog').open||document.body.classList.contains('typing'))return false
+   if(pull?.started||demo()||danceDemo()||hand||tapCount||$('dialog').open||document.body.classList.contains('typing'))return false
    const rect=canvas.getBoundingClientRect(),v=window.visualViewport
    const top=v?.offsetTop||0
    const footerEdge=$('result').hidden?$('nav'):$('result')
@@ -1490,7 +1661,7 @@
    playlistIndex=(i+1)%dances.length
    return firstDance+i
  }
- window.catSceneBusy=()=>scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
+ window.catSceneBusy=()=>!!pull?.started||scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
  function setScene(id,now){
    if(!isOverlay(id))rush.remove()
    aim=null
@@ -1538,7 +1709,7 @@
  function queue(){frame=requestAnimationFrame(animate)}
  function restart(){clearTimeout(nap);cancelAnimationFrame(frame);queue()}
  function play(id,dir=0){
-   if(!canAnimate())return
+   if(pull?.started||!canAnimate())return
    clearTimeout(feedback);direction=dir
    setScene(id,performance.now());restart()
  }
@@ -1715,6 +1886,7 @@
    }
  }
  function resume(){
+   stopPull()
    pet.hidden=motion.matches
    cancelHand();clearTimeout(feedback);resetTaps()
    setScene(danceDemo()&&canAnimate()?playlistNext():1,performance.now());restart()
