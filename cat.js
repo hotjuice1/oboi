@@ -1106,7 +1106,215 @@
    if(r<=0||width<=0)return
    layer(x,y,0,1,squash,()=>{const p=new Path2D();p.arc(0,0,r,0,tau);shape(p,color,width)})
  }
+ // The Last Call. World coordinates are drawn directly onto a chunky pixel grid.
+ // This shot owns a separate rig; the seven other vignettes and the scratch are unchanged.
+ function nightPhone(t){
+   if(!rush.isConnected)document.body.append(rush)
+   const W=rush.clientWidth,H=rush.clientHeight
+   if(!W||!H)return
+   const unit=max(2,I(min(W/109,H/156))),w=Math.ceil(W/unit),h=Math.ceil(H/unit)
+   if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
+   rush.style.opacity=String(pulse(t,0,1,.065));rush.style.backgroundColor='#151722'
+   const saved=c;c=rushCtx;c.save()
+   try{
+     c.setTransform(1,0,0,1,Math.floor(w/2),Math.floor(h/2))
+     c.imageSmoothingEnabled=false
+     const edge='#171622',coal='#232331',slate='#343646',iron='#484451'
+     const rust='#675055',brass='#a67f66',gold='#e8bd8b',cream='#fde0ae',blue='#657287'
+     const S=(a,b)=>step(t,a,b),P=(a,b,r)=>pulse(t,a,b,r)
+     const raw=t;t=Math.floor(t*108)/108
+     const X=Math.ceil(w/2),Y=Math.ceil(h/2)
+     const listen=S(.375,.52)-S(.755,.89)
+     const glance=P(.595,.82,.055)
+     const flicker=1-.61*P(.574,.626,.015)-.44*P(.685,.72,.01)
+     // Foreground, booth and skyline move at different rates as the camera creeps closer.
+     const push=7*S(.22,.58)-4*S(.81,.985)
+     const zoom=1+.14*S(.20,.57)-.075*S(.82,1)
+     const pan=I(push)
+     const B=px,C=cut,L=stitch
+     B(-X-2,-Y-2,2*X+4,2*Y+4,'#272a39')
+     for(let j=0;j<20;j++){
+       c.globalAlpha=.04+j*.012
+       B(-X-1,-61+j*3,2*X+2,12,'#8e8799')
+     }
+     c.globalAlpha=1
+     for(let j=-Math.ceil(X/19)-1;j<=Math.ceil(X/19)+1;j++){
+       const x=j*19-pan*.28,k=abs(j),z=-46-(k*13)%15
+       C('#3c3c4d',[[x-7,-11],[x-8,z+4],[x+2,z-4],[x+12,z+3],[x+12,-11]])
+       B(x+5,z-5,3,7,'#3c3c4d');B(x-2,z+9,3,4,'#5e5664');B(x+7,z+8,2,4,'#575364')
+     }
+     for(let j=0;j<13;j++){
+       const x=-X+((j*31+raw*13)%(2*X+46))-23,y=-32+j*17%34
+       B(x,y,24+j%4*6,2,'#90909b30');B(x+10,y+2,25,2,'#9b95a029')
+     }
+     const apron=X+26
+     B(-apron,-3,apron*2,Y+10,'#38394a')
+     C('#282936',[[-apron,15],[-21,-8],[13,-8],[apron,30],[apron,Y+5],[-apron,Y+5]])
+     C('#474151',[[-apron,11],[4,-3],[apron,20],[apron,26],[4,2],[-apron,16]])
+     // Converging concrete seams and broken orange reflections under the booth.
+     for(let j=-6;j<=7;j++){
+       L(5+j*4,5,8+j*16,Y,1,'#343441')
+     }
+     for(let j=0;j<9;j++){
+       const u=(j/8)**1.85,y=9+(Y-9)*u
+       L(-apron,y-6,apron,y+8,1,'#464352')
+     }
+     for(let j=0;j<47;j++){
+       const x=-X+(j*61%(2*X)),y=18+j*83%max(7,Y-14)
+       B(x,y,2+(j%5),1,j%7===0?'#69717e50':'#817c9050')
+     }
+     C('#80605b55',[[-10,29],[25,23],[48,44],[31,58],[11,44],[-14,45],[-38,39]])
+     for(let j=0;j<14;j++){
+       const x=-33+j*37%75,y=27+j*7%25+kRipple(j,raw)
+       B(x,y,4+j%6,1,['#825f5c','#b28b745a','#554858'][j%3])
+     }
+     c.save()
+     c.scale(zoom,zoom);c.translate(-pan,0)
+     // Rain-dark masonry on the left frames the booth without flattening the skyline.
+     C(coal,[[-X-20,-Y-12],[-40,-Y-12],[-40,7],[-X-20,26]])
+     C(slate,[[-40,-Y-10],[-33,-Y+11],[-33,3],[-40,7]])
+     for(let j=0;j<12;j++){
+       const y=-78+j*8;L(-X-12,y+4,-41,y,1,'#413e4f')
+       B(-46-(j*5%16),y+1,3,1,'#605263')
+     }
+     // Booth: the left panel recedes; the warm glass and payphone are on the front plane.
+     C(edge,[[4,-43],[18,-58],[50,-54],[52,27],[37,32],[4,22]])
+     C('#3a3848',[[6,-42],[18,-54],[19,22],[6,19]])
+     C('#504b5e',[[8,-41],[17,-49],[17,-3],[8,1]])
+     L(8,-38,17,-45,1,'#646075');L(9,-36,11,-5,1,'#756b7d85')
+     C('#5d4c53',[[20,-54],[48,-51],[49,25],[20,23]])
+     C('#806058',[[5,-45],[18,-59],[52,-54],[48,-49],[18,-52],[5,-40]])
+     L(6,-44,18,-57,2,brass);L(20,-56,49,-52,1,gold)
+     C('#2f2c3a',[[22,-46],[46,-44],[46,19],[22,17]])
+     C(flicker<.55?'#785457':'#a16e51',[[24,-42],[45,-40],[45,3],[24,4]])
+     C('#725052',[[24,4],[45,3],[45,17],[24,15]])
+     C('#9e7764',[[21,17],[47,18],[45,24],[18,23]])
+     L(20,-48,20,21,2,'#987467');L(48,-45,48,22,2,'#be9474')
+     L(8,-21,17,-29,1,iron);L(9,3,17,-1,1,'#655666')
+     for(let j=0;j<5;j++)L(25+j*5,7,25+j*5,15,1,'#5a434e')
+     const lx=32,ly=-40
+     c.globalAlpha=.23*flicker
+     C(gold,[[lx-5,ly],[lx+6,ly],[50,15],[40,28],[-9,31],[10,9]])
+     c.globalAlpha=.13*flicker;C(cream,[[lx-4,ly],[lx+4,ly],[42,18],[10,21]])
+     c.globalAlpha=1
+     B(27,-43,12,4,iron);B(28,-41,10,2,flicker<.55?brass:cream)
+     L(24,-36,43,-35,1,'#ba9174')
+     // The front plane's framing stays brighter than the rainy side wall.
+     B(19,-52,28,5,'#c69b76')
+     for(const [x,p] of [[22,'#506c70'],[27,'#496569'],[32,'#586e70'],[37,'#54696c'],[42,'#52696b']]){B(x,-51,3,2,p);B(x,-49,2,1,p)}
+     B(26,-29,15,24,'#312a38');B(27,-28,13,22,'#736370')
+     B(28,-26,10,6,'#a28b83');B(30,-24,5,2,t<.36&&(Math.floor(t*41)%4<2)?cream:'#d0a397')
+     B(28,-18,9,10,'#4e4553')
+     for(let row=0;row<3;row++)for(let col=0;col<3;col++)B(29+col*2,-17+row*2,1,1,'#c3a39d')
+     B(28,-9,4,1,'#9c7d7b');B(26,-24,2,13,edge)
+     // Ringing is visible, not audible: two brief rings, reflected on the booth's glass.
+     for(const a of [.06,.148]){
+       const u=(t-a)/.044
+       if(u>0&&u<1)for(let j=0;j<3;j++)B(43+I(u*4)+j,-26+j*4,2,1,'#f5cb92')
+     }
+     // A reflection in the left pane waves late while the actual cat is frozen.
+     const ghost=P(.565,.747,.045)
+     if(ghost>.01){
+       c.globalAlpha=ghost*.61
+       const gy=-31+I(4*(1-ghost)),gx=12
+       C('#9996a3',[[gx-4,gy-6],[gx-4,gy-12],[gx-1,gy-9],[gx+1,gy-10],[gx+4,gy-13],[gx+5,gy-5],[gx+4,gy],[gx+2,gy+4],[gx-2,gy+4],[gx-4,gy]])
+       B(gx-3,gy-5,2,1,'#e1c4bb');B(gx+1,gy-6,2,1,'#e1c4bb')
+       L(gx+1,gy+1,gx+5,gy-3-I(2*sin(t*tau*13)),1,'#aaa0af')
+       c.globalAlpha=1
+     }
+     const taking=S(.294,.387),raising=S(.387,.487),hanging=S(.785,.891)
+     const stride=(S(.126,.324)*2.68),phase=stride%1
+     const approach=S(.127,.324),depart=S(.895,.99)
+     const x=I(-34+43*approach-13*depart)
+     const lean=I(4*P(.282,.405,.06)-5*glance)
+     const floor=29-I(10*approach)+I(4*depart),bob=I(sin(phase*PI)*2*P(.126,.33,.06))
+     const y=floor-bob,base=x+lean,headY=y-33-I(listen*2)+I(glance*2)
+     const turn=t<.157?.56:t<.563?1:t<.79?mix(1,-.28,glance):mix(.9,-.85,depart)
+     const look=t>.588&&t<.77?-1:1
+     const ears=I(-3*P(.18,.22,.02)+4*glance),blinking=P(.215,.255,.014)+P(.53,.57,.014)+P(.9,.928,.01)>.3
+     const startled=glance>.24,nearArm=I(3*listen)
+     const shadow='#14162280',coat='#68556e',coatD='#494156',coatL='#8f687b',fur='#a49bb2',furD='#6c6585',furL='#d1bac3'
+     B(x-12,floor+1,23,2,shadow);B(x-9,floor+3,19,1,shadow)
+     const tail=I(2*sin(raw*tau*3)*(1-glance))-I(6*glance)
+     C(edge,[[x-6,y-9],[x-12,y-5],[x-18,y-7+tail],[x-20,y-12+tail],[x-17,y-14+tail],[x-14,y-10+tail],[x-8,y-10]])
+     L(x-9,y-8,x-15,y-9+tail,2,furD);B(x-18,y-13+tail,2,2,fur)
+     const walk=max(P(.126,.324,.033),P(.897,.992,.025))
+     const leg=sin(stride*tau+depart*tau*1.35)*walk
+     for(const d of [-1,1]){
+       const ax=x+d*3,fx=ax+I(d*5*leg),fy=floor-I(max(0,d*leg)*3)
+       L(ax,y-6,fx,fy-2,4,edge);L(ax,y-6,fx,fy-3,2,furD);B(fx-2,fy-2,5,2,d===1?fur:furD);B(fx-2,fy,5,1,edge)
+     }
+     C(edge,[[base-6,y-23],[base+5,y-23],[x+9,y-17],[x+10,y-7],[x+6,y-4],[x-7,y-4],[x-10,y-7],[x-9,y-18]])
+     C(coat,[[base-5,y-21],[base+5,y-21],[x+7,y-17],[x+8,y-7],[x+5,y-6],[x-7,y-6],[x-8,y-9],[x-7,y-17]])
+     C(coatD,[[base-6,y-19],[base-2,y-14],[x-4,y-8],[x-7,y-7],[x-8,y-16]])
+     L(base+3,y-20,x+4,y-8,1,coatL);B(x+3,y-12,2,1,gold)
+     B(x-5,y-9,3,1,'#a27d8a');B(x+4,y-9,3,1,'#957185')
+     const faceX=base+I(turn*3),nose=faceX+I(8*turn),earL=faceX-10,earR=faceX+9
+     // Changing to the far cheek actually hides the far eye and reshapes the outline.
+     C(edge,[[faceX-14,headY-1],[earL-3,headY-14+ears],[earL,headY-15+ears],
+       [earL+7,headY-8],[earR-6,headY-8],[earR+1,headY-16-ears],
+       [earR+3,headY-15-ears],[earR+4,headY-5],[faceX+15,headY],
+       [faceX+15,headY+7],[faceX+9,headY+12],[faceX-7,headY+12],[faceX-13,headY+8]])
+     C(furD,[[faceX-13,headY-1],[earL-2,headY-12+ears],[earL,headY-12+ears],[earL+6,headY-6],
+       [earR-4,headY-6],[earR+1,headY-13-ears],[earR+2,headY-5],[faceX+13,headY],
+       [faceX+13,headY+7],[faceX+8,headY+11],[faceX-7,headY+10],[faceX-12,headY+7]])
+     C(fur,[[faceX-10,headY-2],[faceX-6,headY-6],[faceX+6,headY-6],[earR+1,headY-12-ears],
+       [earR+2,headY-3],[faceX+13,headY+1],[faceX+13,headY+7],[faceX+7,headY+10],[faceX-7,headY+9],[faceX-11,headY+6]])
+     C('#b5839c',[[earL-1,headY-10+ears],[earL,headY-10+ears],[earL+4,headY-4],[earL-1,headY-3]])
+     C('#ca9ca7',[[earR+1,headY-11-ears],[earR+1,headY-5],[earR-3,headY-3]])
+     B(faceX-I(3+turn*2),headY-5,6,2,furD);B(faceX+I(turn*2),headY-3,3,1,furD)
+     C(furL,[[nose-6,headY+5],[nose+3,headY+4],[min(faceX+13,nose+6),headY+7],
+       [min(faceX+9,nose+4),headY+10],[nose-6,headY+9],[nose-8,headY+7]])
+     const nearEye=faceX+I(3*turn)-4,farEye=faceX+I(7*turn)+3
+     for(const e of (abs(turn)>.78?[nearEye]:[nearEye,farEye])){
+       if(blinking){B(e,headY+3,5,1,edge);continue}
+       const ey=headY+(startled?-1:0)
+       B(e,ey,5,startled?7:5,edge);B(e+2+(look>0?1:0),ey+1,1,startled?4:3,'#e8dbc1')
+       if(startled)B(e-1,ey-2,5,1,furD)
+     }
+     B(nose+1,headY+5,3,1,'#8f5d77');B(nose-1,headY+8,startled?2:3,startled?2:1,edge)
+     B(faceX-9,headY+5,4,2,'#b67e91');B(faceX-11,headY+7,4,1,'#d0a9ba')
+     if(listen>.06 || taking>.03){
+       const grabX=mix(27,faceX+9,raising),grabY=mix(-18,headY+3,raising)
+       const rx=I(mix(grabX,27,hanging)),ry=I(mix(grabY,-18,hanging))
+       // The cord starts at the same socket and the hand and receiver share one endpoint.
+       let last=[27,-6]
+       for(let j=1;j<=12;j++){
+         const u=j/12,xx=(1-u)**2*27+2*u*(1-u)*30+u*u*rx,yy=(1-u)**2*(-6)+2*u*(1-u)*(16+listen*19)+u*u*(ry+5)
+         L(last[0],last[1],xx,yy,1,edge);last=[xx,yy]
+       }
+       if(taking>.64&&hanging<.97){
+         L(rx+1,ry-5,rx,ry+5,3,'#413647');B(rx-2,ry-6,5,3,'#6c5966');B(rx-3,ry+3,5,3,'#6c5966')
+         B(rx-1,ry-6,3,1,'#a58a89')
+       }else B(25,-24,3,16,'#3c3544')
+       const grip=taking*(1-hanging)
+       const hx=mix(x+9,rx-2,grip),hy=mix(y-12,ry+3,grip)
+       const elbowX=mix(base+7,hx,.38)+nearArm*.4,elbowY=mix(y-13,hy,.33)+4*grip
+       L(base+4,y-17,elbowX,elbowY,5,edge)
+       L(base+4,y-17,elbowX,elbowY,3,coatL)
+       L(elbowX,elbowY,hx,hy,4,edge);L(elbowX,elbowY,hx,hy,2,coatL)
+       B(hx-2,hy-2,4,4,furL);B(hx-1,hy+1,2,1,fur)
+     }else{
+       B(25,-24,3,16,'#3c3544')
+       const swing=I(5*leg)
+       L(base+5,y-17,x+9+swing,y-10,4,coatL);B(x+7+swing,y-11,4,3,furL)
+     }
+     L(base-6,y-16,x-8-I(4*leg),y-10-I(3*glance),3,coatD)
+     B(x-9-I(4*leg),y-11-I(3*glance),3,2,fur)
+     c.restore()
+     // Sparse near rain and ground fog are drawn last, visibly in front of the actor.
+     fogBands(X,Y,25,raw,'#a59aa6',true)
+     c.globalAlpha=.35
+     for(let j=0;j<61;j++){
+       const x=-X+(j*29+raw*19)%(2*X),y=-Y+(j*43+raw*137)%(2*Y)
+       L(x,y,x-1,y+2+j%3,1,j%9===0?'#ebd3bb':'#8992a4')
+     }
+     c.globalAlpha=1
+   }finally{c.restore();c=saved}
+ }
+ function kRipple(j,t){return I(sin(j*2.39+t*tau*1.6)*2)}
  function epicScene(id,t){
+   if(id===firstEpic+3){nightPhone(t);return}
    if(!rush.isConnected)document.body.append(rush)
    const W=rush.clientWidth,H=rush.clientHeight
    if(!W||!H)return
@@ -1471,6 +1679,7 @@
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,3.35,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8,3.2,3.2,3.5,2.4,2.6,3.4,3.1,3.2,2.9,3.6,4.5,5.6,4.2,4.2,4.5,4.2,3.8,4.7]
+ seconds[firstEpic+3]=7.1
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
  // Only the explicit preview bypasses the shared sprint cooldown.
  const sprintChance=.01, sprintPause=300000
