@@ -59,10 +59,23 @@
      shape('M-10 -12 L10 -29 L15 -1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
    })
  }
- function eye(x,open,look,down,target){
+ function eye(x,open,look,down,target,fury=0){
    layer(x,2,-Math.sign(x)*.08,1,1,()=>{
      if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
+       if(fury>.15){
+         layer(0,0,0,Math.sign(x),1,()=>{
+           const slit='M-17 4 Q0 -3 18 -11 Q15 15 -7 10Z'
+           shape(slit,'#fffada')
+           c.save();c.clip(new Path2D(slit))
+           oval(0,1,6,12,'#201840')
+           oval(-2,-1,1.8,2,milk)
+           c.restore()
+           shape(slit,'#251547',3)
+           shape('M-16 -2 Q3 -9 18 -17','#281746',4.6)
+         })
+         return
+       }
        if(open>.75)shape('M-12 -17 L10 -18','#536498',1.8)
        const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
        shape(lid,'#eff5ff')
@@ -92,12 +105,18 @@
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target)
+         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury)
          glow(side*33,14,12,'#ff719879')
          for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',1.45)
        }
        shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12','#e67f84')
-       if(o.mouth>0){
+       if(o.fury>.15){
+         layer(0,23,0,1,.75+o.mouth*.32,()=>{
+           shape('M-13 -6 Q0 -3 13 -6 Q10 12 0 12 Q-11 12 -13 -6','#391631')
+           oval(0,7,6,3,'#ff88ac')
+           shape('M-11 -5L-5 -4L-8 4Z M11 -5L5 -4L8 4Z',milk)
+         })
+       }else if(o.mouth>0){
          oval(0,21,5,8*o.mouth,ink)
          oval(0,22+4*o.mouth,3,2*o.mouth,'#ff95ae')
        }else shape('M-10 17 Q-6 27 0 17 Q6 27 10 17','#894e73',3.4)
@@ -244,7 +263,11 @@
    if(!rush.isConnected)document.body.append(rush)
    const W=rush.clientWidth,H=rush.clientHeight
    if(!W||!H)return
-   const density=min(.45,480/max(W,H))
+   const near=step(t,.09,.26)-step(t,.79,.99)
+   const zoom=scale*(1-.18*pulse(t,0,.13,.055))*(1-near)+near*min(W/88,H/78)
+   // Keep the sprite's pixel grid coarse as the head fills the screen.
+   const density=min(.34,320/max(W,H),(.34+.22*near)/zoom)
+   rush.style.backgroundColor='rgba(20,18,57,'+(.82*near)+')'
    if(rush.width!==Math.round(W*density)||rush.height!==Math.round(H*density)){
      rush.width=Math.round(W*density);rush.height=Math.round(H*density)
    }
@@ -254,24 +277,20 @@
      c.setTransform(rush.width/W,0,0,rush.height/H,0,0)
      c.lineCap=c.lineJoin='round'
      c.clearRect(0,0,W,H)
-     const leap=step(t,.09,.26),exit=step(t,.79,.99),near=leap-exit
      const rect=canvas.getBoundingClientRect()
      const x=rect.left+cx,y=rect.bottom-44*scale
-     const zoom=scale*(1-.18*pulse(t,0,.13,.055))*(1-near)+near*min(W/88,H/78)
      const hop=sin(PI*near)*min(80,H*.09)
-     c.fillStyle='rgba(20,18,57,'+(.82*near)+')'
-     c.fillRect(0,0,W,H)
      const beat=sin(t*tau*6)*near
      layer(x+(W/2-x)*near,y+(H*.42-y)*near-hop,0,zoom,zoom,()=>{
        oval(0,64,52,54,linear(0,20,0,110,'#936bdd','#fdafce','#c5caff'))
        const o=sleeper(0)
        o.open=o.right=step(t,0,.08)*step(t,1,.91)
-       o.tilt+=near*.065+beat*.06;o.dy=beat*1.6;o.ears=near*.45
-       o.mouth=.95*near
+       o.tilt+=near*.065+beat*.06;o.dy=beat*1.6;o.ears=near*.94;o.fury=step(t,.04,.16)*step(t,.97,.86)
+       o.mouth=near*(.85+.15*beat)
        head(o)
        for(const side of [-1,1]){
          const swing=side*beat
-         const px=side*(28-7*near+5*swing),py=32-6*near+18*swing
+         const px=side*(28+2*near+4*swing),py=32+16*swing
          shape('M'+side*34+' 56 Q'+side*43+' 40 '+px+' '+py,linear(0,10,0,50,'#c7ceff','#f0a3ce'),19*near+.1)
          layer(px,py,side*.26*near,1+near*.34,1+near*.34,()=>{
            paw(0,0,1,0,near>.35)
@@ -282,6 +301,7 @@
          })
        }
      })
+     pixelFilter(rush)
      for(let i=0;i<6;i++){
        const age=t-.245-i*.083
        if(age<0||age>.26)continue
@@ -292,7 +312,7 @@
          const line=new Path2D()
          line.moveTo(sx,sy)
          line.quadraticCurveTo(sx-side*W*.19*progress,sy+H*.31*progress,sx-side*W*.58*progress,sy+H*.59*progress)
-         shape(line,'#4e316baa',max(6,W*.016));shape(line,'#fff7fd',max(3,W*.008))
+         shape(line,'#4e316baa',max(1.7/density,W*.016));shape(line,'#fff7fd',max(1/density,W*.008))
        }
      }
      c.globalAlpha=1
@@ -302,12 +322,15 @@
  function drawFrame(sec,id,t){
    if(id===34){c.clearRect(0,0,width,height);pounce(t);return}
    render(sec,id,t)
-   // Quantize the tiny sprite buffer, keeping the page and controls transparent.
-   const pixels=c.getImageData(0,0,canvas.width,canvas.height), data=pixels.data
+   pixelFilter(canvas)
+ }
+ function pixelFilter(surface){
+   // Both the header and the full-screen sprite use the same palette and dithering.
+   const pixels=c.getImageData(0,0,surface.width,surface.height), data=pixels.data
    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
    for(let i=0;i<data.length;i+=4){
      if(data[i+3]<92){data[i+3]=0;continue}
-     const n=i/4,x=n%canvas.width,y=Math.floor(n/canvas.width)
+     const n=i/4,x=n%surface.width,y=Math.floor(n/surface.width)
      const grain=(matrix[(y%4)*4+x%4]-7.5)*1.25
      if(data[i+2]>data[i+1] && data[i+2]>data[i]){
        for(let k=i;k<i+3;k++)data[k]+=grain*.28
