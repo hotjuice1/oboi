@@ -1,0 +1,23 @@
+const cacheName='oboi-v2.1'
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ await cache.addAll(['./','./index.html','./icon.svg','./app.webmanifest'])
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('oboi-')&&key!==cacheName)await caches.delete(key)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url)
+ if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
+ event.respondWith((async()=>{
+ const cache=await caches.open(cacheName)
+ const key=req.mode==='navigate'?self.registration.scope:u.href
+ try{
+ const res=await fetch(req)
+ if(res.ok&&(!req.mode||req.mode!=='navigate'||res.headers.get('content-type')?.includes('text/html')))await cache.put(key,res.clone())
+ return res
+ }catch{return await cache.match(key)||Response.error()}
+ })())
+})
