@@ -401,8 +401,8 @@
    const now=performance.now()
    clearTimeout(advance)
    tapCount=now-lastTap<530?tapCount+1:1;lastTap=now
-   if(tapCount===5)play(22)
-   else if(tapCount===3)play(21)
+   if(tapCount===10){play(22);tapCount=0}
+   else if(tapCount===5)play(21)
    else if(tapCount===2)play(18)
    else if(tapCount===1){
      play(specials[special])
