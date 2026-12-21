@@ -619,7 +619,23 @@
  const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20]
    .filter(id=>!idleScenes.includes(id))
  const tapGap=530
- let special=0,advance,previousLeap=-Infinity
+ let advance,previousLeap=-Infinity,lastDouble
+ const doubleBag=[]
+ function nextDouble(){
+   if(!doubleBag.length){
+     doubleBag.push(...doubles)
+     for(let i=doubleBag.length-1;i>0;i--){
+       const j=Math.floor(Math.random()*(i+1))
+       ;[doubleBag[i],doubleBag[j]]=[doubleBag[j],doubleBag[i]]
+     }
+     const i=doubleBag.length-1
+     if(i>0&&doubleBag[i]===lastDouble){
+       const j=Math.floor(Math.random()*i)
+       ;[doubleBag[i],doubleBag[j]]=[doubleBag[j],doubleBag[i]]
+     }
+   }
+   return lastDouble=doubleBag.pop()
+ }
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
  }
@@ -629,7 +645,7 @@
      previousLeap=now;play(34)
      return
    }
-   const id=roll>=.04&&rareSprint(roll-.04)?29:doubles[special++%doubles.length]
+   const id=roll>=.04&&rareSprint(roll-.04)?29:nextDouble()
    if(id===20)stroke=1
    play(id,id===11?-1:1)
  }
