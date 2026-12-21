@@ -41,51 +41,60 @@
  }
  function paw(x,y,s,angle=0,pads=false){
    layer(x,y,angle,s,s,()=>{
-     oval(0,0,18,12,halo(-3,-7,22,'#fff9ec','#ffcadc','#cdbbff','#99deff'))
+     const foot='M-18 1 L-12 -9 L-1 -12 L12 -9 L18 1 L14 9 L0 12 L-14 9Z'
+     shape(foot,'#ffcdd9');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#cb8baa')
+     shape(foot,edge,2)
      if(pads){
        oval(0,3,7,5,'#ee82ab')
        for(let i=-1;i<=1;i++)oval(8*i,-6+abs(i)*2,2.7,3,'#f798b7')
-     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#c678a548',1.3)
+     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#91516f',1.3)
    })
  }
+ // Faceted rose enamel with a dark silhouette, drawn at console resolution.
+ const edge='#503049'
  function ear(side,angle){
    layer(36*side,-21,angle*side,side,1,()=>{
-     shape('M-25 -14 Q11 -44 16 -35 Q23 -25 16 17 Q0 8 -25 -14',linear(0,-37,0,9,'#d7f0ff','#8885f4','#ffadd7'))
-     shape('M-12 -14 Q11 -39 13 -30 Q16 -14 11 2Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
+     const ear='M-24 -10 L9 -37 L14 -36 L21 10Z'
+     shape(ear,'#ffcee0');shape(ear,edge,2.5)
+     shape('M-10 -12 L10 -29 L15 -1Z','#d686a2')
    })
  }
  function eye(x,open,look,down){
-   layer(x,5,0,1,1,()=>{
-     if(open<.1){shape('M-11 -1 Q-2 5 10 0',ink,2.4);return}
+   layer(x,2,0,1,1,()=>{
+     if(open<.1){shape('M-13 0 L-6 3 L4 3 L13 -1',edge,2.7);return}
      layer(0,0,0,1,open,()=>{
-       oval(0,0,9.3,10.8,milk)
-       oval(look*2,down*1.6,7.3,9,linear(0,-7,0,10,'#322558','#543e84','#9486eb'))
-       oval(look*2-2,down*1.6-4,2.3,2.3,milk)
+       oval(0,0,18,12.6,'#a55970')
+       oval(0,0,16.3,11.1,'#ffe9df')
+       const px=look*7,py=down*1.7
+       oval(px,py,8.6,9.7,'#713647')
+       oval(px+1,py,6.8,8.8,'#502438')
+       oval(px-3,py-5,1.3,1.3,'#ffbfba')
      })
    })
  }
  function head(o){
    layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
      ear(-1,-.06+o.ears+o.flick);ear(1,.02+o.ears)
-     const face=new Path2D('M-56 2 C-55 -27 -36 -43 0 -43 C35 -43 53 -26 56 1 C61 26 38 42 0 42 C-35 42 -60 30 -56 2Z')
-     shape(face,linear(0,-43,0,43,'#e1edff','#a2adff','#c6acff','#ffb4d2','#ffe1da'))
-     c.save();c.clip(face)
-     glow(23,-22,49,'#6354e5e8');glow(-29,-4,45,'#ffaccb')
-     glow(-12,18,31,'#fff3b1');glow(29,22,32,'#ff91b6')
-     shape(face,halo(0,0,56,'#ffffff00','#ffffff00','#ffffff00','#e6fff980'))
-     c.restore()
+     const face='M-56 -4 L-45 -25 L-22 -40 L9 -42 L33 -35 L50 -19 L57 4 L51 22 L31 36 L2 42 L-29 37 L-49 24 L-57 10Z'
+     shape(face,'#f9c5d6')
+     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#ffe0df')
+     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#ffd4da')
+     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#e99eb7')
+     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#d996b2')
+     shape('M2 42 L31 36 L51 22 L9 30Z','#aa749b')
+     shape(face,edge,2.5)
      if(o.back)return
-     layer(o.look*8-4,o.down*5,0,1,1,()=>{
+     layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(23*side,side===1?o.right:o.open,o.look,o.down)
+         eye(21*side,side===1?o.right:o.open,o.look,o.down)
          glow(side*33,14,12,'#ff719879')
-         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',.85)
+         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#805373',1.45)
        }
-       shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12','#e67f84')
+       shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12',edge)
        if(o.mouth>0){
          oval(0,21,5,8*o.mouth,ink)
          oval(0,22+4*o.mouth,3,2*o.mouth,'#ff95ae')
-       }else shape('M-6 18 Q-3 22 0 17 Q3 22 6 18','#894e73',1.3)
+       }else shape('M-6 18 Q-3 22 0 17 Q3 22 6 18',edge,2)
      })
    })
  }
@@ -149,10 +158,11 @@
  let width,height,scale,cx,dpr,direction=0,stroke=0
  function resize(){
    width=canvas.clientWidth;height=canvas.clientHeight
-   dpr=min(devicePixelRatio||1,3)
+   canvas.style.imageRendering='pixelated'
+   dpr=.65
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)
    scale=min(width*.42/154,height/110);cx=width*.785
-   c.setTransform(dpr,0,0,dpr,0,0)
+   c.setTransform(canvas.width/(width||1),0,0,canvas.height/(height||1),0,0)
    c.lineJoin=c.lineCap='round'
    drawFrame(0,1,0)
  }
@@ -185,7 +195,7 @@
      }
      case 15:o.ears=.38*a*sin(15*t);o.dx=3*wave*a;break
      case 16:wake(.7*a*(1-pulse(t,.31,.72)));o.sy-=.12*b;break
-     case 17:wake(b);o.tilt+=.15*a;break
+     case 17:wake(b,.62*wave);o.tilt+=.15*a;break
      case 18:case 19:case 20:
        o.tilt+=id===20?stroke*.34*a:.18*a
        o.dx=id===20?stroke*13*a:0;o.dy-=6*b;o.ears=.14*b
