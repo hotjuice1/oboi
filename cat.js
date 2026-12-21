@@ -1442,11 +1442,12 @@
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32,smokeScene]
  const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20,
-   ...dances.map((_,i)=>firstDance+i),
    ...Array.from({length:8},(_,i)=>firstEpic+i).filter(id=>id!==openingScene)]
    .filter(id=>!idleScenes.includes(id))
  const tapGap=530
- let advance,previousLeap=-Infinity,previousOpening=-Infinity
+ // A dance replaces a normal double-tap reaction on 0.5% of rolls, at most once per 10 minutes.
+ const danceRollStart=.065,danceRollEnd=.07,dancePause=600000
+ let advance,previousLeap=-Infinity,previousOpening=-Infinity,previousDance=-Infinity
  // Independent shuffle bags keep the gesture and idle playlists separate.
  function shuffled(ids){
    let last
@@ -1468,6 +1469,7 @@
    }
  }
  const nextDouble=shuffled(doubles)
+ const nextDance=shuffled(dances.map((_,i)=>firstDance+i))
  const nextIdleScene=shuffled(idleScenes)
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
@@ -1480,6 +1482,9 @@
    }
    if(now-previousOpening>180000&&roll>=.05&&roll<.065){
      previousOpening=now;play(openingScene);return
+   }
+   if(roll>=danceRollStart&&roll<danceRollEnd&&now-previousDance>=dancePause){
+     previousDance=now;play(nextDance());return
    }
    const id=roll>=.04&&roll<.05&&rareSprint(roll-.04)?29:nextDouble()
    if(id===20)stroke=1
