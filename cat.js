@@ -498,13 +498,7 @@
      }
    })
    c.globalAlpha=1
-   if(withHearts&&t<.5){
-     const u=t*2
-     layer(cx,height-44*scale,0,scale,scale,()=>{
-       heart(-57,-6-39*u,pulse(u,0,1,.18))
-       heart(53,-4-34*u,.82*pulse(u,.1,1,.18))
-     })
-   }
+
  }
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -522,12 +516,12 @@
    try{localStorage.setItem('oboi.lastSprint',String(now))}catch{}
    return true
  }
- let firstIdle=true,aim=null,withHearts=false
+ let firstIdle=true,aim=null
  const idleScenes=[2,4,5,6] // Tail flick, peek, yawn, stretch. Save showpieces for gestures.
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
  function readyForIdle(){
-   if(demo()||hand||$('dialog').open)return false
+   if(demo()||hand||tapCount||$('dialog').open)return false
    const rect=canvas.getBoundingClientRect(),v=window.visualViewport
    const top=v?.offsetTop||0
    const footerEdge=$('result').hidden?$('nav'):$('result')
@@ -535,10 +529,10 @@
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
  const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]))?$/.exec(location.hash)
- window.catSceneBusy=()=>scene>=17||!!hand||!!demo()
+ window.catSceneBusy=()=>scene>=17||!!hand||!!tapCount||!!demo()
  function setScene(id,now){
    if(id!==34)rush.remove()
-   aim=null;withHearts=false
+   aim=null
    scene=id;start=now;canvas.dataset.scene=id
    // Keep the tap target available during the wind-up of a sprint.
    header.classList.remove('running')
@@ -622,39 +616,42 @@
    hand=null
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32]
- const doubles=[...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,13,14,15,16,19,20]
+ const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20]
    .filter(id=>!idleScenes.includes(id))
+ const tapGap=530
  let special=0,advance,previousLeap=-Infinity
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
+ }
+ function playDouble(now){
+   const roll=Math.random()
+   if(now-previousLeap>60000&&roll<.04){
+     previousLeap=now;play(34)
+     return
+   }
+   const id=roll>=.04&&rareSprint(roll-.04)?29:doubles[special++%doubles.length]
+   if(id===20)stroke=1
+   play(id,id===11?-1:1)
  }
  function tap(){
    if(!canAnimate())return
    if(demo()){preview();return}
    const now=performance.now()
-   clearTimeout(advance)
-   tapCount=now-lastTap<530?tapCount+1:1;lastTap=now
-   if(tapCount===1)play(17)
-   else if(tapCount===2){
-     play(18)
-     // Let further taps complete the five-tap gesture before choosing a scene.
-     advance=setTimeout(()=>{
-       if(hand||scene!==18||tapCount!==2||!canAnimate())return
-       const roll=Math.random()
-       if(now-previousLeap>60000&&roll<.04){
-         previousLeap=now;play(34)
-       }else{
-         const id=roll>=.04&&rareSprint(roll-.04)?29:doubles[special++%doubles.length]
-         if(id===20)stroke=1
-         play(id,id===11?-1:1);withHearts=true
-       }
-     },530)
-   }else if(tapCount===5){resetTaps();play(35)}
+   clearTimeout(advance);clearTimeout(feedback)
+   tapCount=now-lastTap<tapGap?tapCount+1:1;lastTap=now
+   if(tapCount===5){resetTaps();play(35);return}
+   // Resolve the tap burst before starting any scene so two taps produce one reaction.
+   advance=setTimeout(()=>{
+     const count=tapCount
+     resetTaps()
+     if(hand||!canAnimate())return
+     if(count===1)play(17)
+     else if(count===2)playDouble(performance.now())
+   },tapGap)
  }
  pet.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||!canAnimate())return
-   if(!demo()&&performance.now()-lastTap>=530)play(17)
-   clearTimeout(advance)
+   clearTimeout(advance);clearTimeout(feedback)
    if(pet.hasPointerCapture?.(e.pointerId)===false)pet.setPointerCapture(e.pointerId)
    hand={x:e.clientX,y:e.clientY,id:e.pointerId}
    hand.timer=setTimeout(()=>{hand.held=true;play(19)},430)
@@ -675,8 +672,12 @@
    cancelHand()
    if(short)tap();else resetTaps()
  })
- pet.addEventListener('pointercancel',cancelHand)
- pet.addEventListener('lostpointercapture',cancelHand)
+ function cancelPointer(e){
+   if(hand?.id!==e.pointerId)return
+   cancelHand();resetTaps()
+ }
+ pet.addEventListener('pointercancel',cancelPointer)
+ pet.addEventListener('lostpointercapture',cancelPointer)
  pet.addEventListener('click',e=>{if(!e.detail)tap()})
  const tour=[...specials,34,35,...Array.from({length:22},(_,i)=>i+1)]
  let index=0
