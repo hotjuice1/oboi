@@ -187,6 +187,25 @@
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
    const wake=(v,x=0,y=0)=>{o.open=o.right=v;o.look=x*v;o.down=y*v;o.dy-=4*v}
    switch(id){
+     case 1:{
+       // Slow breathing and a drifting, pixel-drawn sleep trail.
+       const breath=sin(sec*1.52)
+       o.dy=3.6*breath;o.sy=1-.047*breath
+       o.tilt+=.028*breath
+       left[1]+=breath;right[1]+=breath
+       if(!motion.matches&&!current){
+         for(let j=0;j<3;j++){
+           const u=((sec+j*1.2)%3.6)/3.6
+           const z=scale*(.66+.51*u)
+           c.globalAlpha=pulse(u,0,1,.22)
+           layer(cx-scale*(64+24*u),height-scale*(50+48*u),-.13,z,z,()=>{
+             shape('M-5 -5H5L-5 5H5',document.documentElement.classList.contains('light')?'#62509f':'#d6d3ff',2.8)
+           })
+         }
+         c.globalAlpha=1
+       }
+       break
+     }
      case 2:o.flick=.38*sin(4*tau*t)*a;break
      case 3:o.dx=8*wave*a;o.tilt+=.18*wave*a;o.sy-=.09*b;left[0]-=9*a;break
      case 4:o.right=.84*b;o.look=-.65*a;o.tilt-=.13*a;break
@@ -292,24 +311,35 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
- const resetIdle=()=>nextIdle=performance.now()+15000+Math.random()*18000
+ let firstIdle=true
+ const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
+ function readyForIdle(){
+   if(demo()||hand||$('dialog').open)return false
+   const rect=canvas.getBoundingClientRect(),v=window.visualViewport
+   const top=v?.offsetTop||0
+   const bottom=min(top+(v?.height||innerHeight),$('result').getBoundingClientRect().top)
+   return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
+ }
  const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-3]))?$/.exec(location.hash)
  window.catSceneBusy=()=>scene>=17||!!hand||!!demo()
  function setScene(id,now){
    scene=id;start=now;canvas.dataset.scene=id
-   header.classList.toggle('running',id===29)
-   resetIdle()
+   // Keep the tap target available during the wind-up of a sprint.
+   header.classList.remove('running')
+   if(!nextIdle||id>=23)resetIdle()
  }
  function animate(now){
    if(!visible||current||document.hidden||motion.matches){drawFrame(0,1,0);return}
    if(current||guestBusy){if(scene!==1)setScene(1,now)}
    else if(scene===1&&now>=nextIdle){
-     resetIdle()
-     if(canPeek()&&!demo()&&!hand&&!document.body.classList.contains('typing')){
+     if(readyForIdle()){
        const roll=Math.random(),pick=(a,n)=>a+Math.floor(Math.random()*n)
-       setScene(roll<.008?pick(30,4):roll<.19?pick(23,7):pick(2,7),now)
-     }
+       const id=firstIdle?pick(23,7):roll<.008?pick(30,4):roll<.19?pick(23,7):pick(2,7)
+       firstIdle=false
+       setScene(id,now);resetIdle()
+     }else nextIdle=now+800
    }
+   if(scene===29&&now-start>540&&!hand)header.classList.add('running')
    let t=clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
    if(t>=1&&scene!==1){setScene(1,now);t=0}
@@ -324,7 +354,8 @@
    setScene(id,performance.now());restart()
  }
  function react(el,id){
-   if(hand||scene>=17||demo()||current||guestBusy)return
+   if(hand||demo()||current||guestBusy)return
+   tapCount=0
    const r=el.getBoundingClientRect(),center=r.x+r.width/2
    play(id,max(-1,min(1,(center-canvas.getBoundingClientRect().left-cx)/65)))
  }
@@ -363,17 +394,24 @@
    }
    hand=null
  }
+ const specials=[27,29,24,23,25,26,28,33,30,31,32]
+ let special=0,advance
  function tap(){
    if(demo()){preview();return}
    const now=performance.now()
+   clearTimeout(advance)
    tapCount=now-lastTap<530?tapCount+1:1;lastTap=now
-   if(tapCount===10){play(22);tapCount=0}
-   else if(tapCount===5)play(21)
+   if(tapCount===5)play(22)
+   else if(tapCount===3)play(21)
    else if(tapCount===2)play(18)
-   else if(tapCount===1)play(17)
+   else if(tapCount===1){
+     play(specials[special])
+     advance=setTimeout(()=>{special=(special+1)%specials.length},530)
+   }
  }
  pet.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||guestBusy||current)return
+   if(!demo()&&performance.now()-lastTap>=530)play(17)
    pet.setPointerCapture(e.pointerId)
    hand={x:e.clientX,y:e.clientY,id:e.pointerId}
    hand.timer=setTimeout(()=>{hand.held=true;play(19)},430)
@@ -397,7 +435,7 @@
  pet.addEventListener('pointercancel',cancelHand)
  pet.addEventListener('lostpointercapture',cancelHand)
  pet.addEventListener('click',e=>{if(!e.detail)tap()})
- const tour=[27,29,24,23,25,26,28,33,30,31,32,...Array.from({length:22},(_,i)=>i+1)]
+ const tour=[...specials,...Array.from({length:22},(_,i)=>i+1)]
  let index=0
  function preview(){
    const id=tour[index++%tour.length]
@@ -413,7 +451,7 @@
  }
  function resume(){
    pet.hidden=!!current||motion.matches
-   cancelHand();clearTimeout(feedback)
+   cancelHand();clearTimeout(feedback);tapCount=0
    setScene(1,performance.now());restart()
  }
  new ResizeObserver(resize).observe(canvas)
