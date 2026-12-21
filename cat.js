@@ -302,68 +302,230 @@
  const rush=document.createElement('canvas')
  rush.setAttribute('aria-hidden','true')
  rush.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;image-rendering:pixelated'
- const rushCtx=rush.getContext('2d')
+ const rushCtx=rush.getContext('2d',{willReadFrequently:true})
+ // A small projected mesh for the close-ups. The cheek, brow and chin rings
+ // rotate in depth, independently of the chest and the camera.
+ function portrait(p,yaw,nod){
+   const {eyes,look,red,zombie,sigil,fury=0}=p
+   const cy=cos(yaw),sy=sin(yaw),cp=cos(nod),sp=sin(nod)
+   const project=(x,y,z)=>{
+     const depth=z*cy-x*sy
+     return [x*cy+z*sy,y*cp+depth*sp,depth*cp-y*sp]
+   }
+   for(const d of [-1,1]){
+     const [ex,ey]=project(d*35,-24,-10)
+     const flick=.19*sin(p.time*22+d)*pulse(p.time,.17,.81,.2)
+     layer(ex,ey,d*(.04+flick+.46*fury),d*(1-.18*d*sy),1,()=>{
+       shape('M-25 -5 L8 -38 L16 -40 L23 14Z',linear(0,-40,14,9,'#ebebff','#9a9cef','#7155ae'))
+       shape('M-12 -9 L12 -31 L15 1Z',linear(10,-32,0,-1,'#67487b','#da8abc','#ffc4dc'))
+       shape('M-15 -4 L1 -15 L-1 -8 L9 -12 L12 1Z','#f1c8ff')
+     })
+   }
+   const bands=[[-42,12,12],[-34,36,29],[-16,50,40],[4,55,43],[17,58,39],[31,43,31],[40,20,19],[41,2,3]]
+   const rows=bands.map(([y,w,h])=>Array.from({length:12},(_,k)=>{
+     const a=k*PI/6
+     return project(w*sin(a),y,h*cos(a))
+   }))
+   const panels=[]
+   for(let j=0;j<rows.length-1;j++)for(let k=0;k<12;k++){
+     const n=(k+1)%12,A=rows[j][k],B=rows[j][n],C=rows[j+1][n],D=rows[j+1][k]
+     if((B[0]-A[0])*(D[1]-A[1])<(B[1]-A[1])*(D[0]-A[0]))continue
+     const f=new Path2D()
+     f.moveTo(A[0],A[1]);f.lineTo(B[0],B[1]);f.lineTo(C[0],C[1]);f.lineTo(D[0],D[1]);f.closePath()
+     panels.push([f,(A[2]+B[2]+C[2]+D[2])/4,j,(A[0]+B[0])/2])
+   }
+   const skin=linear(-12,-44,8,43,'#e3e5ff','#b3acff','#ccaef4','#ffd4df','#a67eb6')
+   const coat=new Path2D()
+   for(const [f,z,j,x] of panels.sort((a,b)=>a[1]-b[1])){
+     shape(f,skin,1.3);shape(f,skin)
+     const shade=clamp(.17-z*.004+x*.002+(j>4?.14:0))
+     c.globalAlpha=shade;shape(f,'#45286b');c.globalAlpha=1
+     coat.addPath(f)
+   }
+   c.save();c.clip(coat)
+   glow(25,-21,45,'#6343e4c9');glow(-34,-9,41,'#ffa6c8bc')
+   glow(-15,18,40,'#fff4cbd0');glow(30,18,32,'#ff7daa98')
+   if(zombie){c.globalAlpha=zombie*.83;shape(coat,linear(0,-40,10,40,'#e1e9ab','#759682','#bad6a9'));c.globalAlpha=1}
+   c.restore()
+   for(const d of [-1,1]){
+     const [x,y]=project(d*22,2,37)
+     layer(x-d,y,-d*.06,1-d*sy*.26,1,()=>{
+       eye(d,eyes,look*.64,0,null,fury,red,sigil,zombie)
+       if(!sigil&&!zombie&&fury<.12&&eyes>.58)oval(look*4-3,0,2.4,2.4,milk)
+     })
+     const [u,v]=project(34*d,15,29)
+     for(let k=0;k<2;k++)shape('M'+u+' '+(v+5*k)+' l'+(25*d)+' '+(k*9-5),'#fff2ffb3',1.65)
+   }
+   const [mx,my]=project(0,13,45)
+   layer(mx,my,0,cy,1,()=>{
+     shape('M-5 -2 Q0 -5 5 -2 L0 3Z','#673154')
+     if(fury>.12||zombie>.3){
+       const g=fury||zombie
+       layer(0,10,0,1,.6+.5*g,()=>{
+         shape('M-14 -6 Q0 -1 14 -6 Q12 14 0 12 Q-12 14 -14 -6Z','#371b48')
+         oval(0,8,7,3,'#ec81ae')
+         shape('M-12 -5 L-5 -3 L-9 5Z M12 -5 L5 -3 L9 5Z',milk)
+       })
+     }else shape('M-11 5 Q-5 13 0 4 Q6 13 11 5','#753f65',3.3)
+   })
+   if(zombie>.3)shape('M-37 -21 l21 9 M-30 -22 l-5 9 M-22 -18 l-5 9','#48615d',2.6)
+ }
+ // Tapered, jointed limb with a lit upper plane and a shadow at the joint.
+ function segment(x,y,u,v,r,s,color){
+   const h=Math.hypot(u-x,v-y)
+   layer(x,y,Math.atan2(v-y,u-x),1,1,()=>{
+     const f=new Path2D()
+     f.moveTo(0,-r);f.lineTo(h,-s);f.arc(h,0,s,-PI/2,PI/2)
+     f.lineTo(0,r);f.arc(0,0,r,PI/2,1.5*PI)
+     shape(f,linear(0,-r,0,r,'#dfdafa',color,color,'#6a5297'))
+   })
+ }
+ function catBody(p){
+   const {feet,suit,trim,time,tilt}=p
+   const shift=sin(time*13)*.24-tilt*.6
+   let x=16,y=69
+   for(let j=0;j<10;j++){
+     const a=.52-.32*j+shift+sin(time*16-j*.37)*.24
+     const u=x+8*cos(a),v=y+8*sin(a)
+     segment(x,y,u,v,6.9-j*.18,6.7-j*.18,j>6?'#ebbbdf':'#a398ed')
+     x=u;y=v
+   }
+   feet.forEach(([fx,fy],j)=>{
+     const d=2*j-1,kx=fx+d*(5+.42*max(0,96-fy)),ky=(fy+70)/2-4
+     segment(d*12,68,kx,ky,13,10,suit)
+     segment(kx,ky,fx,fy,10,8,trim)
+     paw(fx,fy,.66,d*.19,p.attack)
+   })
+   const body='M-17 19 L-27 46 L-25 71 L-14 80 L7 82 L23 76 L28 55 L19 20Z'
+   shape(body,linear(-27,45,27,51,'#645593',suit,trim,suit,'#554781'))
+   shape('M-20 34 L-8 71 L-24 67Z','#67578a54')
+   if(p.attack||!p.costume)shape('M-13 39 L0 48 L11 39 Q25 75 0 77 Q-22 75 -13 39',linear(0,39,0,77,'#8371b9','#ffe2ed','#c1abef'))
+   shape('M-26 35 Q0 58 26 33 L20 23 H-21Z','#452a7055')
+ }
+ function arm(d,hx,hy,color,depth=0){
+   const ux=d*19,uy=40
+   const bend=max(0,1-Math.hypot(hx-ux,hy-uy)/65)
+   const elbowX=(ux+hx)/2+d*(8+13*bend),elbowY=(uy+hy)/2+11*bend
+   segment(ux,uy,elbowX,elbowY,10,8,color)
+   segment(elbowX,elbowY,hx,hy,8,7+7*depth,'#d9bce9')
+ }
+ // Render the scenery on a separate coarse grid so backgrounds recede behind the cast.
+ const scenery=document.createElement('canvas'),sky=scenery.getContext('2d')
+ function backdrop(i,t,X,Y){
+   const w=Math.round(rush.width*.58),h=Math.round(rush.height*.58)
+   if(scenery.width!==w||scenery.height!==h){scenery.width=w;scenery.height=h}
+   const actor=c;c=sky
+   try{
+     c.setTransform(w/(2*X),0,0,h/(2*Y),w/2,h/2)
+     c.save()
+     const pan=sin(t*tau)*5
+     c.translate(pan,4*cos(t*tau));c.scale(1.09,1.09)
+     cinematicBackground(i,t,X,Y);c.restore()
+     c.fillStyle=halo(0,-26,max(Y*.96,X*.82),'#19173229','#16132c70','#0e0e24dc')
+     c.fillRect(-X,-Y,2*X,2*Y)
+   }finally{c=actor}
+   c.imageSmoothingEnabled=false;c.drawImage(scenery,-X,-Y,X*2,Y*2)
+ }
+ function consoleFinish(){
+   const w=rush.width,h=rush.height,img=c.getImageData(0,0,w,h),a=img.data
+   const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const j=(y*w+x)*4,d=(bayer[(y%4)*4+x%4]-7.5)*.8
+     for(let k=0;k<3;k++)a[j+k]=Math.round((a[j+k]+d)/12)*12
+   }
+   c.putImageData(img,0,0)
+ }
  function pounce(t){
    if(!rush.isConnected)document.body.append(rush)
-   rush.style.opacity='1'
    const W=rush.clientWidth,H=rush.clientHeight
    if(!W||!H)return
-   const near=step(t,.09,.26)-step(t,.79,.99)
-   const zoom=scale*(1-.18*pulse(t,0,.13,.055))*(1-near)+near*min(W/88,H/78)
-   // Keep the sprite's pixel grid coarse as the head fills the screen.
-   const density=min(.34,320/max(W,H),(.34+.22*near)/zoom)
-   rush.style.backgroundColor='rgba(20,18,57,'+(.82*near)+')'
-   if(rush.width!==Math.round(W*density)||rush.height!==Math.round(H*density)){
-     rush.width=Math.round(W*density);rush.height=Math.round(H*density)
-   }
-   const small=c
-   c=rushCtx
+   const prep=pulse(t,.01,.19,.075),flight=step(t,.11,.286),returning=step(t,.79,.985)
+   const body=pulse(t,.06,.98,.14)
+   const rect=canvas.getBoundingClientRect()
+   const startX=rect.left+cx,startY=rect.bottom-44*scale
+   const unit=min(W/150,H/224)
+   const grid=min(.415/unit,300/max(W,H))
+   const w=max(1,Math.round(W*grid)),h=max(1,Math.round(H*grid))
+   if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
+   rush.style.opacity='1';rush.style.backgroundColor='transparent'
+   const small=c;c=rushCtx
    try{
-     c.setTransform(rush.width/W,0,0,rush.height/H,0,0)
-     c.lineCap=c.lineJoin='round'
+     c.setTransform(w/W,0,0,h/H,0,0);c.lineCap=c.lineJoin='round'
      c.clearRect(0,0,W,H)
-     const rect=canvas.getBoundingClientRect()
-     const x=rect.left+cx,y=rect.bottom-44*scale
-     const hop=sin(PI*near)*min(80,H*.09)
-     const beat=sin(t*tau*6)*near
-     layer(x+(W/2-x)*near,y+(H*.42-y)*near-hop,0,zoom,zoom,()=>{
-       oval(0,64,52,54,linear(0,20,0,110,'#936bdd','#fdafce','#c5caff'))
-       const o=sleeper(0)
-       o.open=o.right=step(t,0,.08)*step(t,1,.91)
-       o.tilt+=near*.065+beat*.06;o.dy=beat*1.6;o.ears=near*.94;o.fury=step(t,.04,.16)*step(t,.97,.86)
-       o.mouth=near*(.85+.15*beat)
-       head(o)
-       for(const side of [-1,1]){
-         const swing=side*beat
-         const px=side*(28+2*near+4*swing),py=32+16*swing
-         shape('M'+side*34+' 56 Q'+side*43+' 40 '+px+' '+py,linear(0,10,0,50,'#c7ceff','#f0a3ce'),19*near+.1)
-         layer(px,py,side*.26*near,1+near*.34,1+near*.34,()=>{
-           paw(0,0,1,0,near>.35)
-           for(let k=-1;k<=1;k++)layer(k*9,-9+abs(k)*2,k*.22,near,near,()=>{
-             const claw='M-2 0 Q-3 -8 2 -13 Q0 -7 2 0Z'
-             shape(claw,'#523d75',1.5);shape(claw,milk)
+     const shade=pulse(t,.018,.985,.155)
+     c.globalAlpha=shade
+     c.fillStyle=halo(W*.5,H*.43,max(W,H)*.71,'#645895','#292142','#0b0c23')
+     c.fillRect(0,0,W,H)
+     for(let k=0;k<37;k++){
+       const a=k*tau/37,r=unit*(68+((t*4+k*.63)%1)*125)
+       layer(W/2,H*.45,a,1,1,()=>shape('M0 '+r+' l-3 72 h6Z','#afa9f655'))
+     }
+     c.globalAlpha=1
+     // A claw is traced from the wrist pose, not painted as a separate canned slash.
+     const swings=[.25,.337,.424,.511,.598,.685]
+     const pose=u=>{
+       const impact=pulse(u,.225,.33,.045)
+       const torque=sin((u-.25)*PI/.087)*pulse(u,.21,.845,.055)
+       const a=step(u,.11,.286)-step(u,.79,.985)
+       const zoom=mix(scale*(1-.18*prep),unit*(.92+.113*impact+.044*abs(torque)),a)
+       return {x:mix(startX,W/2,a)+unit*torque*5,y:mix(startY,H/2-unit*25,a)
+         -sin(a*PI)*min(74,H*.12)+unit*(impact*7-abs(torque)*4),zoom,angle:torque*.115}
+     }
+     const wrist=(j,u)=>{
+       const d=j%2?1:-1,age=u-swings[j]
+       const v=step(age,0,.076),cock=step(age,-.044,0),release=step(age,.076,.124)
+       const hit=cock-release
+       return {d,x:d*mix(35,47-78*v,hit),y:mix(43,-14+109*v,hit),
+         reach:hit*(1+.4*sin(PI*v)),rot:d*(-.45+.91*v)*hit}
+     }
+     const {x,y,zoom,angle}=pose(t)
+     const fury=pulse(t,.04,.96,.08),kicks=sin(t*tau*5)
+     const arms=[0,1].map(n=>wrist(n+2*min(2,max(0,Math.floor((t-swings[n]+.047)/.174))),t))
+     layer(x,y,angle,zoom,zoom,()=>{
+       const p={time:t,tilt:angle,suit:'#a29bed',trim:'#efc1ef',attack:true,
+         feet:[[-23-8*kicks,94+10*kicks],[23-8*kicks,94-10*kicks]]}
+       if(body>.01)layer(0,0,-angle*1.6,body,body,()=>catBody(p))
+       layer(0,prep*6,-angle*.5,1+.04*prep,1-.13*prep,()=>{
+         portrait({time:t,eyes:fury,look:angle*2,fury},angle*1.5,.04+.08*prep)
+       })
+       arms.sort((a,b)=>a.reach-b.reach)
+       for(const hand of arms){
+         const {d,reach,rot}=hand
+         const hx=mix(d*28,hand.x,body),hy=mix(32,hand.y,body)
+         if(body>.15)arm(d,hx,hy,'#ad97e9',reach)
+         const s=1-.18*body+.48*reach
+         layer(hx,hy,rot,s,s,()=>{
+           paw(0,0,1,0,body>.4)
+           for(let k=-1;k<=1;k++)layer(k*10,-6+abs(k)*2,.1*k,fury,fury,()=>{
+             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z','#5a407c',2.2)
+             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z',milk)
            })
          })
        }
      })
-     pixelFilter(rush)
-     for(let i=0;i<6;i++){
-       const age=t-.245-i*.083
-       if(age<0||age>.26)continue
-       const side=i%2?1:-1,progress=step(age,0,.065)
-       c.globalAlpha=step(age,.26,.09)
-       for(let j=-1;j<=1;j++){
-         const sx=W*(.5+side*.32+j*.072),sy=H*(.16+.065*(i%3)+j*.018)
+     swings.forEach((start,j)=>{
+       const age=t-start
+       if(age<0||age>.167)return
+       const v=min(1,age/.076),fade=step(age,.167,.063)
+       for(let k=-1;k<=1;k++){
          const line=new Path2D()
-         line.moveTo(sx,sy)
-         line.quadraticCurveTo(sx-side*W*.19*progress,sy+H*.31*progress,sx-side*W*.58*progress,sy+H*.59*progress)
-         shape(line,'#4e316baa',max(1.7/density,W*.016));shape(line,'#fff7fd',max(1/density,W*.008))
+         let px,py
+         for(let m=0;m<=10;m++){
+           const u=start+.076*v*m/10,f=pose(u),hand=wrist(j,u)
+           const size=.82+.48*hand.reach,rot=f.angle+hand.rot
+           px=f.x+f.zoom*(hand.x*cos(f.angle)-hand.y*sin(f.angle)+size*(k*10*cos(rot)+21*sin(rot)))
+           py=f.y+f.zoom*(hand.x*sin(f.angle)+hand.y*cos(f.angle)+size*(k*10*sin(rot)-21*cos(rot)))
+           if(!m)line.moveTo(px,py);else line.lineTo(px,py)
+         }
+         c.globalAlpha=fade
+         shape(line,'#452554c9',3.65*unit);shape(line,'#fff5ff',1.85*unit)
+         if(v<1)twinkle(px,py,unit*6,'#ffe9ac')
        }
-     }
+     })
      c.globalAlpha=1
+     consoleFinish()
    }finally{c=small}
  }
-
  function drawFrame(sec,id,t){
    if(id===34){c.clearRect(0,0,width,height);pounce(t);return}
    if(isEpic(id)){
@@ -866,16 +1028,7 @@
        shape('M-24 23 L24 23 Q'+(37+end)+' 62 '+(52+end)+' 89 Q0 79 '+(-48+end)+' 92Z',
          linear(-30,20,45,95,cape,'#282444'))
      }
-     const tail=new Path2D();tail.moveTo(20,72);tail.bezierCurveTo(53,99,66,55,47+8*sin(p.time*11),45+9*sin(p.time*12))
-     shape(tail,'#66569b',11);shape(tail,'#c6a9ec',8)
-     for(let i=0;i<2;i++){
-       const d=i*2-1,[fx,fy]=feet[i]
-       shape('M'+(d*10)+' 73 Q'+(fx+d*3)+' 84 '+fx+' '+fy,'#574575',16)
-       shape('M'+(d*10)+' 73 Q'+(fx+d*3)+' 84 '+fx+' '+fy,suit,12)
-       paw(fx,fy,.51,d*.12)
-     }
-     const body='M-17 26 Q-32 48 -22 76 Q0 87 22 76 Q32 48 17 26Z'
-     shape(body,'#4e4169',3);shape(body,linear(-20,25,22,80,suit,trim,'#5e537f'))
+     catBody({...p,feet,suit,trim,tilt})
      if(costume==='armor'){
        shape('M-21 45 L0 38 L21 45 L17 65 L0 75 L-17 65Z',linear(-22,43,24,66,'#636d87','#ebecfa','#8d8bb1'))
        shape('M0 43 V71 M-17 60 L0 67 L17 60','#7887a5',2)
@@ -890,12 +1043,14 @@
        shape('M-24 47 L24 47 M-16 51 H16 V62 H-16Z','#373350')
        oval(-7,56,3,3,'#70edff');oval(5,56,3,3,'#da9cff')
      }
-     for(let i=0;i<2;i++){
-       const d=i*2-1,[hx,hy]=hands[i]
-       shape('M'+d*18+' 38 Q'+d*36+' 48 '+hx+' '+hy,'#574575',15)
-       shape('M'+d*18+' 38 Q'+d*36+' 48 '+hx+' '+hy,suit,11)
-     }
-     head({...sleeper(0),tilt:-.03,sy:1,open:eyes,right:eyes,look,red,zombie,sigil,mouth:zombie?.25:0})
+     const beat=p.time*tau
+     const turn=look*.44+sin(beat*2-.45)*.16-tilt*.54
+     const nod=.11*sin(beat*3-.4)-.06*cos(beat)+.14*(p.duck||0)
+     const lean=.095*sin(beat*2-.62)-tilt*.5
+     const blink=sigil||zombie?1:1-pulse(p.time,.765,.813,.019)
+     layer(3*sin(turn),1.9*sin(beat*3),lean,1,1,()=>{
+     portrait({...p,eyes:eyes*blink,look,red,zombie,sigil},turn,nod)
+     layer(27*sin(turn),29*sin(nod),0,1,1,()=>{
      if(costume==='armor'){
        shape('M-52 -11 L-45 -34 L-28 -44 L0 -49 L28 -44 L45 -34 L52 -11 L40 -16 L28 -30 L-28 -30 L-40 -16Z',
          linear(-45,-35,45,-10,'#7986a4','#f2f4ff','#9aa8c7'))
@@ -916,6 +1071,9 @@
        })
        shape('M0 -11 V10','#bcdaf7',2)
      }
+     })
+     })
+     hands.forEach(([hx,hy],j)=>arm(2*j-1,hx,hy,suit))
      if(prop)prop()
      for(let i=0;i<2;i++){
        const [hx,hy]=hands[i]
@@ -994,7 +1152,7 @@
    if(!W||!H)return
    const i=id-firstEpic,[base,mid,accent]=palettes[i]
    const inView=pulse(t,.015,.99,.14),stageScale=min(W/260,H/380)
-   const density=min(.59,460/max(W,H),.93/stageScale)
+   const density=min(.46,330/max(W,H),.395/stageScale)
    const w=max(1,Math.round(W*density)),h=max(1,Math.round(H*density))
    if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
    rush.style.opacity=String(inView)
@@ -1005,7 +1163,7 @@
      c.clearRect(0,0,W,H)
      const X=W/2/stageScale,Y=H/2/stageScale,q=t*tau,beat=sin(q*3)
      layer(W/2,H*.5,0,stageScale,stageScale,()=>{
-       cinematicBackground(i,t,X,Y)
+       backdrop(i,t,X,Y)
        // Timelines are evaluated from normalized time, independent of the frame rate.
        const S=(a,b)=>step(t,a,b),P=(a,b,r)=>pulse(t,a,b,r)
        const burst=(x,y,start,duration,color,radius)=>{
@@ -1082,9 +1240,13 @@
          ;({x,y,tilt}=pose)
          p.suit=metal?'#9ca8c6':'#555071';p.trim=metal?'#d8dcf0':'#a78ed1'
          p.costume=metal?'armor':'space';p.cape=metal?'#9360a9':'#6954b2'
-         p.look=sin(angle);p.eyes=1-.32*drive
+         p.look=sin(angle);p.eyes=1-.32*drive;p.duck=drive
          p.hands=[[-33-12*drive,48+12*drive],[hx,hy]]
-         p.feet=[[-16-16*drive,98+8*drive],[16+12*drive,98-8*drive]]
+         // Keep the soles planted through the wind-up and step into each strike.
+         p.feet=[-1,1].map(d=>{
+           const fx=d*(17+14*drive),knee=12*P(d<0?.29:.56,d<0?.44:.71,.07)
+           return [fx,(59-y-fx*sin(tilt)-knee)/cos(tilt)]
+         })
          p.prop=()=>layer(hx,hy,angle,1,1,()=>{
            if(length>1)energized(0,-9,0,length,color,metal)
            else shape('M0 -9 V12','#cbc9df',10)
@@ -1111,7 +1273,8 @@
          p.suit='#4b3b74';p.trim='#b3a5db';p.costume='robe';p.cape='#655087'
          const hx=38+13*charge,hy=52-22*charge,angle=.66-.98*charge
          const tx=hx+44*sin(angle),ty=hy-44*cos(angle)
-         p.hands=[[-36-14*levitate,46-17*levitate],[hx,hy]]
+         p.hands=[[-36-14*levitate,46-17*levitate+7*sin(q*3)],[hx,hy]]
+         p.feet=[[-15-7*levitate,98-10*levitate+5*beat],[15+7*levitate,98-10*levitate-5*beat]]
          p.look=.85-1.6*fire
          p.prop=()=>{
            const wand='M'+hx+' '+hy+' L'+tx+' '+ty
@@ -1125,7 +1288,7 @@
          after=()=>{
            if(t>.455&&t<.8)for(let k=0;k<15;k++){
              const u=step(t-k*.005,.455,.735)
-             const bx=mix(48,-70,u),by=mix(-82,-57,u)-64*sin(PI*u)
+             const bx=mix(34,-70,u),by=mix(-75,-57,u)-64*sin(PI*u)
              twinkle(bx,by,(15-k)*.8,k%2?accent:milk)
            }
            burst(-70,-57,.727,.2,'#ffd999',65)
@@ -1168,9 +1331,17 @@
          const floor=103,roof=-149,span=floor-roof
          const bounce=clamp((t-.7)/.24),hop=4*bounce*(1-bounce)
          size=.91;y=floor-95+travel-80*hop
-         tilt=.07*beat+.25*hop
-         p.hands=[[-38-11*drop,54-42*drop],[38+11*drop,54-42*drop]]
-         p.feet=[[-18,97-13*hop],[18,97-8*hop]]
+         tilt=.07*beat+.25*hop+.25*sin(PI*drop)
+         p.duck=P(.67,.79,.05)
+         for(let k=0;k<14;k++){
+           const u=phaseOf(t*2,k)
+           const dx=(k%2?1:-1)*(65+24*sin(k))
+           const pathY=roof+span*u
+           if(drop>0&&drop<1)shape('M'+dx+' '+pathY+' v'+(17*drop),'#a2ebff99',2)
+         }
+         const flail=P(.19,.89,.16)
+         p.hands=[[-38-11*flail,54-42*flail+10*flail*beat],[38+11*flail,54-42*flail-10*flail*beat]]
+         p.feet=[[-18,97-13*hop-10*flail*max(0,beat)],[18,97-8*hop-10*flail*max(0,-beat)]]
          p.look=sin(q);p.eyes=1-P(.69,.75,.023)
          // After exiting, land on the newly closed lower gate.
          y+=10*P(.675,.77,.036)
@@ -1199,7 +1370,7 @@
        hero({...p,x,y,tilt,size})
        after()
      })
-     pixelFilter(rush)
+     consoleFinish()
    }finally{c=small}
  }
  const phaseOf=(t,k)=>(t*.97+k*.171)%1
@@ -1369,7 +1540,7 @@
  }
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8,3.2,3.2,3.5,2.4,2.6,3.4,3.1,3.2,2.9,3.6,4.5,5.6,4.2,4.2,4.5,4.2,3.8,4.7]
+ const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,3.35,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8,3.2,3.2,3.5,2.4,2.6,3.4,3.1,3.2,2.9,3.6,4.5,5.6,4.2,4.2,4.5,4.2,3.8,4.7]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
  // Only the explicit preview bypasses the shared sprint cooldown.
  const sprintChance=.01, sprintPause=300000
@@ -1446,7 +1617,7 @@
      setScene(danceDemo()?playlistNext():1,now);t=0
    }
    drawFrame(now/1000,scene,t)
-   nap=setTimeout(queue,scene===1?80:scene===29?0:15)
+   nap=setTimeout(queue,scene===1?80:scene===29||isOverlay(scene)?0:15)
  }
  function queue(){frame=requestAnimationFrame(animate)}
  function restart(){clearTimeout(nap);cancelAnimationFrame(frame);queue()}
