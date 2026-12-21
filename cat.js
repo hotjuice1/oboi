@@ -1468,40 +1468,32 @@
    return true
  }
  let firstIdle=true,aim=null
- // Pull the page as a sheet only from the non-interactive header at scroll top.
+ // Pull the entire app sheet down from scroll top; ordinary taps and upward scroll stay native.
  // Native scroll, pinch zoom and the cat's own tap/hold gestures keep their targets.
  const sheet=header.closest('main'),dock=document.querySelector('footer')
+ if(navigator.standalone===true)document.documentElement.classList.add('oboi-standalone')
  const pullCanvas=document.createElement('canvas'),pullCtx=pullCanvas.getContext('2d',{willReadFrequently:true})
  pullCanvas.id='cat-pull-stage'
  pullCanvas.setAttribute('aria-hidden','true')
- const pullGrip=document.createElement('button')
- pullGrip.id='cat-pull-grip';pullGrip.type='button';pullGrip.hidden=true
- pullGrip.setAttribute('aria-label','Потянуть калькулятор вниз')
- pullGrip.title='Потяни вниз или нажми'
- if(pullCtx)header.prepend(pullGrip)
- function syncPullGrip(){
-   const enabled=!!pullCtx&&!motion.matches&&!demo()&&!danceDemo()
-   pullGrip.hidden=!enabled
-   header.classList.toggle('has-cat-pull-grip',enabled)
- }
- const noPull='button,a,input,select,textarea,summary,label,[contenteditable],[role=button],#visitor'
+ const pullEditor='input,select,textarea,[contenteditable],dialog,#visitor'
+ const pullClick='button,a,summary,label,[role=button]'
  let pull=null,pullFrame=0
  const topOfPage=()=>Math.abs(window.scrollY)<=2
- function pullAllowed(target){
-   return !!pullCtx&&!pull&&topOfPage()&&header.contains(target)&&(target===pullGrip||!target.closest(noPull))
-     &&canAnimate()&&!demo()&&!danceDemo()&&!isOverlay(scene)&&!hand
+ function pullAllowed(target,type){
+   const onSheet=sheet.contains(target)||dock.contains(target)||target===document.body||target===document.documentElement
+   return !!pullCtx&&!pull&&onSheet&&topOfPage()&&!target.closest(pullEditor)
+     &&(type==='touch'||!target.closest(pullClick))
+     &&canAnimate()&&!demo()&&!danceDemo()&&!isOverlay(scene)&&!hand?.moved&&!hand?.held
      &&!$('dialog').open&&!document.body.classList.contains('typing')
      &&(window.visualViewport?.scale||1)<=1.01
  }
  function startPull(type,id,x,y,target){
-   if(!pullAllowed(target))return
+   if(!pullAllowed(target,type))return
    pull={type,id,x0:x,y0:y,lastY:y,lastAt:performance.now(),samples:[],offset:0}
-   if(type==='touch')window.addEventListener('touchmove',moveTouch,{passive:false})
  }
  function stopPull(){
    if(!pull)return
    const old=pull;pull=null
-   window.removeEventListener('touchmove',moveTouch)
    if(!old.started)return
    cancelAnimationFrame(pullFrame);pullFrame=0
    pullCanvas.remove()
@@ -1580,7 +1572,7 @@
    document.body.append(pullCanvas)
    sheet.dataset.catPull=dock.dataset.catPull='drag'
    header.classList.add('cat-pull-active')
-   clearTimeout(feedback);resetTaps();setScene(1,g.began)
+   clearTimeout(feedback);cancelHand();resetTaps();setScene(1,g.began)
    if(g.type==='pointer')header.setPointerCapture?.(g.id)
    return true
  }
@@ -1589,9 +1581,10 @@
    const dx=x-g.x0,dy=y-g.y0
    if(!topOfPage()||motion.matches||$('dialog').open){stopPull();return}
    if(!g.started){
-     if(dy<-3||abs(dx)>max(6,dy*1.1)){stopPull();return}
+     if(hand?.moved||hand?.held||dy<-3||abs(dx)>max(6,dy*1.1)){stopPull();return}
      if(dy<3)return
-     // Claim the initial downwards touch before Safari starts native overscroll.
+     // If the browser already committed to scrolling, leave this touch alone.
+     if(g.type==='touch'&&!event.cancelable){stopPull();return}
      if(event.cancelable)event.preventDefault()
      if(dy<8)return
      if(!beginPull(g))return
@@ -1607,7 +1600,6 @@
  function releasePull(){
    const g=pull
    if(!g?.started){stopPull();return}
-   window.removeEventListener('touchmove',moveTouch)
    cancelAnimationFrame(pullFrame);pullFrame=0
    const now=performance.now(),a=g.samples[0]||[now,g.lastY]
    const speed=abs(g.lastY-a[1])/max(16,g.lastAt-a[0])
@@ -1631,33 +1623,20 @@
    const pt=changed(e,pull.id)
    if(pt)movePull(e,pt.clientX,pt.clientY)
  }
- header.addEventListener('touchstart',e=>{
-   if(e.target===pullGrip||e.touches.length!==1||pull)return
+ // Register these before touchstart: Safari can then let the first downward
+ // touchmove cancel the scroll without disabling touch scrolling on the page.
+ document.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1){if(pull?.type==='touch')stopPull();return}
+   if(pull)return
    const pt=e.changedTouches[0]
    startPull('touch',pt.identifier,pt.clientX,pt.clientY,e.target)
- },{passive:true})
+ },{passive:true,capture:true})
+ document.addEventListener('touchmove',moveTouch,{passive:false,capture:true})
  window.addEventListener('touchend',e=>{if(pull?.type==='touch'&&!pull.release&&changed(e,pull.id))releasePull()},{passive:true})
  window.addEventListener('touchcancel',e=>{if(pull?.type==='touch'&&changed(e,pull.id))stopPull()},{passive:true})
- header.addEventListener('pointerdown',e=>{
-   if((e.target===pullGrip||e.pointerType!=='touch')&&e.isPrimary&&e.button===0)
+ document.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
      startPull('pointer',e.pointerId,e.clientX,e.clientY,e.target)
- })
- window.addEventListener('touchstart',e=>{if(pull?.type==='pointer'&&e.touches.length>1)stopPull()},{capture:true,passive:true})
- // Also support a tap or keyboard activation when a system owns the swipe.
- pullGrip.addEventListener('click',e=>{
-   e.stopPropagation()
-   if(pull)return
-   startPull('demo',0,0,0,pullGrip)
-   const g=pull;if(g?.type!=='demo'||!beginPull(g))return
-   const began=performance.now()
-   const show=now=>{
-     if(g!==pull)return
-     const p=clamp((now-began)/300)
-     g.offset=76*ease(p)
-     drawPull(g,g.offset,now)
-     if(p<1)pullFrame=requestAnimationFrame(show);else releasePull()
-   }
-   pullFrame=requestAnimationFrame(show)
  })
  window.addEventListener('pointermove',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)movePull(e,e.clientX,e.clientY)})
  window.addEventListener('pointerup',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId&&!pull.release)releasePull()})
@@ -1897,7 +1876,6 @@
    play(id,id===11?-1:1)
  }
  function hash(){
-   syncPullGrip()
    const playlist=danceDemo()
    if(playlist){
      playlistIndex=Number(playlist[1]||1)-1
@@ -1915,7 +1893,6 @@
  }
  function resume(){
    stopPull()
-   syncPullGrip()
    pet.hidden=motion.matches
    cancelHand();clearTimeout(feedback);resetTaps()
    setScene(danceDemo()&&canAnimate()?playlistNext():1,performance.now());restart()

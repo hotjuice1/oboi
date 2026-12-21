@@ -50,12 +50,11 @@ header.cat-pull-active{user-select:none;-webkit-user-select:none}
 header.cat-pull-active #scene{opacity:0;transition:none}
 #cat-pull-stage{position:fixed;z-index:4;pointer-events:none;image-rendering:pixelated}
 
-/* This small, dedicated target owns the tug before native scrolling can claim it. */
-header.has-cat-pull-grip{padding-top:27px}
-#cat-pull-grip{position:absolute;top:0;left:50%;translate:-50% 0;width:80px;height:24px;
-  min-height:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;
-  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#cat-pull-grip[hidden]{display:none}
-#cat-pull-grip:before{content:'';position:absolute;top:8px;left:20px;right:20px;height:4px;
-  border-radius:4px;background:var(--ink);opacity:.28;pointer-events:none}
-#cat-pull-grip:active{cursor:grabbing}
+
+/* Let the site own the top-edge tug in Home Screen mode, without disabling scrolling. */
+@media(display-mode:standalone) and (prefers-reduced-motion:no-preference){
+  html{overscroll-behavior-y:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  html.oboi-standalone{overscroll-behavior-y:none}
+}
