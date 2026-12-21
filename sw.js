@@ -1,4 +1,4 @@
-const cacheName='oboi-v2.2'
+const cacheName='oboi-v3.0'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(['./','./index.html','./icon.svg','./app.webmanifest'])
