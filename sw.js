@@ -1,7 +1,7 @@
-const cacheName='oboi-v4.5'
+const cacheName='oboi-v5.0'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
- await cache.addAll(['./','./index.html','./icon.svg','./app.webmanifest'])
+ await cache.addAll(['./','./index.html','./icon.svg','./app.webmanifest','./air.css','./cat.js'])
  // Optional artwork must never block installation.
  await cache.add('./guests.json').catch(()=>{})
  await self.skipWaiting()

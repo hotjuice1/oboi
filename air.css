@@ -1,0 +1,44 @@
+/* Diffuse light on the paper, solid ink on all interactive surfaces. */
+:root.light{
+ --bg:#f8f6f5;--sky:#fffaf6;--ink:#28243d;--dim:#59556e;--accent:#554b89;
+ --well:#f6f5fcbd;--soft:#efedfaa8;--track:#ffffff82;--line:#69547b17;
+ --outline:#ffffffda;--nav:#ffffffdc;--muted:#78718b;--icon:#7063bb;
+ --card:#ffffffaf;--selected:#fff;--selected-text:#463571;--focus:#7768ba;
+ --room:linear-gradient(112deg,#ffffffc4,#ffffff91);
+ --paper:linear-gradient(145deg,#ffffffde,#ffffffa6);
+ --shadow:inset 0 1px 5px white,0 6px 24px #61416a09;
+ --active-tab:linear-gradient(116deg,#e1f4ff,#eee4ff 56%,#ffe8ef)
+}
+.light body:before{
+ background:radial-gradient(ellipse 66% 38% at 91% 6%,#ffdfa691 4%,#ffc1d598 29%,#d1caff96 55%,transparent 86%),
+ radial-gradient(ellipse 62% 40% at 1% 36%,#cef5ebbf,#d6e5ff9c 43%,transparent 90%),
+ radial-gradient(ellipse 60% 48% at 100% 62%,#ffe5bc88,#ffd9cc85 40%,transparent 90%),
+ radial-gradient(ellipse 60% 48% at 23% 86%,#eddcff85,transparent)
+}
+.light header:before{display:none}
+.light h1{font-weight:480}
+.light h2{font-weight:540}
+.light .tools button,.light #clear{color:var(--accent);box-shadow:inset 0 1px 4px white;background:#ffffff85}
+.light .tabs{box-shadow:inset 0 1px 4px white,0 3px 14px #4e386908}
+.light .tabs [aria-pressed=true]{font-weight:600;box-shadow:0 2px 8px #69467817}
+.light #room .row{background:#ffffff87}
+.light input,.light #room .row{box-shadow:inset 0 0 0 1px #60599e12}
+.light #room .row:focus-within{box-shadow:0 0 0 1.5px var(--focus)}
+.light .chips [aria-pressed=true] span{background:linear-gradient(120deg,#665597,#574580)}
+.light #result{
+ background:radial-gradient(ellipse 35% 162% at 86% 89%,#fff5b4 1%,#ffbfba 24%,#fcb7d8 40%,#ebd1ff80 64%,transparent 89%),
+ linear-gradient(120deg,#e0f6f3,#dfe6ff 49%,#eacffe 80%,#fff6dc);
+ color:#28233e;box-shadow:inset 0 0 13px #fff,0 4px 20px #59376510
+}
+.light #result small{color:#48445f}
+.light #result button,.light #result #jump{background:#413660;border-color:#fff9}
+.light nav{box-shadow:var(--shadow)}
+.light dialog{background:#fffaf9}
+#title,.tools{position:relative;width:fit-content}
+#kitten.live{visibility:hidden;transition:none}
+#scene{position:absolute;inset:0 0 auto;width:100%;height:calc(100% + 9px);pointer-events:none;z-index:-1;transition:opacity .18s}
+#pet{position:absolute;inset:3% 3% 0 auto;width:36%;height:97%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.peeking #scene{opacity:0}
+.peeking #pet,header.running #pet{pointer-events:none}
+@media(max-height:730px){#scene{height:calc(100% + 6px)}}
+@media(min-width:700px){.light body:before{max-width:980px;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}}
