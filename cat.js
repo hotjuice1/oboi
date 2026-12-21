@@ -98,24 +98,36 @@
    })
  }
  // A continuous repeat stays anchored to the sheet as the roll unwinds.
- const rim='#29376a'
+ const rim='#42519b'
+ const star=new Path2D('M-1.6 -12 H1.6 L3 -4 H12 V-1 L5 2 L8 10 H5 L0 5 L-5 10 H-8 L-5 2 L-12 -1 V-4 H-3Z')
+ const glint=new Path2D('M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5Z')
+ let starTime=0
  function wallpaper(w,h,offset=0){
    const sheet=new Path2D()
    sheet.rect(-w/2,0,w,h)
-   shape(sheet,linear(-w/2,0,w/2,0,'#8dcadb','#e1fffa','#b7f4ed','#8ac4de'))
+   shape(sheet,linear(-w/2,0,w/2,0,'#060e38','#112567','#101c54','#080d36'))
    c.save();c.clip(sheet)
-   const vine='M0 -13V13 M0 6 Q-9 5 -9 -1 Q-2 -1 0 6 Q2 -1 9 -1 Q9 5 0 6'
-   const bud='M0 -3 Q-7 -4 -6 -10 L-2 -8 L0 -12 L3 -8 L7 -10 Q6 -4 0 -3'
-   const cols=max(1,Math.round(w/21))
+   const night=!document.documentElement.classList.contains('light')
+   const cols=max(1,Math.round(w/28)),pitch=w/cols
+   const size=min(1,pitch/24,h/21)
+   const shift=(offset||h>30)?14+offset:h/2
    for(let i=0;i<cols;i++){
-     for(let j=-1;j<=Math.ceil(h/24);j++){
-       layer((i+.5)*w/cols-w/2,12+j*24+(offset%24),0,1,1,()=>{
-         shape(vine,'#287b90',2.2);shape(bud,'#46439e')
+     for(let j=Math.floor(-shift/28);j<=Math.ceil((h-shift)/28);j++){
+       const y=shift+j*28
+       if(y < -16 || y>h+16)continue
+       const x=(i+.5)*pitch-w/2
+       layer(x,y,0,size,size,()=>{
+         const pulse=.5+.5*sin(starTime*2.4+i*2.2+j*3)
+         glow(0,0,(night?15:13)+pulse*3,night?'#27ffdc92':'#26dac979')
+         shape(star,night?'#bbffdc':'#8afbd4')
+         oval(0,0,2.7,2.7,'#efffff')
        })
+       layer(x+pitch/2,y+10,0,1,1,()=>shape(glint,'#afdeff'))
+       oval(x-pitch*.42,y-6,1.3,1.3,'#e1fbff')
      }
    }
    c.restore()
-   shape(sheet,rim,2)
+   shape(sheet,rim,1.8)
  }
  function cylinder(length,r){
    const body=new Path2D()
@@ -124,7 +136,7 @@
    body.lineTo(0,r);body.closePath()
    c.save();c.clip(body)
    layer(length/2,-r,0,1,1,()=>wallpaper(length+12,2*r))
-   shape(body,linear(0,-r,0,r,'#2d33756e','#ffffffad','#ffffff00','#26447b42','#14215aae'))
+   shape(body,linear(0,-r,0,r,'#18234b66','#a8beff80','#ffffff00','#26447b35','#020629ba'))
    c.restore()
    shape(body,rim,2.4)
    oval(0,0,r*.78,r,rim)
@@ -134,7 +146,7 @@
  }
  function hangingSheet(x,y,angle,w,h,torn=0){
    layer(x,y,angle,1,1,()=>{
-     wallpaper(w,h,12-h)
+     wallpaper(w,h,h-28)
      c.fillStyle=linear(0,7,0,20,'#252562aa','#25256200')
      c.fillRect(-w/2,7,w,13)
      if(torn)for(const d of [-11,0,11]){
@@ -149,7 +161,7 @@
  function strip(x,y,angle,w,h){
    if(w<2||h<2)return
    layer(x,y,angle,1,1,()=>{
-     wallpaper(w,h,h<20?-5:0)
+     wallpaper(w,h)
      layer(w/2,0,0,1,1,()=>{
        const fold='M-17 0 H0 V16 Q-9 12 -17 0'
        shape(fold,milk);shape(fold,rim,1.5)
@@ -218,6 +230,7 @@
    c.putImageData(pixels,0,0)
  }
  function render(sec,id,t){
+   starTime=sec
    c.clearRect(0,0,width,height)
    const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
