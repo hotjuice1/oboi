@@ -97,27 +97,63 @@
      })
    })
  }
- // Wallpaper has a curled lip, printed flowers and exposed paper under the claw marks.
- function paper(x,y,angle,w,h,torn=0){
-   layer(x,y,angle,w/50,h/72,()=>{
-     shape('M-25 -36H25V36H-25Z',linear(-25,0,25,0,'#83cfc6','#d1ffed','#8bcfce'))
-     if(w>12&&h>10){
-       const cols=max(1,Math.floor(w/16)),rows=max(1,Math.floor(h/20))
-       layer(0,0,0,50/w,72/h,()=>{
-         for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-           const x=(i+.5)*w/cols-w/2,y=(j+.5)*h/rows-h/2
-           for(let a=0;a<tau;a+=PI/2)oval(x+3*cos(a),y+3*sin(a),2.6,2.6,milk)
-           oval(x,y,2.3,2.3,'#566fe6')
-         }
+ // A continuous repeat stays anchored to the sheet as the roll unwinds.
+ const rim='#29376a'
+ function wallpaper(w,h,offset=0){
+   const sheet=new Path2D()
+   sheet.rect(-w/2,0,w,h)
+   shape(sheet,linear(-w/2,0,w/2,0,'#8dcadb','#e1fffa','#b7f4ed','#8ac4de'))
+   c.save();c.clip(sheet)
+   const vine='M0 -13V13 M0 6 Q-9 5 -9 -1 Q-2 -1 0 6 Q2 -1 9 -1 Q9 5 0 6'
+   const bud='M0 -3 Q-7 -4 -6 -10 L-2 -8 L0 -12 L3 -8 L7 -10 Q6 -4 0 -3'
+   const cols=max(1,Math.round(w/21))
+   for(let i=0;i<cols;i++){
+     for(let j=-1;j<=Math.ceil(h/24);j++){
+       layer((i+.5)*w/cols-w/2,12+j*24+(offset%24),0,1,1,()=>{
+         shape(vine,'#287b90',2.2);shape(bud,'#46439e')
        })
      }
-     oval(0,-36,25,6,'#e2f5ff');oval(0,-36,16,4,'#7591ae');oval(2,-35,11,2,'#bdebdc')
+   }
+   c.restore()
+   shape(sheet,rim,2)
+ }
+ function cylinder(length,r){
+   const body=new Path2D()
+   body.moveTo(0,-r);body.lineTo(length,-r)
+   body.bezierCurveTo(length+7,-r,length+7,r,length,r)
+   body.lineTo(0,r);body.closePath()
+   c.save();c.clip(body)
+   layer(length/2,-r,0,1,1,()=>wallpaper(length+12,2*r))
+   shape(body,linear(0,-r,0,r,'#2d33756e','#ffffffad','#ffffff00','#26447b42','#14215aae'))
+   c.restore()
+   shape(body,rim,2.4)
+   oval(0,0,r*.78,r,rim)
+   oval(0,0,r*.64,r*.84,'#fffdf7')
+   oval(0,0,r*.41,r*.56,'#9b95bd')
+   oval(-1,0,r*.29,r*.39,'#302d53')
+ }
+ function hangingSheet(x,y,angle,w,h,torn=0){
+   layer(x,y,angle,1,1,()=>{
+     wallpaper(w,h,12-h)
+     c.fillStyle=linear(0,7,0,20,'#252562aa','#25256200')
+     c.fillRect(-w/2,7,w,13)
      if(torn)for(const d of [-11,0,11]){
-       layer(d,-22,0,1,torn,()=>{
-         shape('M0 0 L2 27 L0 30 L-4 50 L-6 31 L-4 25Z','#647590')
-         shape('M-4 0 L-1 24 L-3 32 L-4 53 L-9 24Z',milk)
+       layer(d,17,0,1,torn,()=>{
+         shape('M0 0 L3 26 L1 30 L-4 50 L-6 28Z',rim)
+         shape('M-3 0 L-1 24 L-4 50 L-10 26Z',milk)
        })
      }
+     layer(-w/2,0,0,1,1,()=>cylinder(w,12))
+   })
+ }
+ function strip(x,y,angle,w,h){
+   if(w<2||h<2)return
+   layer(x,y,angle,1,1,()=>{
+     wallpaper(w,h,h<20?-5:0)
+     layer(w/2,0,0,1,1,()=>{
+       const fold='M-17 0 H0 V16 Q-9 12 -17 0'
+       shape(fold,milk);shape(fold,rim,1.5)
+     })
    })
  }
  function tape(t){
@@ -286,17 +322,26 @@
        tail.moveTo(-35,38);tail.bezierCurveTo(-63,10,-46,-6,-22+31*sin(t*tau*2),0)
        if(o.back)shape(tail,linear(0,36,0,-4,'#9481ee','#ffadd6'),12*a+.01)
      }
-     if(id===23)paper(-16,91-73*a,.66,32,61)
+     if(id===23){
+       layer(-17,106-91*a,.56,1,1,()=>{
+         const loose=48*pulse(t,.17,.88,.2)
+         if(loose>1)strip(-loose/2,-31,0,loose,70)
+         layer(0,-35,PI/2,1,1,()=>cylinder(70,15))
+       })
+     }
      if(id===24)tape(t)
-     if(id===25)paper(-8-8*b,116-115*a,-.09,86,82)
+     if(id===25)hangingSheet(-8-8*b,64-96*a,-.09,80,12+74*a)
      if(id===27||id===33){
        const drop=step(t,.57,.73)
-       paper(-39,116-109*a,.07,46,71,step(t,.18,.5))
-       if(id===33&&drop>0)paper(-35+40*drop,15-46*drop-23*sin(PI*drop),-1.42*drop,28*a,52*a)
+       hangingSheet(-38,65-95*a,.07,54,10+75*a,step(t,.18,.5))
+       if(id===33&&drop>0)strip(-35+40*drop,15-55*drop-23*sin(PI*drop),-1.42*drop,28*a,52*a)
      }
-     if(id===26||id===28){
-       const bands=id===26?1:3
-       for(let j=0;j<bands;j++)paper(0,95-59*a-j*17*a,(id===26?-.08:(j%2?-.21:.13))*a,116*a,id===26?36:14)
+     if(id===26)strip(0,68-50*a,-.055,110,42)
+     if(id===28){
+       for(let j=0;j<3;j++){
+         const wrap=pulse(t,.05+j*.09,.99-j*.05,.2)
+         strip(0,60-(35+j*17)*wrap,(j%2?-.21:.13)*wrap,115*wrap,17)
+       }
      }
      if(left[2]>.01)paw(...left)
      if(right[2]>.01)paw(...right)
