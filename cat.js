@@ -59,7 +59,7 @@
      shape('M-10 -12 L10 -29 L15 -1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
    })
  }
- function eye(x,open,look,down,target,fury=0){
+ function eye(x,open,look,down,target,fury=0,red=0){
    layer(x,2,-Math.sign(x)*.08,1,1,()=>{
      if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
@@ -79,6 +79,11 @@
        if(open>.75)shape('M-12 -17 L10 -18','#536498',1.8)
        const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
        shape(lid,'#eff5ff')
+       if(red>0){
+         c.save();c.globalAlpha=red
+         shape(lid,linear(0,-12,0,12,'#f678a2','#ffd5de','#ed547e'))
+         c.restore()
+       }
        c.save();c.clip(lid)
        if(target){
          // Project the target from screen space into each tilted eye's local axes.
@@ -86,7 +91,19 @@
          const angle=Math.atan2(dy,dx)-Math.atan2(m.b,m.a)
          look=cos(angle);down=sin(angle)
        }
+       if(red>0){
+         c.save();c.globalAlpha=red
+         shape('M-19 0 L-12 -3 L-9 -8 M-19 4 L-12 6 L-9 10 M19 0 L12 -2 L10 -8 M19 5 L13 7 L10 12','#b83565',2.2)
+         c.restore()
+       }
        oval(look*7,down*(target?5:2),10,13,'#141956')
+       if(red>0){
+         c.save();c.globalAlpha=red
+         oval(look*7,down*2,11,13,'#ad193f')
+         oval(look*7,down*2,6.5,10,'#50152e')
+         oval(look*7-3,down*2-4,2.1,2.6,'#ffd8e4')
+         c.restore()
+       }
        c.restore()
        shape(lid,'#202056',3.3)
      })
@@ -105,7 +122,7 @@
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury)
+         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury,o.red)
          glow(side*33,14,12,'#ff719879')
          for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',1.45)
        }
@@ -116,6 +133,8 @@
            oval(0,7,6,3,'#ff88ac')
            shape('M-11 -5L-5 -4L-8 4Z M11 -5L5 -4L8 4Z',milk)
          })
+       }else if(o.pursed){
+         oval(0,21,3.8,4.2,'#633552')
        }else if(o.mouth>0){
          oval(0,21,5,8*o.mouth,ink)
          oval(0,22+4*o.mouth,3,2*o.mouth,'#ff95ae')
@@ -322,7 +341,7 @@
  function drawFrame(sec,id,t){
    if(id===34){c.clearRect(0,0,width,height);pounce(t);return}
    render(sec,id,t)
-   pixelFilter(canvas)
+   if(id!==smokeScene)pixelFilter(canvas)
  }
  function pixelFilter(surface){
    // Both the header and the full-screen sprite use the same palette and dithering.
@@ -350,6 +369,7 @@
    ['The Macarena',102],['Rambunctious',138],['Tidy',98],['Rollie',116],
    ['Savage',112],['The Renegade',124],['Rushin’ Around',132],['Frolic',145],['Boogie Down',122]
  ]
+ const smokeScene=firstDance+dances.length
  const mix=(a,b,u)=>a+(b-a)*u
  // Interpolate between held poses without drifting through an accent.
  function poses(beat,points,travel=.38){
@@ -559,9 +579,74 @@
      })
    })
  }
+ // One self-contained cartoon scene. Everything, including the drifting smoke,
+ // is drawn in the existing low-resolution header surface.
+ function smoking(t){
+   const wake=pulse(t,.015,.99,.13)
+   const raise=pulse(t,.06,.57,.17)
+   const inhale=pulse(t,.25,.46,.075)
+   const flush=step(t,.29,.47)*step(t,.98,.85)
+   const exhale=pulse(t,.55,.81,.065)
+   const prop=pulse(t,.05,.97,.10)
+   const o={...sleeper(0),tilt:-.065+.09*raise-.12*exhale,dy:2*inhale-3*exhale,
+     sy:1+.025*inhale,open:wake*(.96-.42*inhale-.26*flush),
+     look:.45*raise-.13*exhale,down:.4*raise,red:flush,
+     ears:.12*inhale,mouth:0,pursed:raise>.94||exhale>.1}
+   o.right=o.open*(1-.5*pulse(t,.75,.80,.02))
+   const lipX=o.look*4,lipY=21+o.down*3
+   const x=mix(26,lipX,raise),y=mix(24,lipY,raise)
+   const angle=mix(-1.05,-.09,raise),length=44
+   const tx=x+length*cos(angle),ty=y+length*sin(angle)
+   const light=document.documentElement.classList.contains('light')
+   const mist=light?'#8f94ae':'#ced0eb'
+   layer(cx,height-44*scale,0,scale,scale,()=>{
+     oval(0,37,56,7,halo(0,36,55,'#364b9240','#364b9200'))
+     head(o)
+     paw(-28,32,1)
+     layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
+       const grip=20
+       paw(mix(27,x+grip*cos(angle),prop),mix(32,y+grip*sin(angle)+9,prop),mix(1,.66,prop),-.24*raise)
+       if(prop>.02){
+         layer(x,y,angle,1,1,()=>{
+           c.globalAlpha=prop
+           shape('M0 -4 H44 V4 H0Z','#695c88')
+           shape('M.5 -2.8 H8 V2.8 H.5Z','#b9948b')
+           shape('M8 -2.8 H39 V2.8 H8Z','#fff8ee')
+           shape('M39 -3 H44 V3 H39Z','#706b7a')
+           oval(42,0,3.7,3.2,inhale>.25?'#ff6436':'#b45366')
+           c.globalAlpha=prop*inhale*.85
+           oval(43,0,8,7,halo(43,0,8,'#ffb96d','#ff663a00'))
+           c.globalAlpha=1
+         })
+       }
+       // Keep the kitten's usual color quantization, then composite soft smoke
+       // on that same tiny pixel grid so the plume retains its opacity.
+       pixelFilter(canvas)
+       if(prop>.02){
+         for(let j=0;j<3;j++){
+           const u=((t*2.7+j/3)%1+1)%1
+           c.globalAlpha=prop*(1-.7*inhale)*pulse(u,0,1,.22)*.53
+           const sx=min(62,tx+5*sin(u*7+j*.8)+7*u),sy=ty-5-45*u
+           oval(sx,sy,3+6*u,5+5*u,mist)
+         }
+       }
+       // The exhale curls to the left, above the resting paw, and dissipates.
+       for(let j=0;j<7;j++){
+         const u=(t-.54-j*.027)/.28
+         if(u<=0||u>=1)continue
+         const sx=lipX-4-58*u,sy=lipY-2-39*u*u+4*sin(PI*u)
+         c.globalAlpha=.53*pulse(u,0,1,.18)
+         oval(sx,sy,4.5+11*u,3.8+8*u,mist)
+         oval(sx+2,sy-4,4+10*u,3+7*u,light?'#b8bacc':'#eee9f8')
+       }
+       c.globalAlpha=1
+     })
+   })
+ }
  function render(sec,id,t){
 
    c.clearRect(0,0,width,height)
+   if(id===smokeScene){smoking(t);return}
    if(id>=firstDance){dance(id-firstDance,t);return}
    const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
@@ -723,7 +808,7 @@
  }
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8,...dances.map(([,bpm])=>9*60/bpm)]
+ const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
  // Only the explicit preview bypasses the shared sprint cooldown.
  const sprintChance=.01, sprintPause=300000
@@ -749,7 +834,7 @@
    const bottom=min(top+(v?.height||innerHeight),footerEdge.getBoundingClientRect().top)
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
- const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]))?$/.exec(location.hash)
+ const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]|61))?$/.exec(location.hash)
  const danceDemo=()=>/^#dance(?:=([1-9]|1\d|2[0-5]))?$/.exec(location.hash)
  let playlistIndex=0
  function playlistNext(){
@@ -763,7 +848,7 @@
    aim=null
    scene=id;start=now;canvas.dataset.scene=id
    if(motion.matches&&$('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
-   if(danceDemo()&&id>=firstDance){
+   if(danceDemo()&&id>=firstDance&&id<smokeScene){
      const n=id-firstDance
      const caption=document.createElement('a')
      caption.href=location.pathname+location.search
@@ -862,7 +947,7 @@
    }
    hand=null
  }
- const specials=[27,29,24,23,25,26,28,33,30,31,32]
+ const specials=[27,29,24,23,25,26,28,33,30,31,32,smokeScene]
  const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20]
    .filter(id=>!idleScenes.includes(id))
  const tapGap=530
