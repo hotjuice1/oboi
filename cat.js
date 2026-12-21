@@ -1,7 +1,8 @@
 // The stage shares the header's baseline. The calculator owns all layout and input.
 ;(()=>{
  const header=mascot.parentElement
- const canvas=document.createElement('canvas'), c=canvas.getContext('2d')
+ const canvas=document.createElement('canvas')
+ let c=canvas.getContext('2d')
  if(!c)return
  canvas.id='scene'
  canvas.setAttribute('aria-hidden','true')
@@ -58,7 +59,7 @@
      shape('M-10 -12 L10 -29 L15 -1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
    })
  }
- function eye(x,open,look,down){
+ function eye(x,open,look,down,target){
    layer(x,2,-Math.sign(x)*.08,1,1,()=>{
      if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
@@ -66,7 +67,13 @@
        const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
        shape(lid,'#eff5ff')
        c.save();c.clip(lid)
-       oval(look*7,down*2,10,13,'#141956')
+       if(target){
+         // Project the target from screen space into each tilted eye's local axes.
+         const m=c.getTransform(),dx=target.x-m.e,dy=target.y-m.f
+         const angle=Math.atan2(dy,dx)-Math.atan2(m.b,m.a)
+         look=cos(angle);down=sin(angle)
+       }
+       oval(look*7,down*(target?5:2),10,13,'#141956')
        c.restore()
        shape(lid,'#202056',3.3)
      })
@@ -85,7 +92,7 @@
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(22*side,side===1?o.right:o.open,o.look,o.down)
+         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target)
          glow(side*33,14,12,'#ff719879')
          for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',1.45)
        }
@@ -98,32 +105,47 @@
    })
  }
  // A continuous repeat stays anchored to the sheet as the roll unwinds.
- const rim='#42519b'
- const star=new Path2D('M-1.6 -12 H1.6 L3 -4 H12 V-1 L5 2 L8 10 H5 L0 5 L-5 10 H-8 L-5 2 L-12 -1 V-4 H-3Z')
- const glint=new Path2D('M0 -5 L1.5 -1.5 L5 0 L1.5 1.5 L0 5 L-1.5 1.5 L-5 0 L-1.5 -1.5Z')
- let starTime=0
+ // A hand-drawn chinoiserie repeat on celadon silk.
+ const rim='#596b75'
+ function garden(){
+   const bark='#755444',gold='#c99252'
+   shape('M-34 51 Q-15 17 2 6 T24 -40 M-13 22 Q-8 9 -23 -9 M0 7 Q18 -5 37 4 M10 -4 L-5 -31',bark,3)
+   shape('M-32 48 Q-12 15 3 6 T25 -40',gold,1.3)
+   for(const [x,y,a] of [[-18,29,.3],[-13,21,-1],[-16,4,-.8],[5,4,1.2],[11,-7,.6],[19,-22,-1.3],[6,-13,-.3],[-19,-6,.2],[24,1,.9]]){
+     layer(x,y,a,1,1,()=>{
+       shape('M0 0Q-10 -9 0 -18 Q6 -10 0 0','#286463')
+       shape('M0 0L-1 -13','#96ab7a',1)
+     })
+   }
+   for(const [x,y,k] of [[-21,-9,.82],[17,0,.62],[1,-28,.5],[21,-27,.95],[-14,24,.5]]){
+     layer(x,y,0,k,k,()=>{
+       for(let i=0;i<5;i++)layer(0,0,i*tau/5,1,1,()=>oval(0,-6,5,6,'#fff0d6'))
+       oval(0,0,7,6,'#e69689');oval(0,0,3,3,'#a74654')
+     })
+   }
+   // A long-tailed songbird perches on the diagonal branch.
+   shape('M-5 5 Q-11 20 -30 32 L-8 20 L2 2','#1b4457')
+   shape('M-6 7 L-15 29 L0 7','#457974')
+   oval(-3,-2,7,10,'#d58444')
+   oval(1,-10,5.6,6,'#153e56')
+   shape('M6 -11 L13 -9 L5 -8','#83552d')
+   oval(2,-11,1.5,1.5,milk)
+   shape('M-2 -6 Q-12 -7 -12 12 Q0 6 -2 -6','#22566c')
+   shape('M-4 -1 L-10 8','#92cdba',2)
+ }
  function wallpaper(w,h,offset=0){
    const sheet=new Path2D()
    sheet.rect(-w/2,0,w,h)
-   shape(sheet,linear(-w/2,0,w/2,0,'#060e38','#112567','#101c54','#080d36'))
+   shape(sheet,linear(-w/2,0,w/2,0,'#89b2a7','#c2dace','#cfe1cb','#98bfb0'))
    c.save();c.clip(sheet)
-   const night=!document.documentElement.classList.contains('light')
-   const cols=max(1,Math.round(w/28)),pitch=w/cols
-   const size=min(1,pitch/24,h/21)
-   const shift=(offset||h>30)?14+offset:h/2
-   for(let i=0;i<cols;i++){
-     for(let j=Math.floor(-shift/28);j<=Math.ceil((h-shift)/28);j++){
-       const y=shift+j*28
-       if(y < -16 || y>h+16)continue
-       const x=(i+.5)*pitch-w/2
-       layer(x,y,0,size,size,()=>{
-         const pulse=.5+.5*sin(starTime*2.4+i*2.2+j*3)
-         glow(0,0,(night?15:13)+pulse*3,night?'#27ffdc92':'#26dac979')
-         shape(star,night?'#bbffdc':'#8afbd4')
-         oval(0,0,2.7,2.7,'#efffff')
-       })
-       layer(x+pitch/2,y+10,0,1,1,()=>shape(glint,'#afdeff'))
-       oval(x-pitch*.42,y-6,1.3,1.3,'#e1fbff')
+   const phase=offset?h-40:h/2
+   for(let j=-1;j<=1;j++){
+     const y=phase+j*74
+     if(y < -48||y>h+44)continue
+     for(let i=-1;i<=1;i++){
+       const x=70*i
+       if(abs(x)>w/2+38)continue
+       layer(x,y,0,i?-1:1,1,garden)
      }
    }
    c.restore()
@@ -146,7 +168,7 @@
  }
  function hangingSheet(x,y,angle,w,h,torn=0){
    layer(x,y,angle,1,1,()=>{
-     wallpaper(w,h,h-28)
+     wallpaper(w,h,true)
      c.fillStyle=linear(0,7,0,20,'#252562aa','#25256200')
      c.fillRect(-w/2,7,w,13)
      if(torn)for(const d of [-11,0,11]){
@@ -213,7 +235,72 @@
    c.lineJoin=c.lineCap='round'
    drawFrame(0,1,0)
  }
+ // A separate low-resolution surface leaves the calculator layout and hit testing intact.
+ const rush=document.createElement('canvas')
+ rush.setAttribute('aria-hidden','true')
+ rush.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;image-rendering:pixelated'
+ const rushCtx=rush.getContext('2d')
+ function pounce(t){
+   if(!rush.isConnected)document.body.append(rush)
+   const W=rush.clientWidth,H=rush.clientHeight
+   if(!W||!H)return
+   const density=min(.45,480/max(W,H))
+   if(rush.width!==Math.round(W*density)||rush.height!==Math.round(H*density)){
+     rush.width=Math.round(W*density);rush.height=Math.round(H*density)
+   }
+   const small=c
+   c=rushCtx
+   try{
+     c.setTransform(rush.width/W,0,0,rush.height/H,0,0)
+     c.lineCap=c.lineJoin='round'
+     c.clearRect(0,0,W,H)
+     const leap=step(t,.09,.26),exit=step(t,.79,.99),near=leap-exit
+     const rect=canvas.getBoundingClientRect()
+     const x=rect.left+cx,y=rect.bottom-44*scale
+     const zoom=scale*(1-.18*pulse(t,0,.13,.055))*(1-near)+near*min(W/88,H/78)
+     const hop=sin(PI*near)*min(80,H*.09)
+     c.fillStyle='rgba(20,18,57,'+(.82*near)+')'
+     c.fillRect(0,0,W,H)
+     const beat=sin(t*tau*6)*near
+     layer(x+(W/2-x)*near,y+(H*.42-y)*near-hop,0,zoom,zoom,()=>{
+       oval(0,64,52,54,linear(0,20,0,110,'#936bdd','#fdafce','#c5caff'))
+       const o=sleeper(0)
+       o.open=o.right=step(t,0,.08)*step(t,1,.91)
+       o.tilt+=near*.065+beat*.06;o.dy=beat*1.6;o.ears=near*.45
+       o.mouth=.95*near
+       head(o)
+       for(const side of [-1,1]){
+         const swing=side*beat
+         const px=side*(28-7*near+5*swing),py=32-6*near+18*swing
+         shape('M'+side*34+' 56 Q'+side*43+' 40 '+px+' '+py,linear(0,10,0,50,'#c7ceff','#f0a3ce'),19*near+.1)
+         layer(px,py,side*.26*near,1+near*.34,1+near*.34,()=>{
+           paw(0,0,1,0,near>.35)
+           for(let k=-1;k<=1;k++)layer(k*9,-9+abs(k)*2,k*.22,near,near,()=>{
+             const claw='M-2 0 Q-3 -8 2 -13 Q0 -7 2 0Z'
+             shape(claw,'#523d75',1.5);shape(claw,milk)
+           })
+         })
+       }
+     })
+     for(let i=0;i<6;i++){
+       const age=t-.245-i*.083
+       if(age<0||age>.26)continue
+       const side=i%2?1:-1,progress=step(age,0,.065)
+       c.globalAlpha=step(age,.26,.09)
+       for(let j=-1;j<=1;j++){
+         const sx=W*(.5+side*.32+j*.072),sy=H*(.16+.065*(i%3)+j*.018)
+         const line=new Path2D()
+         line.moveTo(sx,sy)
+         line.quadraticCurveTo(sx-side*W*.19*progress,sy+H*.31*progress,sx-side*W*.58*progress,sy+H*.59*progress)
+         shape(line,'#4e316baa',max(6,W*.016));shape(line,'#fff7fd',max(3,W*.008))
+       }
+     }
+     c.globalAlpha=1
+   }finally{c=small}
+ }
+
  function drawFrame(sec,id,t){
+   if(id===34){c.clearRect(0,0,width,height);pounce(t);return}
    render(sec,id,t)
    // Quantize the tiny sprite buffer, keeping the page and controls transparent.
    const pixels=c.getImageData(0,0,canvas.width,canvas.height), data=pixels.data
@@ -230,7 +317,7 @@
    c.putImageData(pixels,0,0)
  }
  function render(sec,id,t){
-   starTime=sec
+
    c.clearRect(0,0,width,height)
    const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
@@ -278,10 +365,10 @@
      }
      case 15:o.ears=.38*a*sin(15*t);o.dx=3*wave*a;break
      case 16:wake(.7*a*(1-pulse(t,.31,.72)));o.sy-=.12*b;break
-     case 17:wake(b,.62*wave);o.tilt+=.15*a;break
+     case 17:wake(a);o.tilt+=.12*a;break
      case 18:case 19:case 20:
        o.tilt+=id===20?stroke*.34*a:.18*a
-       o.dx=id===20?stroke*13*a:0;o.dy-=6*b;o.ears=.14*b
+       o.dx=id===20?stroke*18*a:0;o.dy-=6*b;o.ears=.14*b
        break
      case 21:o.ears=.99*b;o.sy-=.15*b;o.dy+=5*b;wake(.5*b);break
      case 22:{
@@ -307,6 +394,30 @@
      case 29:break
      case 30:wake(b);right=[27-7*b,32-31*b,1+.32*b,-.25*b,true];break
      case 31:wake(a);size+=.4*a;o.down=.6*a;break
+   }
+   if(aim&&id>=9&&id<=16){
+     const u=pulse(t,0,1,.12)
+     o.target=aim;o.dx=aim.look*7*u;o.dy=(-4+aim.down*4)*u
+     o.look=aim.look*u;o.down=aim.down*u
+     o.tilt=(aim.look*.14+(id===12?.2:0))*u
+     o.open=o.right=u
+     if(id===14)o.right*=.65
+     if(id===16)o.open=o.right=u*(1-.82*pulse(t,.57,.83,.11))
+   }
+   if(id===35){
+     const turn=pulse(t,.08,1,.17),walk=step(t,.23,.49)-step(t,.68,.92)
+     const blend=step(turn,.62,.98)
+     if(blend>0){
+       c.globalAlpha=blend
+       runner(cx+(width-cx+65)*walk,height,.61*scale,t<.6?1:-1,sec*18,false)
+       c.globalAlpha=1
+       if(blend===1)return
+     }
+     c.globalAlpha=1-blend
+     const sulk=pulse(t,0,.26,.055)
+     o.ears=.98*sulk;o.sy-=.15*sulk;o.tilt-=.23*sulk
+     size=1-.56*turn
+     wake(.54*sulk,-1)
    }
    if(id===29||id===32){
      const chasing=id===32,run=pulse(t,.025,.975,.12)
@@ -364,12 +475,19 @@
      }
    })
    c.globalAlpha=1
+   if(withHearts&&t<.5){
+     const u=t*2
+     layer(cx,height-44*scale,0,scale,scale,()=>{
+       heart(-57,-6-39*u,pulse(u,0,1,.18))
+       heart(53,-4-34*u,.82*pulse(u,.1,1,.18))
+     })
+   }
  }
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6]
+ const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
- let firstIdle=true
+ let firstIdle=true,aim=null,withHearts=false
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  function readyForIdle(){
    if(demo()||hand||$('dialog').open)return false
@@ -378,16 +496,21 @@
    const bottom=min(top+(v?.height||innerHeight),$('result').getBoundingClientRect().top)
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
- const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-3]))?$/.exec(location.hash)
+ const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]))?$/.exec(location.hash)
  window.catSceneBusy=()=>scene>=17||!!hand||!!demo()
  function setScene(id,now){
+   if(id!==34)rush.remove()
+   aim=null;withHearts=false
    scene=id;start=now;canvas.dataset.scene=id
    // Keep the tap target available during the wind-up of a sprint.
    header.classList.remove('running')
    if(!nextIdle||id>=23)resetIdle()
  }
  function animate(now){
-   if(!visible||current||document.hidden||motion.matches){drawFrame(0,1,0);return}
+   if(motion.matches){
+     pet.hidden=true;setScene(1,now);drawFrame(0,1,0);return
+   }
+   if(!visible||current||document.hidden){drawFrame(0,1,0);return}
    if(current||guestBusy){if(scene!==1)setScene(1,now)}
    else if(scene===1&&now>=nextIdle){
      if(readyForIdle()){
@@ -397,7 +520,7 @@
        setScene(id,now);resetIdle()
      }else nextIdle=now+800
    }
-   if(scene===29&&now-start>540&&!hand)header.classList.add('running')
+   if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
    let t=clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
    if(t>=1&&scene!==1){setScene(1,now);t=0}
@@ -412,10 +535,15 @@
    setScene(id,performance.now());restart()
  }
  function react(el,id){
-   if(hand||demo()||current||guestBusy)return
-   tapCount=0
-   const r=el.getBoundingClientRect(),center=r.x+r.width/2
-   play(id,max(-1,min(1,(center-canvas.getBoundingClientRect().left-cx)/65)))
+   if(hand||current||guestBusy)return
+   resetTaps()
+   const r=el.getBoundingClientRect(),box=canvas.getBoundingClientRect()
+   if(!r.width||!r.height)return
+   const x=r.left+r.width/2-box.left,y=r.top+r.height/2-box.top
+   const angle=Math.atan2(y-height+44*scale,x-cx)
+   play(id,cos(angle))
+   aim={x:x*canvas.width/width,y:y*canvas.height/height,look:cos(angle),down:sin(angle)}
+
  }
  let valid=!!answer
  function check(el){
@@ -435,13 +563,18 @@
  })
  document.addEventListener('click',e=>{
    const button=e.target.closest('button')
-   if(!button)return
+   if(!button){
+     const control=e.target.closest('summary, input[inputmode=decimal],select')
+     if(control)react(control,control.matches('.units')?12:11)
+     return
+   }
    if(button.closest('#types'))react(button,rolls?10:9)
    else if(button.dataset.field)react(button,11)
    else if(button.id==='theme')react(button,16)
    else if(button.id==='clear'&&!populated())react(button,15)
    else if(button.id==='demo'&&example)react(button,13)
    else if(button.closest('#nav')){resume()}
+   else if(button!==pet)react(button,11)
    if(button.dataset.field||button.closest('#types'))check(button)
    else valid=!!answer
  })
@@ -453,24 +586,37 @@
    hand=null
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32]
- let special=0,advance
+ const doubles=[...specials,2,3,4,5,6,7,8,21,22,9,10,11,12,13,14,15,16,19,20]
+ let special=0,advance,previousLeap=-Infinity
+ function resetTaps(){
+   clearTimeout(advance);tapCount=0;lastTap=-Infinity
+ }
  function tap(){
    if(demo()){preview();return}
    const now=performance.now()
    clearTimeout(advance)
    tapCount=now-lastTap<530?tapCount+1:1;lastTap=now
-   if(tapCount===10){play(22);tapCount=0}
-   else if(tapCount===5)play(21)
-   else if(tapCount===2)play(18)
-   else if(tapCount===1){
-     play(specials[special])
-     advance=setTimeout(()=>{special=(special+1)%specials.length},530)
-   }
+   if(tapCount===1)play(17)
+   else if(tapCount===2){
+     play(18)
+     // Let further taps complete the five-tap gesture before choosing a scene.
+     advance=setTimeout(()=>{
+       if(hand||scene!==18||tapCount!==2||!visible||current||document.hidden||motion.matches)return
+       if(now-previousLeap>60000&&Math.random()<.04){
+         previousLeap=now;play(34)
+       }else{
+         const id=doubles[special++%doubles.length]
+         if(id===20)stroke=1
+         play(id,id===11?-1:1);withHearts=true
+       }
+     },530)
+   }else if(tapCount===5){resetTaps();play(35)}
  }
  pet.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||guestBusy||current)return
    if(!demo()&&performance.now()-lastTap>=530)play(17)
-   pet.setPointerCapture(e.pointerId)
+   clearTimeout(advance)
+   if(pet.hasPointerCapture?.(e.pointerId)===false)pet.setPointerCapture(e.pointerId)
    hand={x:e.clientX,y:e.clientY,id:e.pointerId}
    hand.timer=setTimeout(()=>{hand.held=true;play(19)},430)
  })
@@ -479,7 +625,7 @@
    const x=e.clientX-hand.x
    if(abs(x)>8||hand.moved){
      clearTimeout(hand.timer)
-     stroke=max(-1,min(1,x/38))
+     stroke=max(-1,min(1,(e.clientX-canvas.getBoundingClientRect().left-cx)/(scale*48)))
      if(!hand.moved)play(20)
      hand.moved=true
    }
@@ -488,12 +634,12 @@
    if(hand?.id!==e.pointerId)return
    const short=!hand.moved&&!hand.held&&abs(e.clientY-hand.y)<12
    cancelHand()
-   if(short)tap()
+   if(short)tap();else resetTaps()
  })
  pet.addEventListener('pointercancel',cancelHand)
  pet.addEventListener('lostpointercapture',cancelHand)
  pet.addEventListener('click',e=>{if(!e.detail)tap()})
- const tour=[...specials,...Array.from({length:22},(_,i)=>i+1)]
+ const tour=[...specials,34,35,...Array.from({length:22},(_,i)=>i+1)]
  let index=0
  function preview(){
    const id=tour[index++%tour.length]
@@ -509,13 +655,16 @@
  }
  function resume(){
    pet.hidden=!!current||motion.matches
-   cancelHand();clearTimeout(feedback);tapCount=0
+   cancelHand();clearTimeout(feedback);resetTaps()
    setScene(1,performance.now());restart()
  }
  new ResizeObserver(resize).observe(canvas)
  new IntersectionObserver(([entry])=>{
    if(visible!==entry.isIntersecting){visible=entry.isIntersecting;resume()}
  }).observe(canvas)
+ document.addEventListener('pointerdown',e=>{
+   if(scene===34&&!pet.contains(e.target))resume()
+ },true)
  document.addEventListener('visibilitychange',resume)
  motion.addEventListener('change',resume)
  addEventListener('hashchange',hash)
