@@ -834,7 +834,10 @@
  // Small physical acting beats. These stay within the original header footprint.
  const firstIdleScene=smokeScene+1,lastIdleScene=firstIdleScene+9
  const firstEpic=lastIdleScene+1,lastEpic=firstEpic+7,openingScene=firstEpic+1
- const isEpic=id=>id>=firstEpic&&id<=lastEpic
+ // Keep the remaining scene IDs stable for existing preview links.
+ const retiredEpic=firstEpic+5
+ const isEpic=id=>id>=firstEpic&&id<=lastEpic&&id!==retiredEpic
+ const epicIds=Array.from({length:8},(_,i)=>firstEpic+i).filter(isEpic)
  const isOverlay=id=>id===34||isEpic(id)
  function tuftRing(amount){
    const f=new Path2D()
@@ -972,7 +975,7 @@
  const palettes=[
    ['#13192a','#425749','#b9e59c'],['#21122f','#7562b7','#ffc8f4'],
    ['#15243b','#59628e','#d1dfff'],['#101427','#284f88','#7de6ff'],
-   ['#211633','#553a87','#e3c3ff'],['#19203b','#435585','#a9eaff'],
+   ['#211633','#553a87','#e3c3ff'],null,
    ['#230f32','#69263b','#ff6b92'],['#152036','#2f456b','#82edff']
  ]
  function ring(x,y,r,color,width=2,squash=1){
@@ -1027,9 +1030,6 @@
        shape('M-18 30 L0 61 L18 30 L10 80 H-10Z','#342b50')
        shape('M-18 32 L0 60 L18 32','#c8b7f4',3)
        oval(0,60,5,6,'#ad8ebb')
-     }else if(costume==='web'){
-       shape('M-22 40 L0 52 L22 40 M-20 66 L0 52 L20 66 M0 40 V75','#b6c8fe',2)
-       shape('M-8 51 L0 44 L8 51 L0 61Z','#d4edff')
      }else if(costume==='space'){
        shape('M-24 47 L24 47 M-16 51 H16 V62 H-16Z','#373350')
        oval(-7,56,3,3,'#70edff');oval(5,56,3,3,'#da9cff')
@@ -1052,15 +1052,6 @@
        shape('M-51 -28 Q0 -42 51 -28 Q0 -9 -51 -28Z','#67578e')
        shape('M-21 -48 L24 -42','#c2a8ef',5)
        oval(9,-48,4,4,'#9278a7')
-     }else if(costume==='web'){
-       // Original violet-and-indigo domino mask; the kitten's normal ears stay visible.
-       const mask='M-52 -8 Q-46 -26 -21 -16 L0 -10 L21 -16 Q46 -26 52 -8 L48 15 Q24 27 0 11 Q-24 27 -48 15Z'
-       shape(mask,linear(-45,-10,45,15,'#6546ac','#34578e','#b152bc'))
-       for(const d of [-1,1])layer(23*d,2,-d*.13,1,1,()=>{
-         shape('M-18 0 Q0 -19 18 -6 Q10 15 -18 0Z','#e7faff')
-         shape('M-18 0 Q0 -19 18 -6 Q10 15 -18 0Z','#272642',3)
-       })
-       shape('M0 -11 V10','#bcdaf7',2)
      }
      })
      })
@@ -1108,14 +1099,6 @@
        }
      }
      ring(0,-93,57,'#c4b8fa',3);shape('M-52 -93 H52 M0 -145 V-42','#a991cf',3)
-   }else if(i===5){
-     for(let k=0;k<12;k++){
-       const x=-X+k*X/6,w=12+(k*7%19),h=72+(k*31%123)
-       shape('M'+x+' '+(Y-h)+' H'+(x+w)+' V'+Y+' H'+x+'Z','#202941')
-       for(let j=1;j<h/12;j++)if((j+k)%3!==0)
-         oval(x+w*.5,Y-j*12,2.4,3,'#adbacf')
-     }
-     oval(59,-125,26,26,'#d7e8ff')
    }else if(i===7){
      for(let y=-Math.ceil(Y/26)*26;y<Y;y+=26)shape('M'+(-X)+' '+y+' H'+X,'#8398ac39',1.2)
      for(let x=-Math.ceil(X/26)*26;x<X;x+=26)shape('M'+x+' '+(-Y)+' V'+Y,'#8398ac39',1.2)
@@ -1267,24 +1250,6 @@
            }
            burst(-70,-57,.727,.2,'#ffd999',65)
          }
-       }else if(i===5){
-         const a=.87*cos(q*1.28+.45),speed=sin(q*1.28+.45)
-         const length=104+13*sin(q),anchor=-134
-         tilt=-a*.67;size=.81+.32*speed*speed
-         p.costume='web';p.suit='#584da1';p.trim='#526caa'
-         p.hands=[[-43,44+24*speed],[43,-17]]
-         p.feet=[[-28,85+15*speed],[24,85-15*speed]]
-         // Solve the body origin from the swinging wrist so silk stays attached.
-         const wx=length*sin(a),wy=anchor+length*cos(a)
-         x=wx-size*(43*cos(tilt)+17*sin(tilt));y=wy-size*(43*sin(tilt)-17*cos(tilt))
-         const shift=38-35*cos(q*1.28+.45)
-         x+=shift
-         shape('M'+shift+' '+(-Y)+' V'+anchor+' L'+(wx+shift)+' '+wy,'#b2bcd1',2.3)
-         for(let k=-3;k<=3;k++)shape('M'+shift+' '+anchor+' L'+(shift+36*k)+' '+(-Y),'#d0edff88',1.5)
-         for(let k=0;k<10;k++){
-           const u=phaseOf(t*2,k)
-           shape('M'+(X*(u*2-1))+' '+(85+k*10)+' h'+(45*speed),'#cdd6ff7f',1.5)
-         }
        }else if(i===6){
          const u=P(.145,.925,.18),focus=P(.415,.786,.132)
          size=1+u*.88+focus*1.48;y=-40+40*u;x=-65*focus
@@ -1333,7 +1298,7 @@
          burst(0,floor,.682,.18,accent,62)
          return
        }
-       if(i!==5&&i!==6){
+       if(i!==6){
          const floor=i===1?80:i===4?86:i===0?84:66
          oval(x,floor,46,6,halo(x,floor,46,'#19152eae','#19152e00'))
        }
@@ -1536,7 +1501,10 @@
    const bottom=min(top+(v?.height||innerHeight),footerEdge.getBoundingClientRect().top)
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
- const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]|6[1-9]|7[0-9]))?$/.exec(location.hash)
+ const demo=()=>{
+   const match=/^#cat(?:=([1-9]|[12]\d|3[0-5]|6[1-9]|7[0-9]))?$/.exec(location.hash)
+   return +match?.[1]===retiredEpic?null:match
+ }
  const danceDemo=()=>/^#dance(?:=([1-9]|1\d|2[0-5]))?$/.exec(location.hash)
  let playlistIndex=0
  function playlistNext(){
@@ -1649,7 +1617,7 @@
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32,smokeScene]
  const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20,
-   ...Array.from({length:8},(_,i)=>firstEpic+i).filter(id=>id!==openingScene)]
+   ...epicIds.filter(id=>id!==openingScene)]
    .filter(id=>!idleScenes.includes(id))
  const tapGap=530
  // A dance replaces a normal double-tap reaction on 0.5% of rolls, at most once per 10 minutes.
@@ -1745,7 +1713,7 @@
  pet.addEventListener('lostpointercapture',cancelPointer)
  pet.addEventListener('click',e=>{if(!e.detail)tap()})
  const tour=[...specials,34,35,...Array.from({length:22},(_,i)=>i+1),
-   ...Array.from({length:18},(_,i)=>firstIdleScene+i)]
+   ...Array.from({length:10},(_,i)=>firstIdleScene+i),...epicIds]
  let index=0
  function preview(){
    const id=tour[index++%tour.length]
