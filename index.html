@@ -2,56 +2,145 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Обои">
 <link rel="manifest" href="app.webmanifest"><title>Расчёт обоев</title>
+<meta name="theme-color" content="#f2ecf6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#231d30" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{color-scheme:light dark;--bg:#f4f4ef;--card:white;--ink:#172e28;--green:#146451;--dim:#60706b;--soft:#e6eee8;--line:#e6e9e5}
-@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#1c2824;--ink:#fffefa;--green:#99e1c4;--dim:#b3bfb9;--soft:#2c4038;--line:#34443d}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
-main,footer{max-width:510px;margin:auto}main{padding:calc(12px + env(safe-area-inset-top)) 15px calc(200px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:0}button,summary,select{cursor:pointer}button{font-weight:600;color:var(--green);font-size:14px;padding:0 10px;border-radius:13px;transition:transform .14s}button:active{transform:scale(.96)}button:disabled{opacity:.55}
-header,.row,.line,nav,.tabs,.chips,summary,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
-header{margin-bottom:10px}h1{font-size:29px;letter-spacing:-1px;margin:0}h2{font-size:18px;margin:0;letter-spacing:-.4px}small,p{font-size:13px;color:var(--dim)}p{margin:9px 3px}section,details,.box{background:var(--card);border-radius:20px;margin-top:12px;padding:0 15px}
-.tabs{background:var(--line);border-radius:15px;padding:4px;gap:2px}.tabs button{flex:1;min-height:38px;color:var(--dim);padding:0 3px}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0001}
-.row{min-height:55px}.row+.row,.border{border-top:1px solid var(--line)}label{flex:1;font-size:15px}label small{display:block;font-weight:400}input,select{width:93px;text-align:right;font-size:17px;font-weight:550;border-radius:10px;padding:6px}input{background:var(--bg);min-height:40px}input:focus{outline:2px solid var(--green)}input[type=text]{text-align:left;width:100%;margin:5px 0;font-weight:400}select{color:var(--green);font-size:16px;width:auto;max-width:61%;text-align-last:right;padding:0}i{font-style:normal;color:var(--dim);font-size:14px;width:28px}
-.chips{justify-content:flex-end;gap:5px;padding-bottom:4px}.chips button{padding:0;flex:1;font-size:14px}.chips span{display:block;padding:7px 2px;background:var(--soft);border-radius:10px}.chips [aria-pressed=true] span,.primary{background:#17604e;color:#fff}
-summary{font-size:15px;min-height:54px;font-weight:600}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--green)}details[open] summary:after{content:'−'}details{padding-bottom:1px}
-footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:6px 12px env(safe-area-inset-bottom);z-index:3}
-#result{color:#fff;background:#144e41;border-radius:21px;padding:14px 15px;position:relative;overflow:hidden;min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:5px}
-#result svg{position:absolute;height:106%;right:0;bottom:-6%;opacity:.94}#result div{z-index:1;max-width:77%}#result small{display:block;color:#d6eae1;font-size:12px}strong{font-size:25px;letter-spacing:-.7px}#result button{background:#e2f5e6;color:#104938;z-index:1;padding:0 15px}#result:has(button:not([hidden])) svg{display:none}
-nav button{flex:1;font-size:11px;color:var(--dim);padding:6px 0}nav svg{display:block;margin:0 auto 2px;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}nav [aria-pressed=true]{color:var(--green);font-weight:750}
-.actions{flex-wrap:wrap;margin:10px 0}.actions button{flex:auto;background:var(--soft)}.actions .primary{background:#17604e}
-.box{padding:15px}img{max-width:100%;max-height:180px;border-radius:12px;object-fit:cover}pre{white-space:pre-wrap;font:14px/1.6 inherit;font-family:inherit;font-size:14px;line-height:1.6}aside{font-size:13px;color:var(--dim);padding:10px 0}.bar{height:20px;background:var(--line);display:flex;overflow:hidden;border-radius:6px;gap:1px}.bar b{background:#489780}dialog{border:none;border-radius:23px;padding:20px;background:var(--card);color:inherit;width:min(93vw,440px);max-height:88dvh}dialog::backdrop{background:#071d1877}
-#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;font-size:14px;border-radius:16px;z-index:5;width:max-content;max-width:92%}
+:root{
+ color-scheme:light dark;
+ --bg:#f7f5f6;--glow:#f2ecf6;--warm:#fceddf;--card:#fff;--ink:#28232f;--dim:#6d6676;
+ --accent:#68458b;--active:#715294;--soft:#f1ebf8;--line:#eeeaf0;--track:#eae5ee;
+ --well:#f7f5f9;--outline:#6f4a8e1a;--nav:#fcfafbee;--muted:#84778f;--danger:#a73650;
+ --shadow:0 2px 6px #3e254205,0 6px 22px #442c4805;--side:16px;
+ --safe:max(5px,env(safe-area-inset-bottom));--kbd:0px
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --bg:#17151c;--glow:#231d30;--warm:#32222c;--card:#24212b;--ink:#f7f3fa;--dim:#bbb3c6;
+  --accent:#d9bef7;--active:#7955a0;--soft:#382f46;--line:#38333f;--track:#302937;
+  --well:#302c38;--outline:#e8d0ff15;--nav:#201c26ed;--muted:#afa3bf;--danger:#ffacbf;--shadow:none
+ }
+}
+html{scroll-padding-bottom:calc(180px + var(--safe) + var(--kbd));background:var(--bg)}
+body{margin:0;color:var(--ink);font:1rem/1.35 -apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 300px at 100% -30px,var(--warm),transparent),linear-gradient(var(--glow),var(--bg) 440px);z-index:-1}
+main,footer{max-width:510px;margin:auto}
+main{padding:calc(12px + env(safe-area-inset-top)) max(var(--side),env(safe-area-inset-right)) calc(206px + var(--safe) + var(--kbd)) max(var(--side),env(safe-area-inset-left))}
+button,input,select{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:0;margin:0}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{font-weight:600;color:var(--accent);font-size:.875rem;padding:0 10px;border-radius:13px;transition:transform .14s}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header,.row,nav,.tabs,.chips,summary,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{margin:0 2px 10px}h1{font-size:clamp(1.48rem,7.1vw,1.94rem);letter-spacing:-.04em;margin:0;line-height:1.16}
+h2{font-size:1.1rem;margin:0;letter-spacing:-.025em}
+small,p,aside{font-size:.82rem;color:var(--dim)}p{margin:9px 0}
+.ico,nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#clear,.tabs button,section h2{display:flex;align-items:center;justify-content:center;gap:7px}
+#clear{font-weight:500;color:var(--dim);padding:0 2px}#clear svg{width:17px}
+section,details,.box{background:var(--card);border-radius:21px;margin-top:13px;padding:0 var(--side);box-shadow:var(--shadow);border:1px solid var(--outline)}
+section{padding-bottom:6px}section h2 svg,summary svg{color:var(--accent)}
+.tabs{background:var(--track);border-radius:16px;padding:4px;gap:2px}
+.tabs button{flex:1;min-height:40px;color:var(--dim);padding:0 3px;font-size:.92rem;font-weight:550}
+.tabs [aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 5px #3421421a;font-weight:680}
+.tabs svg{width:18px}
+.row{min-height:51px;gap:7px;padding-block:2px}
+.row+.row,.border{border-top:1px solid var(--line)}
+label{flex:1;font-size:.95rem;letter-spacing:-.01em}label small{display:block;font-weight:400}
+input,select{font-variant-numeric:tabular-nums;width:clamp(74px,23vw,100px);text-align:right;font-size:1.06rem;font-weight:600;border-radius:11px;padding:7px 10px}
+input{background:var(--well);min-height:40px;appearance:none;-webkit-appearance:none}
+input::placeholder{color:var(--muted);font-weight:450;opacity:1}
+input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--soft)}
+input[type=text]{text-align:left;width:100%;margin:5px 0;font-weight:400;min-height:46px}
+select{appearance:none;-webkit-appearance:none;color:var(--accent);font-size:1rem;font-weight:500;max-width:62%;width:auto;text-align-last:right;padding:0 16px 0 0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' stroke='%239680aa' stroke-linecap='round' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") right center/11px 8px no-repeat}
+.units,i{width:46px;font-size:.93rem;color:var(--dim);font-weight:500}
+i{font-style:normal;padding-left:4px}
+#demo{font-weight:550;padding:0 1px}
+.chips{gap:7px;margin:0 0 4px}.chips button{padding:0;flex:1;font-weight:600;font-size:.92rem}
+.chips span{display:block;padding:7px 0;background:var(--soft);border-radius:11px;}
+.chips [aria-pressed=true] span,.actions .primary{background:var(--active);color:#fff}
+summary{font-size:.94rem;min-height:54px;font-weight:570;justify-content:flex-start;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';margin:0 5px 4px auto;flex:none;width:7px;height:7px;border-right:1.7px solid var(--dim);border-bottom:1.7px solid var(--dim);transform:rotate(45deg);transition:transform .18s}
+details[open] summary:after{transform:translateY(4px) rotate(225deg)}
+details{padding-bottom:1px}details[open]{padding-bottom:9px}details+details{margin-top:8px}
+footer{position:fixed;bottom:var(--kbd);left:0;right:0;z-index:3;pointer-events:none;background:linear-gradient(transparent,var(--bg) 25px);padding-top:26px}
+footer>*{pointer-events:auto}
+#result{color:white;background:linear-gradient(110deg,#3b294f 0%,#573a70 55%,#83649b);border-radius:21px;margin:0 var(--side) 8px;padding:11px 17px;position:relative;overflow:hidden;min-height:83px;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 5px 12px #35254117}
+#result div{z-index:1;min-width:0;max-width:72%}#result small{display:block;color:#ede2f8;font-size:.8rem}
+#caption{font-weight:500}#hint{font-variant-numeric:tabular-nums}
+strong{font-size:1.63rem;letter-spacing:-.03em;line-height:1.23;display:block;margin:1px 0}
+#result.waiting strong{font-size:1.18rem;line-height:1.4;margin-bottom:3px}
+#result.waiting #caption{display:none}
+#result button{background:#ffdfcd;color:#45283a;z-index:1;padding:0 14px;min-width:max-content;border-radius:14px}
+#bouquet{position:absolute;height:150%;right:2%;bottom:-27%;opacity:.15;pointer-events:none}
+.waiting #bouquet{opacity:1;height:114%;bottom:-11%;right:0}
+nav{background:var(--nav);border-top:1px solid var(--outline);padding:4px 8px var(--safe);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav button{flex:1;font-size:.72rem;color:var(--dim);padding:3px 0;letter-spacing:-.01em;font-weight:500}
+nav svg{display:block;margin:0 auto 2px;width:23px;height:23px}
+nav [aria-pressed=true]{color:var(--accent);font-weight:700}
+nav [aria-pressed=true] svg{stroke-width:2;fill:var(--soft)}
+.actions{flex-wrap:wrap;margin:12px 0;gap:7px}.actions button{flex:auto;background:var(--soft)}
+#list .box .actions button:last-child{color:var(--danger);background:transparent}
+.box{padding:var(--side)}.box .actions{margin-bottom:0}
+#list b{font-size:1.1rem;color:var(--accent)}
+img{max-width:100%;max-height:180px;border-radius:13px;object-fit:cover}
+pre{white-space:pre-wrap;font-family:inherit;font-size:.9rem;line-height:1.6;font-variant-numeric:tabular-nums}
+aside{padding:10px 0;line-height:1.55}.bar{height:16px;background:var(--line);display:flex;overflow:hidden;border-radius:6px;gap:2px}.bar b{background:#9372b7}
+dialog{border:none;border-radius:24px;padding:20px;background:var(--card);color:inherit;width:min(93vw,440px);max-height:88dvh}
+dialog::backdrop{background:#21162e77;backdrop-filter:blur(4px)}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;font-size:.875rem;border-radius:16px;z-index:5;width:max-content;max-width:92%}
 [hidden],#print{display:none!important}
-@media(max-width:365px){main{padding-inline:9px}section,details{padding-inline:10px}h1{font-size:25px}label{font-size:14px}input{width:75px}strong{font-size:21px}}
-@media(max-height:520px){body:focus-within nav{display:none}#result{min-height:55px;padding:6px 14px}#result small:first-child{display:none}}
+body.typing nav,body.typing #caption,body.typing #bouquet{display:none}
+body.typing #result{min-height:53px;padding:6px 14px;margin-bottom:4px}
+body.typing strong{font-size:1.14rem}
+@media(max-width:365px){
+ :root{--side:11px}label{font-size:.89rem}strong{font-size:1.36rem}
+ #clear svg{display:none}.tabs button{gap:5px;font-size:.87rem}
+ #result{padding-inline:13px}#result button{padding-inline:10px}.units,i{width:42px}
+}
+@media(max-height:500px){#result{min-height:58px;padding:6px 14px}#caption{display:none}nav button{padding:0}}
+@media(min-width:700px){main{padding-top:32px}nav{border-radius:20px 20px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{body>*{display:none!important}#print{display:block!important;color:black;background:white;padding:15px}#print div{break-inside:avoid}}
-
-html{scroll-padding-bottom:190px}
-select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237d998d' stroke-width='2' fill='none'/%3E%3C/svg%3E") right center/11px 8px no-repeat;padding-right:17px;text-align:right;font-size:16px}
-.row{min-height:49px}.chips{padding:0}.chips span{padding:5px 0}
-#result{min-height:82px;padding:10px 15px}
-body.typing nav{display:none}body.typing #result{min-height:52px;padding:5px 14px}body.typing #caption,body.typing #result svg{display:none}body.typing strong{font-size:19px}
-#units{width:44px;font-size:14px}
-@media(min-width:700px){main{padding-top:32px}}
+@media print{body>*{display:none!important}body:before{display:none}#print{display:block!important;color:black;background:white;padding:15px}#print div{break-inside:avoid}}
+@media(max-height:730px){
+ main{padding-top:calc(6px + env(safe-area-inset-top))}
+ header{margin-bottom:5px}
+ .row{min-height:46px;padding-block:0}
+ section{margin-top:9px;padding-bottom:3px}
+ .chips{margin:0}
+ .tabs button{min-height:36px}
+ #result{margin-bottom:6px;min-height:76px;padding-block:8px}
+ nav{padding-top:1px}
+}
 </style></head><body>
-<main><header><h1 id="title">Расчёт обоев</h1><button id="clear">Очистить</button></header>
-<div id="calculator"><div class="tabs" id="types"><button>На метраж</button><button>В рулонах</button></div>
-<section><div class="row"><h2>Комната</h2><select id="shape" aria-label="Как задать комнату"><option>Периметр</option><option>Длина × ширина</option></select></div><div id="room"></div></section>
-<section><div class="row"><h2>Обои</h2><button id="demo">Пример</button></div><div id="paper"></div>
+<main><header><h1 id="title">Расчёт обоев</h1><button id="clear"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6"/></svg>Очистить</button></header>
+<div id="calculator"><div class="tabs" id="types"><button><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6L8 22zM12.5 5.5l3 3m-6.5.5 2 2m-5.5 1.5 3 3"/></svg>На метраж</button><button><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5a5 2.5 0 1 0 10 0 5 2.5 0 1 0-10 0M3 5v14a5 2.5 0 0 0 10 0V5m0 1h8v13h-8"/></svg>В рулонах</button></div>
+<section><div class="row"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6.5 12 3l9 3.5v11L12 21l-9-3.5zM12 3v11m-9 3.5 9-3.5 9 3.5"/></svg>Комната</h2><select id="shape" aria-label="Как задать комнату"><option>Периметр</option><option>Длина × ширина</option></select></div><div id="room"></div></section>
+<section><div class="row"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5a4.5 2.5 0 1 0 9 0 4.5 2.5 0 1 0-9 0M3 5v14a4.5 2.5 0 0 0 9 0V5m0 1h9v13h-9m4-10 2 2m-2 2 2 2"/></svg>Обои</h2><button id="demo">Пример</button></div><div id="paper"></div>
 <div class="row border"><label for="match">Стыковка</label><select id="match"><option>Прямая</option><option>Без подбора</option><option>Со смещением</option></select></div><div id="pattern"></div></section>
-<details id="extras"><summary>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас применяется к числу полотен до раскроя. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
-<details id="holes"><summary>Окна и двери</summary><p>Считаем от начала оклейки вдоль стен. Вычитаем только полосы, целиком попавшие в ширину проёма. Подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
-<details id="material"><summary>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
+<details id="extras"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас применяется к числу полотен до раскроя. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
+<details id="holes"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4h16v16M2 20h20M12 4v16M4 10h16"/></svg>Окна и двери</summary><p>Считаем от начала оклейки вдоль стен. Вычитаем только полосы, целиком попавшие в ширину проёма. Подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
+<details id="material"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 17l5-5 4 4 4-5 5 5M8 8h.1"/></svg>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
 <div id="breakdown" hidden class="box"></div>
 <div class="actions"><button id="copy">Копировать</button><button id="share">Поделиться</button><button id="pdf">Печать / PDF</button></div>
 <aside>Для PDF разверните превью печати двумя пальцами и нажмите «Поделиться».<br>Расчёты и фото хранятся только в этом браузере. Для установки на iPhone откройте в Safari меню «Поделиться» → «На экран Домой».</aside></div>
 <div id="list" hidden></div></main>
 <footer><div id="result" aria-live="polite">
-<svg viewBox="0 0 145 142" aria-hidden="true">
-<defs><pattern id="leaf" width="32" height="40" patternUnits="userSpaceOnUse"><rect width="32" height="40" fill="#ecdfc1"/><path d="M16 40Q9 20 16 0M14 30Q0 24 2 12Q15 16 14 30M13 21Q14 5 28 4Q27 14 13 21" fill="#759889" stroke="#759889"/></pattern><linearGradient id="shade" x2="1" y2="0"><stop stop-color="#122d26" stop-opacity=".45"/><stop offset=".45" stop-color="white" stop-opacity=".25"/><stop offset="1" stop-color="#172419" stop-opacity=".45"/></linearGradient></defs>
-<g transform="translate(58 8) rotate(18)"><path d="M20 14H110V111H20Z" fill="url(#leaf)"/><rect x="0" y="13" width="46" height="98" fill="url(#leaf)"/><path d="M0 13H46V111Q23 128 0 111Z" fill="url(#shade)"/><ellipse cx="23" cy="13" rx="23" ry="9" fill="#fff5da"/><ellipse cx="23" cy="13" rx="16" ry="6" fill="none" stroke="#ccbd9e"/><ellipse cx="23" cy="13" rx="10" ry="4" fill="#8a7651"/></g></svg>
+<svg id="bouquet" viewBox="0 0 136 136" aria-hidden="true"><g transform="rotate(13 68 68)"><g id="flower">
+ <path fill="#f3b797" d="M66 74C18 62 26 19 43 26Q57 32 66 74"/>
+ <path fill="#ffddc3" d="M66 74Q44 41 61 12Q84 25 66 74"/>
+ <path fill="#f8c3ab" d="M66 74Q80 13 96 24Q110 46 66 74"/>
+ <path fill="#f4a987" d="M66 74Q95 39 113 48Q106 69 66 74"/>
+ <path fill="#ffdfb6" d="M66 74Q47 47 20 47Q28 69 66 74"/>
+ <circle cx="66" cy="71" r="6" fill="#ffdb8d"/>
+ <path fill="none" stroke="#dac6ed" stroke-width="2" d="M65 71q15 24-5 61"/>
+ <path fill="#dfcefa" d="M71 101Q57 68 23 75Q37 99 71 101"/>
+ <path fill="#bba0d8" d="M70 97Q87 67 117 75Q101 95 70 97"/>
+ <path fill="#c6abe0" d="M68 113Q46 96 27 103Q44 118 68 113"/>
+ <path fill="#efd8ff" d="M68 111Q90 96 105 102Q85 118 68 111"/>
+ </g></g></svg>
 <div><small id="caption">К заказу</small><strong id="total"></strong><small id="hint"></small></div><button id="save" hidden>Сохранить</button></div>
 <nav id="nav"></nav></footer>
 <dialog id="dialog"><h2>Сохранить расчёт</h2><p>Название проекта</p><input type="text" id="project" maxlength="70" placeholder="Например, Квартира на Тверской" list="projects"><datalist id="projects"></datalist><p>Помещение</p><input type="text" id="space" maxlength="70" placeholder="Например, Спальня"><p id="error"></p><div class="actions"><button onclick="$('dialog').close()">Отмена</button><button class="primary" id="confirm">Сохранить</button></div></dialog>
@@ -174,6 +263,7 @@ function draw(){
    answer=null;$('total').textContent=e[0];$('hint').textContent=e[1]
  }
  for(const id of ['copy','share','pdf'])$(id).disabled=!answer
+ $('result').classList.toggle('waiting',!answer)
  $('breakdown').hidden=$('save').hidden=!answer
  if(!answer)return
  $('total').textContent=answer.title
@@ -234,7 +324,7 @@ $('calculator').onfocusin=e=>{if(e.target.tagName==='INPUT'){
  if(e.target.inputMode==='decimal')e.target.select()
  setTimeout(()=>{if(document.activeElement===e.target)e.target.scrollIntoView({block:'center'})},320)
  }}
-$('calculator').onfocusout=()=>setTimeout(()=>{if(document.activeElement.tagName!=='INPUT')document.body.classList.remove('typing')},150)
+$('calculator').onfocusout=()=>setTimeout(()=>{if(!document.activeElement.matches('#calculator input'))document.body.classList.remove('typing')},150)
 $('add').onclick=()=>{opening();change();$('x'+seq).focus()}
 $('attach').onclick=()=>$('photo').click()
 $('remove').onclick=()=>{photo='';change()}
@@ -262,6 +352,9 @@ function sum(rows){
  return priced.length?(priced.length===rows.length?'Итого ':'С ценой '+priced.length+' из '+rows.length+' · ')+money(priced.reduce((s,o)=>s+o.cost,0)):'Цены не указаны'
 }
 $('save').onclick=()=>{
+ document.activeElement?.blur()
+ document.body.classList.remove('typing')
+ fitKeyboard()
  const rows=read('projects'),o=rows.find(o=>o.id===editing)
  $('projects').innerHTML=[...new Set(rows.map(o=>o.project))].map(x=>'<option value="'+esc(x)+'"></option>').join('')
  $('project').value=o?.project||rows[0]?.project||'';$('space').value=o?.room||''
@@ -306,6 +399,17 @@ function page(i){
  $('list').innerHTML='<aside>'+(i===1?'Сохраняйте комнаты под одним названием проекта, чтобы получить общую смету. Каждая позиция округляется отдельно.':'Последние 30 расчётов на этом устройстве. Фото хранятся только в проектах.')+'</aside>'+
  (rows.length?(i===2?rows.map(card).join(''):groups.map((g,j)=>'<div class="row"><h2>'+esc(g[0].project)+'</h2><button onclick="printRows(groups['+j+'])">Смета PDF</button></div><b>'+esc(sum(g))+'</b>'+g.map(card).join('')+'<br>').join('')):'<div class="box">Здесь пока пусто.<br><button onclick="page(0)">Перейти к расчёту →</button></div>')
 }
+// Keep the total above an on-screen keyboard that overlays the layout viewport.
+function fitKeyboard(){
+ const v=window.visualViewport
+ if(!v)return
+ const offset=document.body.classList.contains('typing')&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0
+ document.documentElement.style.setProperty('--kbd',offset>90?offset+'px':'0px')
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard)
+window.visualViewport?.addEventListener('scroll',fitKeyboard)
+document.addEventListener('focusin',fitKeyboard)
+document.addEventListener('focusout',()=>setTimeout(fitKeyboard,180))
 restore(read('draft',{}));page(0)
 addEventListener('pagehide',saveHistory)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Офлайн-режим недоступен'))
