@@ -352,7 +352,7 @@
        o.dy=3.6*breath;o.sy=1-.047*breath
        o.tilt+=.028*breath
        left[1]+=breath;right[1]+=breath
-       if(!motion.matches&&!current){
+       if(!motion.matches){
          for(let j=0;j<3;j++){
            const u=((sec+j*1.2)%3.6)/3.6
            const z=scale*(.66+.51*u)
@@ -523,12 +523,15 @@
    return true
  }
  let firstIdle=true,aim=null,withHearts=false
+ const idleScenes=[2,4,5,6] // Tail flick, peek, yawn, stretch. Save showpieces for gestures.
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
+ const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
  function readyForIdle(){
    if(demo()||hand||$('dialog').open)return false
    const rect=canvas.getBoundingClientRect(),v=window.visualViewport
    const top=v?.offsetTop||0
-   const bottom=min(top+(v?.height||innerHeight),$('result').getBoundingClientRect().top)
+   const footerEdge=$('result').hidden?$('nav'):$('result')
+   const bottom=min(top+(v?.height||innerHeight),footerEdge.getBoundingClientRect().top)
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
  const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]))?$/.exec(location.hash)
@@ -545,14 +548,12 @@
    if(motion.matches){
      pet.hidden=true;setScene(1,now);drawFrame(0,1,0);return
    }
-   if(!visible||current||document.hidden){drawFrame(0,1,0);return}
-   if(current||guestBusy){if(scene!==1)setScene(1,now)}
+   if(!visible||document.hidden){drawFrame(0,1,0);return}
+   if(guestBusy){if(scene!==1)setScene(1,now)}
    else if(scene===1&&now>=nextIdle){
      if(readyForIdle()){
-       const roll=Math.random(),pick=(a,n)=>a+Math.floor(Math.random()*n)
-       const id=rareSprint(roll)?29:firstIdle?pick(23,6):roll<.018?pick(30,4):roll<.19?pick(23,6):pick(2,7)
        firstIdle=false
-       setScene(id,now);resetIdle()
+       setScene(idleScenes[Math.floor(Math.random()*idleScenes.length)],now);resetIdle()
      }else nextIdle=now+800
    }
    if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
@@ -565,12 +566,12 @@
  function queue(){frame=requestAnimationFrame(animate)}
  function restart(){clearTimeout(nap);cancelAnimationFrame(frame);queue()}
  function play(id,dir=0){
-   if(current||guestBusy||motion.matches||!visible||document.hidden)return
+   if(!canAnimate())return
    clearTimeout(feedback);direction=dir
    setScene(id,performance.now());restart()
  }
  function react(el,id){
-   if(hand||current||guestBusy)return
+   if(hand||!canAnimate())return
    resetTaps()
    const r=el.getBoundingClientRect(),box=canvas.getBoundingClientRect()
    if(!r.width||!r.height)return
@@ -622,11 +623,13 @@
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32]
  const doubles=[...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,13,14,15,16,19,20]
+   .filter(id=>!idleScenes.includes(id))
  let special=0,advance,previousLeap=-Infinity
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
  }
  function tap(){
+   if(!canAnimate())return
    if(demo()){preview();return}
    const now=performance.now()
    clearTimeout(advance)
@@ -636,7 +639,7 @@
      play(18)
      // Let further taps complete the five-tap gesture before choosing a scene.
      advance=setTimeout(()=>{
-       if(hand||scene!==18||tapCount!==2||!visible||current||document.hidden||motion.matches)return
+       if(hand||scene!==18||tapCount!==2||!canAnimate())return
        const roll=Math.random()
        if(now-previousLeap>60000&&roll<.04){
          previousLeap=now;play(34)
@@ -649,7 +652,7 @@
    }else if(tapCount===5){resetTaps();play(35)}
  }
  pet.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary||e.button!==0||guestBusy||current)return
+   if(!e.isPrimary||e.button!==0||!canAnimate())return
    if(!demo()&&performance.now()-lastTap>=530)play(17)
    clearTimeout(advance)
    if(pet.hasPointerCapture?.(e.pointerId)===false)pet.setPointerCapture(e.pointerId)
@@ -690,7 +693,7 @@
    }
  }
  function resume(){
-   pet.hidden=!!current||motion.matches
+   pet.hidden=motion.matches
    cancelHand();clearTimeout(feedback);resetTaps()
    setScene(1,performance.now());restart()
  }
