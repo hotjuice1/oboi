@@ -1,68 +1,312 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Расчёт обоев</title>
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Обои">
+<link rel="manifest" href="app.webmanifest"><title>Расчёт обоев</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#202e29;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:510px;margin:auto;padding:20px 16px 40px}header,.row,summary,footer,.line{display:flex;align-items:center;justify-content:space-between}h1{font-size:27px;letter-spacing:-1px;margin:0}button,input,select{font:inherit;color:inherit;border:0;background:none}button,summary,select{cursor:pointer}button{font-weight:600;font-size:14px;min-height:44px;color:#226451}nav{display:flex;background:#e6e8e3;border-radius:15px;padding:4px;margin:14px 0}nav button{flex:1;color:#59635e;min-height:39px;border-radius:12px}button[aria-pressed=true]{background:white;color:#163f35;box-shadow:0 2px 6px #19281f17}
-article{background:#154c40;color:white;position:sticky;top:4px;z-index:2;border-radius:21px;padding:18px;overflow:hidden}article svg{position:absolute;right:-5px;top:0;height:100%;width:36%}article div{position:relative;width:74%}small{font-size:13px;color:#62716a}article small{color:#d3e8de}strong{display:block;font-size:32px;letter-spacing:-1px;margin:5px 0;overflow-wrap:anywhere}strong.note{font-size:19px;letter-spacing:0}h2{font-size:17px;margin:18px 4px 9px}section,details{background:white;border-radius:18px;padding:0 14px}.row{min-height:57px;gap:6px}.row+.row{border-top:1px solid #eee}label{flex:1;font-size:15px}input{width:86px;text-align:right;font-size:18px;font-weight:600;padding:10px 8px;background:#f4f6f3;border-radius:10px;min-width:0}input:focus{outline:2px solid #428a75}select{font-size:14px;color:#446459;width:53px;height:44px}input[type=checkbox]{width:22px;accent-color:#196552}summary{font-size:14px;min-height:48px;font-weight:600}summary:after{content:'＋'}details[open] summary:after{content:'−'}details{margin-top:12px;font-size:14px;line-height:1.55}#info{padding-bottom:14px;white-space:pre-line}footer{gap:10px;margin:14px 0}footer button{background:#154c40;color:white;border-radius:14px;flex:1;min-height:49px}footer button+button{background:#e0eae4;color:#154c40}button:disabled{opacity:.45}#status{text-align:center;font-size:14px}textarea{width:100%;height:160px}#demo{font-size:13px}button:active{transform:scale(.98)}@media(max-height:500px){article{padding:10px}article svg,article small:last-child{display:none}article div{width:100%}strong{font-size:22px}}
-</style>
-<main><header><h1>Расчёт обоев</h1><button id="reset">Очистить</button></header>
-<nav><button id="meter">На метраж</button><button id="roll">В рулонах</button></nav>
-<article aria-live="polite">
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light dark;--bg:#f4f4ef;--card:white;--ink:#172e28;--green:#146451;--dim:#60706b;--soft:#e6eee8;--line:#e6e9e5}
+@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#1c2824;--ink:#fffefa;--green:#99e1c4;--dim:#b3bfb9;--soft:#2c4038;--line:#34443d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+main,footer{max-width:510px;margin:auto}main{padding:calc(12px + env(safe-area-inset-top)) 15px calc(200px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:0}button,summary,select{cursor:pointer}button{font-weight:600;color:var(--green);font-size:14px;padding:0 10px;border-radius:13px;transition:transform .14s}button:active{transform:scale(.96)}button:disabled{opacity:.55}
+header,.row,.line,nav,.tabs,.chips,summary,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{margin-bottom:10px}h1{font-size:29px;letter-spacing:-1px;margin:0}h2{font-size:18px;margin:0;letter-spacing:-.4px}small,p{font-size:13px;color:var(--dim)}p{margin:9px 3px}section,details,.box{background:var(--card);border-radius:20px;margin-top:12px;padding:0 15px}
+.tabs{background:var(--line);border-radius:15px;padding:4px;gap:2px}.tabs button{flex:1;min-height:38px;color:var(--dim);padding:0 3px}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0001}
+.row{min-height:55px}.row+.row,.border{border-top:1px solid var(--line)}label{flex:1;font-size:15px}label small{display:block;font-weight:400}input,select{width:93px;text-align:right;font-size:17px;font-weight:550;border-radius:10px;padding:6px}input{background:var(--bg);min-height:40px}input:focus{outline:2px solid var(--green)}input[type=text]{text-align:left;width:100%;margin:5px 0;font-weight:400}select{color:var(--green);font-size:16px;width:auto;max-width:61%;text-align-last:right;padding:0}i{font-style:normal;color:var(--dim);font-size:14px;width:28px}
+.chips{justify-content:flex-end;gap:5px;padding-bottom:4px}.chips button{padding:0;flex:1;font-size:14px}.chips span{display:block;padding:7px 2px;background:var(--soft);border-radius:10px}.chips [aria-pressed=true] span,.primary{background:#17604e;color:#fff}
+summary{font-size:15px;min-height:54px;font-weight:600}summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:var(--green)}details[open] summary:after{content:'−'}details{padding-bottom:1px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:6px 12px env(safe-area-inset-bottom);z-index:3}
+#result{color:#fff;background:#144e41;border-radius:21px;padding:14px 15px;position:relative;overflow:hidden;min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+#result svg{position:absolute;height:106%;right:0;bottom:-6%;opacity:.94}#result div{z-index:1;max-width:77%}#result small{display:block;color:#d6eae1;font-size:12px}strong{font-size:25px;letter-spacing:-.7px}#result button{background:#e2f5e6;color:#104938;z-index:1;padding:0 15px}#result:has(button:not([hidden])) svg{display:none}
+nav button{flex:1;font-size:11px;color:var(--dim);padding:6px 0}nav svg{display:block;margin:0 auto 2px;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}nav [aria-pressed=true]{color:var(--green);font-weight:750}
+.actions{flex-wrap:wrap;margin:10px 0}.actions button{flex:auto;background:var(--soft)}.actions .primary{background:#17604e}
+.box{padding:15px}img{max-width:100%;max-height:180px;border-radius:12px;object-fit:cover}pre{white-space:pre-wrap;font:14px/1.6 inherit;font-family:inherit;font-size:14px;line-height:1.6}aside{font-size:13px;color:var(--dim);padding:10px 0}.bar{height:20px;background:var(--line);display:flex;overflow:hidden;border-radius:6px;gap:1px}.bar b{background:#489780}dialog{border:none;border-radius:23px;padding:20px;background:var(--card);color:inherit;width:min(93vw,440px);max-height:88dvh}dialog::backdrop{background:#071d1877}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;font-size:14px;border-radius:16px;z-index:5;width:max-content;max-width:92%}
+[hidden],#print{display:none!important}
+@media(max-width:365px){main{padding-inline:9px}section,details{padding-inline:10px}h1{font-size:25px}label{font-size:14px}input{width:75px}strong{font-size:21px}}
+@media(max-height:520px){body:focus-within nav{display:none}#result{min-height:55px;padding:6px 14px}#result small:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body>*{display:none!important}#print{display:block!important;color:black;background:white;padding:15px}#print div{break-inside:avoid}}
+
+html{scroll-padding-bottom:190px}
+select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237d998d' stroke-width='2' fill='none'/%3E%3C/svg%3E") right center/11px 8px no-repeat;padding-right:17px;text-align:right;font-size:16px}
+.row{min-height:49px}.chips{padding:0}.chips span{padding:5px 0}
+#result{min-height:82px;padding:10px 15px}
+body.typing nav{display:none}body.typing #result{min-height:52px;padding:5px 14px}body.typing #caption,body.typing #result svg{display:none}body.typing strong{font-size:19px}
+#units{width:44px;font-size:14px}
+@media(min-width:700px){main{padding-top:32px}}
+</style></head><body>
+<main><header><h1 id="title">Расчёт обоев</h1><button id="clear">Очистить</button></header>
+<div id="calculator"><div class="tabs" id="types"><button>На метраж</button><button>В рулонах</button></div>
+<section><div class="row"><h2>Комната</h2><select id="shape" aria-label="Как задать комнату"><option>Периметр</option><option>Длина × ширина</option></select></div><div id="room"></div></section>
+<section><div class="row"><h2>Обои</h2><button id="demo">Пример</button></div><div id="paper"></div>
+<div class="row border"><label for="match">Стыковка</label><select id="match"><option>Прямая</option><option>Без подбора</option><option>Со смещением</option></select></div><div id="pattern"></div></section>
+<details id="extras"><summary>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас применяется к числу полотен до раскроя. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
+<details id="holes"><summary>Окна и двери</summary><p>Считаем от начала оклейки вдоль стен. Вычитаем только полосы, целиком попавшие в ширину проёма. Подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
+<details id="material"><summary>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
+<div id="breakdown" hidden class="box"></div>
+<div class="actions"><button id="copy">Копировать</button><button id="share">Поделиться</button><button id="pdf">Печать / PDF</button></div>
+<aside>Для PDF разверните превью печати двумя пальцами и нажмите «Поделиться».<br>Расчёты и фото хранятся только в этом браузере. Для установки на iPhone откройте в Safari меню «Поделиться» → «На экран Домой».</aside></div>
+<div id="list" hidden></div></main>
+<footer><div id="result" aria-live="polite">
 <svg viewBox="0 0 145 142" aria-hidden="true">
 <defs><pattern id="leaf" width="32" height="40" patternUnits="userSpaceOnUse"><rect width="32" height="40" fill="#ecdfc1"/><path d="M16 40Q9 20 16 0M14 30Q0 24 2 12Q15 16 14 30M13 21Q14 5 28 4Q27 14 13 21" fill="#759889" stroke="#759889"/></pattern><linearGradient id="shade" x2="1" y2="0"><stop stop-color="#122d26" stop-opacity=".45"/><stop offset=".45" stop-color="white" stop-opacity=".25"/><stop offset="1" stop-color="#172419" stop-opacity=".45"/></linearGradient></defs>
 <g transform="translate(58 8) rotate(18)"><path d="M20 14H110V111H20Z" fill="url(#leaf)"/><rect x="0" y="13" width="46" height="98" fill="url(#leaf)"/><path d="M0 13H46V111Q23 128 0 111Z" fill="url(#shade)"/><ellipse cx="23" cy="13" rx="23" ry="9" fill="#fff5da"/><ellipse cx="23" cy="13" rx="16" ry="6" fill="none" stroke="#ccbd9e"/><ellipse cx="23" cy="13" rx="10" ry="4" fill="#8a7651"/></g></svg>
-<div><small id="caption"></small><strong id="total"></strong><small id="hint"></small></div></article>
-<div class="line"><h2>Комната</h2><button id="demo">Пример</button></div><section id="room"></section>
-<h2>Обои</h2><section id="paper"></section>
-<details><summary>Как посчитали</summary><div id="info"></div></details>
-<footer><button id="copy">Скопировать</button><button id="share">Поделиться</button></footer><div id="status" role="status"></div><textarea hidden readonly id="manual"></textarea>
-<small>Без запаса и вычета проёмов. Для прямой стыковки или обоев без подбора.</small></main>
+<div><small id="caption">К заказу</small><strong id="total"></strong><small id="hint"></small></div><button id="save" hidden>Сохранить</button></div>
+<nav id="nav"></nav></footer>
+<dialog id="dialog"><h2>Сохранить расчёт</h2><p>Название проекта</p><input type="text" id="project" maxlength="70" placeholder="Например, Квартира на Тверской" list="projects"><datalist id="projects"></datalist><p>Помещение</p><input type="text" id="space" maxlength="70" placeholder="Например, Спальня"><p id="error"></p><div class="actions"><button onclick="$('dialog').close()">Отмена</button><button class="primary" id="confirm">Сохранить</button></div></dialog>
+<div id="toast" hidden role="status"></div><div id="print"></div>
 <script>
-const $=id=>document.getElementById(id), names=['Периметр стен','Высота стен','Ширина полотна','Длина рулона','Раппорт'], units=['м','см','мм'], factors=[1000000,10000,1000]
-let rolls=false,example=false,report=''
-names.forEach((name,i)=>{
- $(i<2?'room':'paper').insertAdjacentHTML('beforeend', (i===4?'<div class="row"><label for="match">Подбор рисунка</label><input id="match" type="checkbox" checked></div>':'')+
- '<div class="row" id="r'+i+'"><label for="v'+i+'">'+name+(i===4?'<br><small>Шаг рисунка</small>':'')+'</label><input autocomplete="off" inputmode="decimal" placeholder="—" id="v'+i+'"><select aria-label="Единица — '+name+'" id="u'+i+'">'+units.map(x=>'<option>'+x+'</option>').join('')+'</select></div>')
- const el=$('v'+i), unit=$('u'+i)
- unit.selectedIndex=i>=2&&i!==3?1:0
- el.onfocus=()=>el.select()
- el.oninput=()=>{example=false;calc()}
- unit.onchange=()=>{example=false;calc()}
-})
-const ceil=(a,b)=>Math.ceil(a/b), f=n=>(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:6})
-function calc(){
- $('r3').style.display=rolls?'flex':'none';$('r4').style.display=$('match').checked?'flex':'none'
- $('meter').setAttribute('aria-pressed',!rolls);$('roll').setAttribute('aria-pressed',rolls)
- $('caption').textContent=example?'Пример · К заказу':'К заказу'
- $('status').textContent='';$('manual').hidden=true
- function show(title,hint,details,ok=false){
- $('total').textContent=title;$('total').className=ok?'':'note';$('hint').textContent=hint;$('info').textContent=details
- $('copy').disabled=$('share').disabled=!ok
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const labels=['Калькулятор','Проекты','История'],icons=['M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2M8 7h8M8 12h1m6 0h1M8 17h1m6 0h1','M2 7V5q0-1 2-1h5l3 3h8q2 0 2 2v10q0 1-2 1H4q-2 0-2-2V7h18','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2']
+$('nav').innerHTML=labels.map((x,i)=>'<button onclick="page('+i+')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+x+'</button>').join('')
+let rolls=0,example=false,photo='',editing='',answer,clock,timer,seq=0,current=0
+function notice(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(clock);clock=setTimeout(()=>$('toast').hidden=true,3300)}
+function field(id,label,unit,values=[],hint='—'){
+ return '<div id="g'+id+'"><div class="row border"><label for="'+id+'">'+label+'</label><input id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="'+hint+'">'+(['p','a','b','h','w','l','r','shift','trim'].includes(id)?'<select class="units" aria-label="Единицы измерения" id="u'+id+'">'+['м','см','мм'].map(x=>'<option '+(unit===x?'selected':'')+'>'+x+'</option>').join('')+'</select>':'<i>'+unit+'</i>')+'</div>'+
+ (values.length?'<div class="chips">'+values.map(v=>'<button data-field="'+id+'"><span>'+v+'</span></button>').join('')+'</div>':'')+'</div>'
+}
+$('room').innerHTML=field('p','Периметр стен','м')+field('a','Длина','м')+field('b','Ширина','м')+field('h','Высота стен','м')
+$('paper').innerHTML=field('w','Ширина полотна','см',[53,70,106,137])+field('l','Длина рулона','м',[8.2,10.05,15,25].map(x=>String(x).replace('.',',')))
+$('pattern').innerHTML=field('r','Раппорт<small>Шаг рисунка</small>','см')+field('shift','Смещение','см')
+$('extra').innerHTML=field('reserve','Запас','%',[0,5,10,15],'0')+field('trim','На подрезку','см',[],'0')+field('price','Цена за <span id="basis"></span>','₽',[],'—')
+function opening(){
+ let i=++seq
+ $('openings').insertAdjacentHTML('beforeend','<div class="hole" data-i="'+i+'">'+field('x'+i,'От начала оклейки','м',[],'0')+field('y'+i,'Ширина проёма','см')+field('z'+i,'Высота проёма','см')+field('s'+i,'От пола до проёма','см',[],'0')+'<button onclick="this.parentNode.remove();change()">Убрать проём</button></div>')
+}
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:6}),M=1000000,C=10000,m=n=>fmt(n/M)+' м',ceil=Math.ceil
+function num(id,k,optional=false){
+ if($('u'+id))k=[M,C,1000][$('u'+id).selectedIndex]
+ const el=$(id),s=el.value.trim().replace(',','.'),v=Math.round(Number(s)*k),name=el.labels[0].innerText.split('\n')[0]
+ if(!s&&!optional)throw ['Введите размеры',name+' · '+(el.nextElementSibling.value||el.nextElementSibling.textContent)]
+ if(s&&!(k===100?/^\d{1,9}([.]\d{1,2})?$/:/^\d{1,5}([.]\d{1,3})?$/).test(s)||(!v&&!optional)||!Number.isSafeInteger(v))throw ['Проверьте размер',name+(k===100?' · до двух знаков после запятой':' · до трёх знаков после запятой')]
+ return v
+}
+function calculate(){
+ const rect=$('shape').selectedIndex,mode=$('match').selectedIndex
+ const p=rect?2*(num('a',M)+num('b',M)):num('p',M),h=num('h',M),w=num('w',C),l=rolls?num('l',M):0,r=mode===1?0:num('r',C),shift=mode===2?num('shift',C):0
+ if(shift&&shift>=r)throw ['Проверьте смещение','Оно должно быть меньше раппорта']
+ const reserve=num('reserve',1000,true),trim=num('trim',C,true),price=num('price',100,true)
+ if(reserve>100000)throw ['Проверьте запас','Допустимо от 0 до 100%']
+ const n=ceil(p/w),extra=ceil(n*reserve/100000)
+ if(n>5000)throw ['Слишком много полос','Проверьте единицы измерения']
+ const cuts=[],ranges=[],spec=[...(rect?['Комната '+m(num('a',M))+' × '+m(num('b',M))]:[]),'Периметр '+m(p)+' · высота '+m(h),'Ширина '+fmt(w/C)+' см'+(l?' · рулон '+m(l):''),r?'Раппорт '+fmt(r/C)+' см'+(shift?' · смещение '+fmt(shift/C)+' см':''):'Без подбора', 'Подрезка '+fmt(trim/C)+' см · запас '+fmt(reserve/1000)+'%']
+ for(const hole of document.querySelectorAll('.hole')){
+   const i=hole.dataset.i,x=num('x'+i,M,true),y=num('y'+i,C),z=num('z'+i,C),s=num('s'+i,C,true)
+   if(x+y>p||z+s>h||ranges.some(t=>t.x<x+y&&x<t.end))throw ['Проверьте проёмы','Выход за стену или пересечение по ширине']
+   ranges.push({x,end:x+y,top:h-s-z,s})
+   spec.push('Проём '+m(y)+' × '+m(z)+' на отметке '+m(x)+', от пола '+m(s))
  }
- let vals=[],spec=[]
- for(let i=0;i<5;i++){
- if(i===3&&!rolls||i===4&&!$('match').checked){vals.push(0);continue}
- let s=$('v'+i).value.trim().replace(',','.'),n=Math.round(Number(s)*factors[$('u'+i).selectedIndex])
- if(!/^\d{1,5}(\.\d{1,3})?$/.test(s)||n<=0)return show(s?'Проверьте размер':'Введите размеры',names[i]+' · '+$('u'+i).value,s?'Нужно положительное число до трёх знаков после запятой.':'Здесь появятся шаги расчёта.')
- vals.push(n);spec.push(names[i]+' — '+f(n)+' м')
+ // Each allocation starts and ends on a repeat boundary. Allow for the phase of each fragment.
+ const length=(size,phase)=>r?ceil((size+trim+phase%r)/r)*r:size+trim
+ let full=0
+ for(let j=0;j<n+extra;j++){
+   const hole=ranges.find(t=>j*w>=t.x&&(j+1)*w<=t.end),phase=j*shift
+   if(!hole){full++;cuts.push(length(h,phase))}
+   else{
+     if(hole.top)cuts.push(length(hole.top,phase))
+     if(hole.s)cuts.push(length(hole.s,phase+h-hole.s))
+   }
  }
- let [p,h,w,l,r]=vals,c=ceil(p,w),a=r?ceil(h,r):0,d=r?a*r:h,k=Math.floor(l/d)
- if(rolls&&!k)return show('Рулон короткий','Нужно хотя бы '+f(d)+' м','Одно полотно длиннее рулона. Проверьте длину и раппорт.')
- if(!Number.isSafeInteger(c*d))return show('Проверьте размеры','Слишком большой метраж','Проверьте единицы измерения.')
- let title=rolls?ceil(c,k)+' рул.':ceil(c*d,1e6)+' пог. м',hint=c+' шт. × '+f(d)+' м'
- let steps='Полотна — '+f(p)+' ÷ '+f(w)+' → '+c+' шт.\n'+(r?'Раппорты — '+f(h)+' ÷ '+f(r)+' → '+a+' шт.\nДлина — '+a+' × '+f(r)+' = '+f(d)+' м':'Без подбора рисунка')+'\n'+(rolls?'Из рулона — '+f(l)+' ÷ '+f(d)+' → '+k+' шт.\nЗаказ — '+c+' ÷ '+k+' → '+title:'Метраж — '+hint+' = '+f(c*d)+' м\nОкругляем вверх до целого метра.')
- report=(example?'Пример · ':'')+'Обои — '+title+'\n'+spec.join('\n')+'\n\n'+steps+'\nБез запаса и вычета проёмов.'
- show(title,hint,steps,true)
+ if(!cuts.length)throw ['Нет полотен','Проверьте размеры проёмов']
+ const sum=cuts.reduce((a,b)=>a+b,0),bins=[]
+ if(l){
+  for(const size of cuts.slice().sort((a,b)=>b-a)){
+   if(size>l)throw ['Рулон короткий','Для отреза нужно '+m(size)]
+   let bin=bins.find(t=>t.free>=size)
+   if(!bin){bin={free:l,parts:[]};bins.push(bin)}
+   bin.free-=size;bin.parts.push(size)
+  }
+ }
+ const qty=l?bins.length:ceil(sum/M),title=qty+(l?' рул.':' пог. м'),cost=price*qty
+ if(!Number.isSafeInteger(cost))throw ['Проверьте цену','Слишком большая сумма']
+ let counts=new Map()
+ for(const c of cuts)counts.set(c,(counts.get(c)||0)+1)
+ const lengths=Array.from(counts,([c,v])=>v+' × '+m(c))
+ const brief=lengths.length===1?lengths[0]:cuts.length+' отр. · '+m(sum)
+ let steps=['Полос по периметру — '+n+(extra?' + '+extra+' в запас':''),'Целых полотен — '+full,...lengths.slice(0,12),...(lengths.length>12?['Всего длин — '+lengths.length]:[]),'Расход — '+m(sum)]
+ if(l)steps.push('Из первого рулона — '+bins[0].parts.length+' шт.','Остаток со всех рулонов — '+m(qty*l-sum))
+ if(shift||ranges.length)steps.push('Предварительный раскрой. Закладываем подгонку каждого отреза от начала раппорта. Проверьте стыковку и старт рисунка на рулонах.')
+ if(price)steps.push('Цена за единицу — '+fmt(price/100)+' ₽')
+ return {title,brief,cost,price,steps,spec,bins,l,qty}
+}
+const money=v=>fmt(v/100)+' ₽'
+function read(key,fallback=[]){try{return JSON.parse(localStorage.getItem('oboi2.'+key))??fallback}catch{return fallback}}
+function write(key,value){try{localStorage.setItem('oboi2.'+key,JSON.stringify(value));return true}catch{notice('Нет места или хранилище недоступно');return false}}
+function snapshot(){
+ const inputs=Object.fromEntries([...document.querySelectorAll('#calculator input:not([type=file])')].map(e=>[e.id,e.value]))
+ return {rolls,units:Object.fromEntries([...document.querySelectorAll('.units')].map(e=>[e.id,e.value])),shape:$('shape').selectedIndex,match:$('match').selectedIndex,inputs,holes:[...document.querySelectorAll('.hole')].map(e=>e.dataset.i)}
+}
+function saveHistory(){
+ clearTimeout(timer)
+ if(!answer||example||current)return
+ const state=snapshot(),key=JSON.stringify(state)
+ let rows=read('history').filter(o=>JSON.stringify(o.state)!==key)
+ rows.unshift({id:Date.now(),state,...summary()})
+ write('history',rows.slice(0,30))
+}
+function summary(){
+ const {title,cost,brief,price,spec,steps}=answer
+ return {title,cost,brief,price,spec,steps,material:[$('brand').value,$('sku').value].filter(Boolean).join(' · ')}
+}
+function line(o){return o.title+(o.price?' · '+money(o.cost):'')}
+function report(o){return [o.project,o.room,o.material,line(o),...o.spec,...o.steps].filter(Boolean).join('\n')}
+function draw(){
+ const rect=$('shape').selectedIndex,mode=$('match').selectedIndex
+ $('gp').hidden=!!rect;$('ga').hidden=$('gb').hidden=!rect
+ $('gl').hidden=!rolls;$('gr').hidden=mode===1;$('gshift').hidden=mode!==2
+ $('basis').textContent=rolls?'рулон':'пог. м'
+ ;[...$('types').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===rolls))
+ for(const b of document.querySelectorAll('[data-field]')){
+   const id=b.dataset.field
+   if(id==='reserve')continue
+   b.dataset.base??=b.textContent
+   const value=Number(b.dataset.base.replace(',','.'))*(id==='w'?C:M)/[M,C,1000][$('u'+id).selectedIndex]
+   b.firstChild.textContent=String(value).replace('.',',')
+ }
+ document.querySelectorAll('[data-field]').forEach(el=>el.setAttribute('aria-pressed',$(el.dataset.field).value.replace('.',',')===el.textContent))
+ $('caption').textContent=(example?'Пример · ':'')+(mode===2||$('openings').children.length?'Предварительно':'К заказу')
+ $('save').textContent=editing?'Обновить':'Сохранить'
+ $('remove').hidden=$('pic').hidden=!photo
+ if(photo&&$('pic').getAttribute('src')!==photo)$('pic').src=photo
+ try{answer=calculate()}catch(e){
+   if(!Array.isArray(e))throw e
+   answer=null;$('total').textContent=e[0];$('hint').textContent=e[1]
+ }
+ for(const id of ['copy','share','pdf'])$(id).disabled=!answer
+ $('breakdown').hidden=$('save').hidden=!answer
+ if(!answer)return
+ $('total').textContent=answer.title
+ $('hint').textContent=answer.brief+(answer.price?' · '+money(answer.cost):'')
+ const {bins,l,steps,spec}=answer
+ let groups=new Map()
+ for(const b of bins){const k=b.parts.join(',');if(!groups.has(k))groups.set(k,{...b,count:0});groups.get(k).count++}
+ $('breakdown').innerHTML='<h2>Раскрой</h2><pre>'+esc([...spec,...steps].join('\n'))+'</pre>'+Array.from(groups.values()).slice(0,12).map(b=>'<p>'+b.count+' рул. · '+b.parts.length+' отр. · остаток '+m(b.free)+'</p><div class="bar">'+b.parts.map(c=>'<b style="width:'+100*c/l+'%"></b>').join('')+'</div>').join('')+(groups.size>12?'<p>Показаны первые 12 вариантов</p>':'')
+}
+function change(){
+ example=false;draw()
+ write('draft',{state:snapshot(),photo,editing})
+ clearTimeout(timer);if(answer)timer=setTimeout(saveHistory,1500)
+}
+function restore(o={}){
+ clearTimeout(timer);const s=o.state||{inputs:{},holes:[]}
+ rolls=s.rolls||0;editing=o.editing||'';photo=o.photo||'';example=false
+ $('shape').selectedIndex=s.shape||0;$('match').selectedIndex=s.match||0
+ for(const e of document.querySelectorAll('.units')){
+   e.value=s.units?.[e.id]||e.querySelector('[selected]').value
+   e.dataset.prev=e.selectedIndex
+ }
+ $('openings').innerHTML=''
+ for(const i of s.holes){seq=Number(i)-1;opening()}
+ for(const el of document.querySelectorAll('#calculator input'))el.value=s.inputs[el.id]||''
+ $('holes').open=!!s.holes.length;$('extras').open=!!($('reserve').value||$('trim').value||$('price').value)
+ $('material').open=!!(photo||$('sku').value||$('brand').value)
+ draw()
 }
 function sample(){
- example=true;$('match').checked=true
- ;(rolls?['25','2,75','53','8,2','63']:['12','2,8','137','','68']).forEach((v,i)=>{$('v'+i).value=v;$('u'+i).selectedIndex=[0,0,1,0,1][i]});calc()
+ restore({state:{rolls,holes:[],inputs:rolls?{p:'25',h:'2,75',w:'53',l:'8,2',r:'63'}:{p:'12',h:'2,8',w:'137',r:'68'}}})
+ example=true;draw()
 }
-$('demo').onclick=sample
-$('match').onchange=()=>{example=false;calc()}
-$('reset').onclick=()=>{example=false;names.forEach((_,i)=>$('v'+i).value='');calc();$('v0').focus()}
-$('roll').onclick=()=>{rolls=true;example?sample():calc()}
-$('meter').onclick=()=>{rolls=false;example?sample():calc()}
-async function copy(){try{await navigator.clipboard.writeText(report);$('status').textContent='Расчёт скопирован'}catch{$('manual').hidden=false;$('manual').value=report;$('manual').select();$('status').textContent='Скопируйте выделенный текст'}}
+const populated=()=>!!(photo||Object.values(snapshot().inputs).some(Boolean))
+$('demo').onclick=()=>{if(example||!populated()||confirm('Подставить пример вместо текущих размеров?'))sample()}
+$('clear').onclick=()=>{if(example||!populated()||confirm('Очистить текущий расчёт? Сохранённые проекты останутся.')){saveHistory();restore();change();scrollTo(0,0)}}
+;[...$('types').children].forEach((e,i)=>e.onclick=()=>{
+ if(i===rolls)return
+ if(example){rolls=i;sample();return}
+ if($('price').value&&!confirm('Цена за единицу изменится. Сбросить цену и переключиться?'))return
+ $('price').value='';rolls=i;change()
+})
+$('calculator').oninput=e=>{if(e.target.tagName==='INPUT'&&e.target.id!=='photo')change()}
+$('calculator').onchange=e=>{const u=e.target
+ if(u.classList.contains('units')){
+   const input=$(u.id.slice(1)),v=Number(input.value.replace(',','.'))
+   if(input.value&&Number.isFinite(v)){
+     const scale=[M,C,1000],next=v*scale[u.dataset.prev]/scale[u.selectedIndex]
+     if(next>=100000||Math.abs(next*1000-Math.round(next*1000))>0.000001){u.selectedIndex=u.dataset.prev;notice('Такой размер точнее в исходных единицах');return}
+     input.value=String(Math.round(next*1000)/1000).replace('.',',')
+   }
+   u.dataset.prev=u.selectedIndex
+ }
+ if(u.tagName==='SELECT')change()}
+$('calculator').onclick=e=>{const b=e.target.closest('[data-field]');if(b){$(b.dataset.field).value=b.textContent;change()}}
+$('calculator').onfocusin=e=>{if(e.target.tagName==='INPUT'){
+ document.body.classList.add('typing')
+ if(e.target.inputMode==='decimal')e.target.select()
+ setTimeout(()=>{if(document.activeElement===e.target)e.target.scrollIntoView({block:'center'})},320)
+ }}
+$('calculator').onfocusout=()=>setTimeout(()=>{if(document.activeElement.tagName!=='INPUT')document.body.classList.remove('typing')},150)
+$('add').onclick=()=>{opening();change();$('x'+seq).focus()}
+$('attach').onclick=()=>$('photo').click()
+$('remove').onclick=()=>{photo='';change()}
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ const src=URL.createObjectURL(file)
+ try{
+ const img=new Image();img.src=src;await img.decode()
+ const can=document.createElement('canvas'),ratio=Math.min(1,640/Math.max(img.width,img.height))
+ can.width=Math.max(1,img.width*ratio);can.height=Math.max(1,img.height*ratio)
+ can.getContext('2d').drawImage(img,0,0,can.width,can.height)
+ photo=can.toDataURL('image/jpeg',.72);change()
+ }catch{notice('Не удалось прочитать фото. Попробуйте JPEG.')}finally{URL.revokeObjectURL(src);e.target.value=''}
+}
+async function copy(){const t=report(summary());try{await navigator.clipboard.writeText(t);notice('Расчёт скопирован')}catch{prompt('Скопируйте расчёт',t)}}
 $('copy').onclick=copy
-$('share').onclick=async()=>{try{await navigator.share({text:report})}catch(e){if(e.name!=='AbortError')copy()}}
-calc()
-</script></html>
+$('share').onclick=async()=>{try{await navigator.share({text:report(summary())})}catch(e){if(e.name!=='AbortError')copy()}}
+function printRows(rows){
+ $('print').innerHTML='<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
+ window.print()
+}
+$('pdf').onclick=()=>printRows([summary()])
+function sum(rows){
+ const priced=rows.filter(o=>o.price)
+ return priced.length?(priced.length===rows.length?'Итого ':'С ценой '+priced.length+' из '+rows.length+' · ')+money(priced.reduce((s,o)=>s+o.cost,0)):'Цены не указаны'
+}
+$('save').onclick=()=>{
+ const rows=read('projects'),o=rows.find(o=>o.id===editing)
+ $('projects').innerHTML=[...new Set(rows.map(o=>o.project))].map(x=>'<option value="'+esc(x)+'"></option>').join('')
+ $('project').value=o?.project||rows[0]?.project||'';$('space').value=o?.room||''
+ $('error').textContent=example?'Вы сохраняете пример.':''
+ $('confirm').textContent=editing?'Обновить':'Сохранить';$('dialog').showModal()
+}
+$('confirm').onclick=()=>{
+ const project=$('project').value.trim(),room=$('space').value.trim()
+ if(!project||!room){$('error').textContent='Укажите проект и помещение';return}
+ const id=editing||Date.now(),rows=read('projects').filter(o=>o.id!==id)
+ const entry={id,project,room,photo,state:snapshot(),...summary()}
+ if(!write('projects',[entry,...rows])){$('error').textContent='Не удалось сохранить. Освободите место или уберите фото.';return}
+ $('dialog').close();editing=id;change();notice('Сохранено · '+room)
+}
+function loadRow(id,dup=false){
+ const o=read(current===1?'projects':'history').find(o=>o.id===id)
+ if(!o)return
+ if(!example&&populated()&&JSON.stringify(snapshot())!==JSON.stringify(read('projects').find(x=>x.id===editing)?.state)&&!confirm('Заменить текущий расчёт?'))return
+ restore({...o,editing:current===1&&!dup?id:''});change();page(0)
+ if(dup)notice('Копия · сохраните под новым именем')
+}
+function del(id){
+ if(!confirm('Удалить эту запись?'))return
+ const k=current===1?'projects':'history'
+ if(!write(k,read(k).filter(o=>o.id!==id)))return
+ if(editing===id){editing='';change()}
+ page(current)
+}
+function card(o){
+ return '<div class="box">'+(o.photo?'<img alt="Материал" src="'+esc(o.photo)+'">':'')+'<h2>'+esc(o.room||new Date(o.id).toLocaleString('ru-RU'))+'</h2><p>'+esc(o.material||o.brief)+'</p><b>'+esc(line(o))+'</b><div class="actions"><button onclick="loadRow('+o.id+')">Открыть</button>'+(current===1?'<button onclick="loadRow('+o.id+',true)">Копия</button>':'')+'<button onclick="del('+o.id+')">Удалить</button></div></div>'
+}
+let groups=[]
+function page(i){
+ if(!current&&i)saveHistory();document.body.classList.remove('typing')
+ current=i;scrollTo(0,0)
+ $('calculator').hidden=$('clear').hidden=$('result').hidden=!!i;$('list').hidden=!i
+ $('title').textContent=i?labels[i]:'Расчёт обоев'
+ ;[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ if(!i){draw();return}
+ const rows=read(i===1?'projects':'history')
+ groups=[...new Set(rows.map(o=>o.project))].map(k=>rows.filter(o=>o.project===k))
+ $('list').innerHTML='<aside>'+(i===1?'Сохраняйте комнаты под одним названием проекта, чтобы получить общую смету. Каждая позиция округляется отдельно.':'Последние 30 расчётов на этом устройстве. Фото хранятся только в проектах.')+'</aside>'+
+ (rows.length?(i===2?rows.map(card).join(''):groups.map((g,j)=>'<div class="row"><h2>'+esc(g[0].project)+'</h2><button onclick="printRows(groups['+j+'])">Смета PDF</button></div><b>'+esc(sum(g))+'</b>'+g.map(card).join('')+'<br>').join('')):'<div class="box">Здесь пока пусто.<br><button onclick="page(0)">Перейти к расчёту →</button></div>')
+}
+restore(read('draft',{}));page(0)
+addEventListener('pagehide',saveHistory)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Офлайн-режим недоступен'))
+</script></body></html>
