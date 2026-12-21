@@ -1474,11 +1474,21 @@
  const pullCanvas=document.createElement('canvas'),pullCtx=pullCanvas.getContext('2d',{willReadFrequently:true})
  pullCanvas.id='cat-pull-stage'
  pullCanvas.setAttribute('aria-hidden','true')
+ const pullGrip=document.createElement('button')
+ pullGrip.id='cat-pull-grip';pullGrip.type='button';pullGrip.hidden=true
+ pullGrip.setAttribute('aria-label','Потянуть калькулятор вниз')
+ pullGrip.title='Потяни вниз или нажми'
+ if(pullCtx)header.prepend(pullGrip)
+ function syncPullGrip(){
+   const enabled=!!pullCtx&&!motion.matches&&!demo()&&!danceDemo()
+   pullGrip.hidden=!enabled
+   header.classList.toggle('has-cat-pull-grip',enabled)
+ }
  const noPull='button,a,input,select,textarea,summary,label,[contenteditable],[role=button],#visitor'
  let pull=null,pullFrame=0
  const topOfPage=()=>Math.abs(window.scrollY)<=2
  function pullAllowed(target){
-   return !!pullCtx&&!pull&&topOfPage()&&header.contains(target)&&!target.closest(noPull)
+   return !!pullCtx&&!pull&&topOfPage()&&header.contains(target)&&(target===pullGrip||!target.closest(noPull))
      &&canAnimate()&&!demo()&&!danceDemo()&&!isOverlay(scene)&&!hand
      &&!$('dialog').open&&!document.body.classList.contains('typing')
      &&(window.visualViewport?.scale||1)<=1.01
@@ -1622,15 +1632,32 @@
    if(pt)movePull(e,pt.clientX,pt.clientY)
  }
  header.addEventListener('touchstart',e=>{
-   if(e.touches.length!==1||pull)return
+   if(e.target===pullGrip||e.touches.length!==1||pull)return
    const pt=e.changedTouches[0]
    startPull('touch',pt.identifier,pt.clientX,pt.clientY,e.target)
  },{passive:true})
  window.addEventListener('touchend',e=>{if(pull?.type==='touch'&&!pull.release&&changed(e,pull.id))releasePull()},{passive:true})
  window.addEventListener('touchcancel',e=>{if(pull?.type==='touch'&&changed(e,pull.id))stopPull()},{passive:true})
  header.addEventListener('pointerdown',e=>{
-   if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
+   if((e.target===pullGrip||e.pointerType!=='touch')&&e.isPrimary&&e.button===0)
      startPull('pointer',e.pointerId,e.clientX,e.clientY,e.target)
+ })
+ window.addEventListener('touchstart',e=>{if(pull?.type==='pointer'&&e.touches.length>1)stopPull()},{capture:true,passive:true})
+ // Also support a tap or keyboard activation when a system owns the swipe.
+ pullGrip.addEventListener('click',e=>{
+   e.stopPropagation()
+   if(pull)return
+   startPull('demo',0,0,0,pullGrip)
+   const g=pull;if(g?.type!=='demo'||!beginPull(g))return
+   const began=performance.now()
+   const show=now=>{
+     if(g!==pull)return
+     const p=clamp((now-began)/300)
+     g.offset=76*ease(p)
+     drawPull(g,g.offset,now)
+     if(p<1)pullFrame=requestAnimationFrame(show);else releasePull()
+   }
+   pullFrame=requestAnimationFrame(show)
  })
  window.addEventListener('pointermove',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)movePull(e,e.clientX,e.clientY)})
  window.addEventListener('pointerup',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId&&!pull.release)releasePull()})
@@ -1870,6 +1897,7 @@
    play(id,id===11?-1:1)
  }
  function hash(){
+   syncPullGrip()
    const playlist=danceDemo()
    if(playlist){
      playlistIndex=Number(playlist[1]||1)-1
@@ -1887,6 +1915,7 @@
  }
  function resume(){
    stopPull()
+   syncPullGrip()
    pet.hidden=motion.matches
    cancelHand();clearTimeout(feedback);resetTaps()
    setScene(danceDemo()&&canAnimate()?playlistNext():1,performance.now());restart()
