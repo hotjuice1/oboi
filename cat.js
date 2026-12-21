@@ -339,9 +339,230 @@
    }
    c.putImageData(pixels,0,0)
  }
+ // Each routine has its own tempo. The first and last half beats are for
+ // standing up and curling back down, leaving eight full counts for the steps.
+ const firstDance=36
+ const dances=[
+   ['Get Griddy',112],['Orange Justice',144],['Floss',124],['Take the L',122],
+   ['Dance Moves',118],['Gangnam Style',132],['Electro Shuffle',130],['Never Gonna',114],
+   ['Fresh',104],['Hype',140],['Scenario',102],['Billy Bounce',110],
+   ['Best Mates',128],['Electro Swing',124],['The Robot',108],['Blinding Lights',158],
+   ['The Macarena',102],['Rambunctious',138],['Tidy',98],['Rollie',116],
+   ['Savage',112],['The Renegade',124],['Rushin’ Around',132],['Frolic',145],['Boogie Down',122]
+ ]
+ const mix=(a,b,u)=>a+(b-a)*u
+ // Interpolate between held poses without drifting through an accent.
+ function poses(beat,points,travel=.38){
+   const i=Math.floor(beat)%points.length,u=step(beat%1,1-travel,1)
+   return points[i].map((v,j)=>mix(v,points[(i+1)%points.length][j],u))
+ }
+ function choreography(name,beat){
+   const q=PI*beat,s=sin(q),w=cos(q),swing=sin(q/2),hop=abs(s),kick=sin(2*q)
+   // Feet use floor coordinates. Wrists are offsets from the chest.
+   const p={hip:5*s,lift:3*hop,lean:3*s,tilt:.1*s,look:swing,turn:0,
+     hands:d=>[d*25,-4+12*d*s],foot:d=>[d*13,max(0,d*s)*9]}
+   switch(name){
+     case 'Get Griddy':{
+       const goggles=pulse(beat%4,1.55,3.8,.4)
+       p.lean=6*w;p.tilt=.16*w;p.lift=5*hop
+       p.hands=d=>[d*(22-11*goggles)+w*10*(1-goggles),mix(12+7*kick,-23,goggles)]
+       p.foot=d=>[d*(12+12*max(0,d*s)),max(0,d*s)*(11+5*w)]
+       break
+     }
+     case 'Orange Justice':
+       p.hip=14*s;p.lean=-15*s;p.lift=-9*hop;p.tilt=-.21*s
+       p.foot=d=>[d*23,0]
+       p.hands=d=>[d*(12+23*cos(2*q))+6*s,-4+17*kick,15*d,-14*kick]
+       break
+     case 'Floss':
+       p.hip=-11*s;p.lean=14*s;p.lift=-3*hop;p.foot=d=>[d*17,0]
+       p.hands=d=>[d*17+29*s,14-6*hop,13*d+16*s,7,d*s<0&&swing*d<0]
+       break
+     case 'Take the L':
+       p.lean=-6*s;p.tilt=.2*s;p.lift=5*hop
+       p.hands=d=>d<0?[-12,-37,-31,-12]:[14,10,26,6]
+       p.foot=d=>[d*(11+22*max(0,d*s)),22*max(0,d*s)]
+       break
+     case 'Dance Moves':{
+       const clap=pulse(beat%4,1.45,2.38,.29)
+       p.hip=10*swing;p.lean=6*s;p.look=w
+       p.hands=d=>[mix(22*d+14*w,d*4,clap),mix(15*d*s,-6,clap)]
+       p.foot=d=>[d*13+10*swing,13*max(0,-d*s)]
+       break
+     }
+     case 'Gangnam Style':
+       p.lift=6*hop;p.hip=6*swing;p.lean=-5*swing
+       p.foot=d=>[d*(16+5*hop),max(0,d*(beat%4<2?s:-hop))*13]
+       p.hands=d=>d>0&&beat>=4?[24+12*kick,-27+13*cos(2*q),31,-10]:[-6*d,5+7*kick,d*23,9]
+       break
+     case 'Electro Shuffle':
+       p.lift=5*hop;p.lean=-6*s;p.look=-s
+       p.foot=d=>[d*(13+17*w),17*max(0,d*s)]
+       p.hands=d=>[d*(23+11*d*s),-3+15*d*w]
+       break
+     case 'Never Gonna':
+       p.hip=10*swing;p.lean=7*cos(q/2);p.tilt=-.18*swing
+       p.hands=d=>[d*15+10*swing,-4+d*11*s,21*d,13]
+       p.foot=d=>[d*12+10*swing,6*max(0,d*s)]
+       break
+     case 'Fresh':
+       p.hip=11*swing;p.lean=-11*swing;p.tilt=.27*swing
+       p.hands=d=>[d*14+22*swing,11*d*s-5]
+       p.foot=d=>[d*14+9*swing,max(0,d*s)*19]
+       break
+     case 'Hype':
+       p.lift=5*hop;p.lean=8*s;p.hip=-6*s
+       p.hands=d=>[d*(24+8*w),-8+22*d*s]
+       p.foot=d=>[d*(12+15*max(0,d*s)),20*max(0,d*s)]
+       break
+     case 'Scenario':
+       p.hip=8*swing;p.lean=-4*w;p.lift=-4*hop
+       p.hands=d=>[d*(14-11*w)+9*swing,-5+14*s,24*d,6+6*w]
+       p.foot=d=>[d*(12+7*w),8*max(0,d*s)]
+       break
+     case 'Billy Bounce':
+       p.hip=9*s;p.lift=-8*hop;p.lean=-8*s
+       p.hands=d=>[d*17+9*s,13*d*w,26*d,9]
+       p.foot=d=>[d*(16-16*max(0,-d*s)),max(0,-d*s)*12]
+       break
+     case 'Best Mates':
+       p.hip=12*swing;p.lean=-8*s;p.tilt=.21*s;p.lift=5*hop
+       p.hands=d=>[d*32+4*s,10+6*d*s,d*24,-8+4*d*s]
+       p.foot=d=>[d*12+10*swing,max(0,d*s)*18]
+       break
+     case 'Electro Swing':
+       p.hip=7*w;p.lean=8*s;p.tilt=-.22*w
+       p.hands=d=>[d*(24+10*s),-3+15*d*w,d*20,9]
+       p.foot=d=>[d*(12+19*max(0,d*s)),max(0,d*s)*(12+9*w)]
+       break
+     case 'The Robot':{
+       const [x,y,z]=poses(beat,[[-7,-1,1],[-7,-1,-1],[7,1,-1],[7,1,1]],.19)
+       p.hip=x;p.lean=-x;p.lift=0;p.tilt=x*.032;p.look=x/7
+       p.hands=d=>[d*28,17*(d<0?y:z),28*d,0]
+       p.foot=d=>[14*d,0]
+       break
+     }
+     case 'Blinding Lights':
+       p.hip=12*swing;p.lean=-6*swing;p.lift=5*hop
+       p.hands=d=>[d*17+16*s,6+11*d*w,23*d,9]
+       p.foot=d=>[d*13+13*swing-9*d*w,16*max(0,d*s)]
+       break
+     case 'The Macarena':
+       p.hip=9*s;p.lean=-7*s;p.turn=tau*step(beat,6.95,7.88)
+       p.hands=d=>poses((beat+(d<0?.5:0))%8,[[24*d,0],[24*d,-10],[-10*d,-6],
+         [25*d,-26],[13*d,11],[13*d,11],[27*d,-17],[29*d,4]],.5)
+       p.foot=d=>[d*13,beat>7?7*hop:0]
+       break
+     case 'Rambunctious':
+       p.hip=9*s;p.lift=4*hop;p.tilt=.27*s
+       p.hands=d=>[d*(15+21*w),-9+23*d*s]
+       p.foot=d=>[d*(12+10*hop),max(0,d*s)*17]
+       break
+     case 'Tidy':
+       p.lean=6*swing;p.hip=-9*swing;p.look=-swing
+       p.hands=d=>d<0?[14*s-5,-3+5*w,-22,9]:[14,10,23,7]
+       p.foot=d=>[d*15,0]
+       break
+     case 'Rollie':
+       p.hip=10*swing;p.lean=-10*swing;p.look=s
+       p.hands=d=>[12*swing+11*d*w,10*d*s-3,d*23,8]
+       break
+     case 'Savage':
+       p.hip=13*swing;p.lift=-6*hop;p.lean=-12*swing;p.tilt=.17*s
+       p.hands=d=>poses(beat,[[13*d,10],[25*d,-21],[34*d,2],[-7*d,2]],.6)
+       p.foot=d=>[d*19,0]
+       break
+     case 'The Renegade':
+       p.lean=6*s;p.lift=-4*hop
+       p.hands=d=>poses(beat*2,[[3*d,1],[29*d,4],[-7*d,3],[15*d,-19],[19*d,4],[32*d,-9],[17*d,11],[25*d,-22]],.7)
+       break
+     case 'Rushin’ Around':
+       p.hip=6*s;p.lift=-9*hop;p.lean=-6*s
+       p.hands=d=>[-7*d,2,d*23,5]
+       p.foot=d=>[d*(12+24*max(0,d*s)),max(0,d*s)*12]
+       break
+     case 'Frolic':
+       p.hip=11*swing;p.lift=6*hop;p.lean=4*swing;p.tilt=.18*w
+       p.hands=d=>[d*33,-7+10*d*w];p.turn=tau*step(beat,3,5)
+       p.foot=d=>[d*11+11*swing,15*max(0,d*s)]
+       break
+     case 'Boogie Down':
+       p.hip=10*s;p.lean=-10*s;p.look=swing;p.tilt=.18*s
+       p.hands=d=>d*(beat<4?1:-1)>0?[d*(29+9*w),-11-21*s]:[13*d,10,24*d,7]
+       p.foot=d=>[d*(14+6*w),max(0,d*s)*8]
+       break
+   }
+   return p
+ }
+ function dance(i,t){
+   const beat=max(0,min(8,t*9-.5)),a=pulse(t,0,1,.065)
+   const [name]=dances[i],p=choreography(name,beat)
+   const q=beat*PI,side=sin(p.turn),front=cos(p.turn),spread=.36+.64*abs(front)
+   const hip=p.hip*a,base=-22-p.lift,neck=base-19,x=hip+p.lean*a
+   const rear=front<0,faceX=x+side*7,faceY=neck-24
+   const limb=(ax,ay,bx,by,ex,ey,size)=>{
+     const path=new Path2D()
+     path.moveTo(ax,ay);path.lineTo(bx,by);path.lineTo(ex,ey)
+     shape(path,'#604ca2',size+3.4)
+     shape(path,linear(ax,ay,ex,ey,'#9588ff','#ffadcd','#d8dfff'),size)
+   }
+   layer(cx,height,0,scale,scale,()=>{
+     oval(hip,-4,40,4,halo(hip,-4,40,'#58479358','#58479300'))
+     if(a>.01)layer(0,0,0,1,a,()=>{
+       const tail=new Path2D()
+       tail.moveTo(hip,base)
+       tail.bezierCurveTo(hip-36*front,base+21,-52*front,base+1,-43*front+8*sin(q-.8),base-10+6*cos(q))
+       shape(tail,linear(0,-39,0,-6,'#ffd3e8','#ab92fa','#8775dc'),8)
+       for(const d of [-1,1]){
+         const [fx,h]=p.foot(d),footX=fx*spread,footY=-5-h
+         const thigh=hip+8*d*spread
+         const knee=(thigh+footX)*.5+d*(4+h*.38+max(0,-p.lift)*.5)
+         limb(thigh,base,knee,(base+footY)*.5-h*.28,footX,footY,10)
+         paw(footX,footY,.43,-d*h*.019,h>15)
+       }
+     })
+     arms(true)
+     if(a>.01)layer(0,0,0,1,a,()=>{
+       const body=new Path2D()
+       body.moveTo(x,neck);body.lineTo(hip,base)
+       shape(body,'#8e7ae6',29)
+       shape(body,linear(0,neck-6,0,base+15,'#796add','#c1abff','#ffb8db'),26)
+       if(!rear)oval((x+hip)/2+side*6,base-7,9*spread,12,halo(x,base-6,15,'#fff6ed','#ffcadc'))
+     })
+     function arms(behind){
+       for(const d of [-1,1]){
+         const [hx,hy,elbowX,elbowY,back=false]=p.hands(d)
+         if(behind!==(rear||back))continue
+         const ex=x+hx*spread,ey=neck+hy
+         const px=mix(28*d,ex,a),py=mix(-12,ey,a)
+         if(a>.05){
+           const midX=x+(elbowX??((hx+12*d)/2+5*d))*spread
+           limb(x+11*d*spread,neck*a,midX,(neck+(elbowY??(hy/2+6)))*a,px,py,9*a)
+           if(a>.9)oval(px,py,9,7,'#70559f')
+         }
+         paw(px,py,1-.56*a,d*.4*a,hy<0&&a>.9)
+         if(name==='Take the L'&&d<0&&a>.95)
+           layer(px,py,0,1,1,()=>shape('M0 -10 V0 H9',milk,4))
+       }
+     }
+     const size=1-.52*a,open=a*(1-pulse(beat,3.8,4.2,.12))
+     layer(mix(0,faceX,a),mix(-44,faceY,a),mix(-.065,p.tilt,a),size*(1-.18*abs(side)),size,()=>{
+       head({...sleeper(0),tilt:0,back:rear,open,right:open,look:side||p.look,ears:.12*sin(2*q)*a,mouth:.75*max(0,sin(q))*a})
+     })
+     arms(false)
+     // One little eighth note rises on the off-beat. No audio or DOM overlay.
+     const u=(beat%2)/2,d=beat%4<2?-1:1
+     layer(51*d,-49-36*u,-.15,1,1,()=>{
+       c.globalAlpha=a*pulse(u,0,1,.25)
+       const note=document.documentElement.classList.contains('light')?'#7552bf':'#dfceff'
+       shape('M0 0 V-14 L8 -11 L8 -7 L0 -10Z',note,3);oval(-4,0,6,4.5,note)
+     })
+   })
+ }
  function render(sec,id,t){
 
    c.clearRect(0,0,width,height)
+   if(id>=firstDance){dance(id-firstDance,t);return}
    const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
    const wake=(v,x=0,y=0)=>{o.open=o.right=v;o.look=x*v;o.down=y*v;o.dy-=4*v}
@@ -502,7 +723,7 @@
  }
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8]
+ const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8,...dances.map(([,bpm])=>9*60/bpm)]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
  // Only the explicit preview bypasses the shared sprint cooldown.
  const sprintChance=.01, sprintPause=300000
@@ -516,12 +737,12 @@
    try{localStorage.setItem('oboi.lastSprint',String(now))}catch{}
    return true
  }
- let firstIdle=true,aim=null
+ let firstIdle=true,danceNext=true,aim=null
  const idleScenes=[2,4,5,6] // Tail flick, peek, yawn, stretch. Save showpieces for gestures.
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
  function readyForIdle(){
-   if(demo()||hand||tapCount||$('dialog').open)return false
+   if(demo()||danceDemo()||hand||tapCount||$('dialog').open)return false
    const rect=canvas.getBoundingClientRect(),v=window.visualViewport
    const top=v?.offsetTop||0
    const footerEdge=$('result').hidden?$('nav'):$('result')
@@ -529,14 +750,36 @@
    return rect.bottom<=bottom && rect.bottom-top>=rect.height*.5
  }
  const demo=()=>/^#cat(?:=([1-9]|[12]\d|3[0-5]))?$/.exec(location.hash)
- window.catSceneBusy=()=>scene>=17||!!hand||!!tapCount||!!demo()
+ const danceDemo=()=>/^#dance(?:=([1-9]|1\d|2[0-5]))?$/.exec(location.hash)
+ let playlistIndex=0
+ function playlistNext(){
+   const i=playlistIndex
+   playlistIndex=(i+1)%dances.length
+   return firstDance+i
+ }
+ window.catSceneBusy=()=>scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
  function setScene(id,now){
    if(id!==34)rush.remove()
    aim=null
    scene=id;start=now;canvas.dataset.scene=id
+   if(motion.matches&&$('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
+   if(danceDemo()&&id>=firstDance){
+     const n=id-firstDance
+     const caption=document.createElement('a')
+     caption.href=location.pathname+location.search
+     caption.setAttribute('aria-label','Завершить просмотр танцев')
+     caption.onclick=e=>{
+       e.preventDefault()
+       history.replaceState(history.state,'',caption.href)
+       hash()
+     }
+     caption.style.cssText='color:inherit;text-decoration:none;padding:9px 0;font-size:clamp(14px,4.1vw,21px);white-space:nowrap;letter-spacing:-.03em'
+     caption.textContent=(n+1)+' · '+dances[n][0]+'  ×'
+     $('title').replaceChildren(caption)
+   }
    // Keep the tap target available during the wind-up of a sprint.
    header.classList.remove('running')
-   if(!nextIdle||id>=23)resetIdle()
+   if(!nextIdle||id>=23||idleScenes.includes(id))resetIdle()
  }
  function animate(now){
    if(motion.matches){
@@ -547,13 +790,17 @@
    else if(scene===1&&now>=nextIdle){
      if(readyForIdle()){
        firstIdle=false
-       setScene(idleScenes[Math.floor(Math.random()*idleScenes.length)],now);resetIdle()
+       const id=danceNext?nextDance():idleScenes[Math.floor(Math.random()*idleScenes.length)]
+       danceNext=!danceNext
+       setScene(id,now)
      }else nextIdle=now+800
    }
    if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
    let t=clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
-   if(t>=1&&scene!==1){setScene(1,now);t=0}
+   if(t>=1&&scene!==1){
+     setScene(danceDemo()?playlistNext():1,now);t=0
+   }
    drawFrame(now/1000,scene,t)
    nap=setTimeout(queue,scene===1?80:scene===29?0:15)
  }
@@ -619,23 +866,29 @@
  const doubles=[18,...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,14,15,16,20]
    .filter(id=>!idleScenes.includes(id))
  const tapGap=530
- let advance,previousLeap=-Infinity,lastDouble
- const doubleBag=[]
- function nextDouble(){
-   if(!doubleBag.length){
-     doubleBag.push(...doubles)
-     for(let i=doubleBag.length-1;i>0;i--){
-       const j=Math.floor(Math.random()*(i+1))
-       ;[doubleBag[i],doubleBag[j]]=[doubleBag[j],doubleBag[i]]
+ let advance,previousLeap=-Infinity
+ // Independent shuffle bags keep the gesture and idle playlists separate.
+ function shuffled(ids){
+   let last
+   const bag=[]
+   return ()=>{
+     if(!bag.length){
+       bag.push(...ids)
+       for(let i=bag.length-1;i>0;i--){
+         const j=Math.floor(Math.random()*(i+1))
+         ;[bag[i],bag[j]]=[bag[j],bag[i]]
+       }
+       const i=bag.length-1
+       if(i>0&&bag[i]===last){
+         const j=Math.floor(Math.random()*i)
+         ;[bag[i],bag[j]]=[bag[j],bag[i]]
+       }
      }
-     const i=doubleBag.length-1
-     if(i>0&&doubleBag[i]===lastDouble){
-       const j=Math.floor(Math.random()*i)
-       ;[doubleBag[i],doubleBag[j]]=[doubleBag[j],doubleBag[i]]
-     }
+     return last=bag.pop()
    }
-   return lastDouble=doubleBag.pop()
  }
+ const nextDouble=shuffled(doubles)
+ const nextDance=shuffled(dances.map((_,i)=>firstDance+i))
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
  }
@@ -651,6 +904,7 @@
  }
  function tap(){
    if(!canAnimate())return
+   if(danceDemo()){play(playlistNext());return}
    if(demo()){preview();return}
    const now=performance.now()
    clearTimeout(advance);clearTimeout(feedback)
@@ -703,6 +957,15 @@
    play(id,id===11?-1:1)
  }
  function hash(){
+   const playlist=danceDemo()
+   if(playlist){
+     playlistIndex=Number(playlist[1]||1)-1
+     endPeek();resume();return
+   }
+   if($('title').firstElementChild){
+     $('title').textContent=current?labels[current]:'Расчёт обоев'
+     resume()
+   }
    const match=demo()
    if(match){
      index=match[1]?tour.indexOf(+match[1]):0
@@ -712,7 +975,7 @@
  function resume(){
    pet.hidden=motion.matches
    cancelHand();clearTimeout(feedback);resetTaps()
-   setScene(1,performance.now());restart()
+   setScene(danceDemo()&&canAnimate()?playlistNext():1,performance.now());restart()
  }
  new ResizeObserver(resize).observe(canvas)
  new IntersectionObserver(([entry])=>{
