@@ -862,11 +862,11 @@
      costume='',cape=0,prop}=p
    layer(x,y,tilt,size,size,()=>{
      if(cape){
-       const end=sin(p.time*6)*10
+       const end=sin(p.time*14)*13-tilt*54
        shape('M-24 23 L24 23 Q'+(37+end)+' 62 '+(52+end)+' 89 Q0 79 '+(-48+end)+' 92Z',
          linear(-30,20,45,95,cape,'#282444'))
      }
-     const tail=new Path2D();tail.moveTo(20,72);tail.bezierCurveTo(53,99,66,55,47,45+5*sin(p.time*9))
+     const tail=new Path2D();tail.moveTo(20,72);tail.bezierCurveTo(53,99,66,55,47+8*sin(p.time*11),45+9*sin(p.time*12))
      shape(tail,'#66569b',11);shape(tail,'#c6a9ec',8)
      for(let i=0;i<2;i++){
        const d=i*2-1,[fx,fy]=feet[i]
@@ -994,7 +994,7 @@
    if(!W||!H)return
    const i=id-firstEpic,[base,mid,accent]=palettes[i]
    const inView=pulse(t,.015,.99,.14),stageScale=min(W/260,H/380)
-   const density=max(.04,min(.34,300/max(W,H),.69/stageScale))
+   const density=min(.59,460/max(W,H),.93/stageScale)
    const w=max(1,Math.round(W*density)),h=max(1,Math.round(H*density))
    if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
    rush.style.opacity=String(inView)
@@ -1006,132 +1006,198 @@
      const X=W/2/stageScale,Y=H/2/stageScale,q=t*tau,beat=sin(q*3)
      layer(W/2,H*.5,0,stageScale,stageScale,()=>{
        cinematicBackground(i,t,X,Y)
-       let y=-48-5*beat,x=0,size=1,tilt=.03*beat
-       const p={time:t,hands:[[-34,55],[34,55]],eyes:1,look:0}
-       if(i===0){
-         // The sleepy kitten gradually becomes a wobbly cartoon undead.
-         const z=step(t,.17,.43)*step(t,.94,.79)
-         p.zombie=z;p.eyes=.95;p.look=-.45*beat;p.suit=z>.45?'#79a887':'#9985df';p.trim=z>.45?'#c6dcaf':'#e7c2ef'
-         p.hands=[[-20-12*z,43-z*13],[23+17*z,43-z*18]]
-         p.feet=[[-15-5*beat,98],[15-5*beat,98-6*max(0,beat)]]
-         tilt=.17*z*beat;x=15*z*sin(q);y=-42
-         const cloud=pulse(t,.17,.51,.1)
-         for(let k=0;k<8;k++){
-           const u=phaseOf(t,k)
-           c.globalAlpha=cloud*.6*pulse(u,0,1,.25)
-           oval(48*cos(k*2.39+q),84-120*u,5+9*u,4+10*u,'#9bdea1')
+       // Timelines are evaluated from normalized time, independent of the frame rate.
+       const S=(a,b)=>step(t,a,b),P=(a,b,r)=>pulse(t,a,b,r)
+       const burst=(x,y,start,duration,color,radius)=>{
+         const u=(t-start)/duration
+         if(u<=0||u>=1)return
+         const r=radius*(1-(1-u)**3)
+         ring(x,y,r,color,2.7*(1-u))
+         for(let k=0;k<16;k++){
+           const a=k*2.4,d=r*(.43+.58*(k%5)/4)
+           twinkle(x+cos(a)*d,y+sin(a)*d+19*u*u,(1-u)*(4+k%6),k%2?milk:color)
          }
-         c.globalAlpha=1
-         for(let k=0;k<4;k++)ring(0,78,43+k*7+9*phaseOf(t,k),accent+'65',1, .32)
+       }
+       let y=-42-2*beat,x=0,size=1,tilt=.02*beat,after=()=>{}
+       const p={time:t,feet:[[-15,98],[15,98]],hands:[[-34,55],[34,55]],eyes:1-P(.125,.17,.018),look:0}
+       if(i===0){
+         const z=S(.22,.38)*S(.94,.83),walk=S(.36,.79),stride=sin(q*5),lunge=P(.69,.91,.08)
+         size=.88+.48*walk+.42*lunge
+         tilt=z*(.2*stride-.13)+.09*sin(q*19)*P(.2,.38,.07)
+         x=10*stride*z;y=78-98*size+z*(7*abs(stride)+50*lunge)
+         p.zombie=z;p.eyes=(1-P(.19,.35,.055))*(1-.18*z);p.look=-.45*stride
+         p.suit='#79a887';p.trim='#c6dcaf'
+         for(const d of [-1,1]){
+           const j=d>0?1:0
+           p.hands[j]=[d*(34+12*z),56-z*(24+d*11*stride+14*lunge)]
+           p.feet[j]=[d*(14+6*stride),98-15*z*max(0,d*stride)]
+         }
+         for(let k=0;k<16;k++){
+           const u=(t*1.6+k*.137)%1
+           oval(74*cos(k*2.39+q),97-190*u,7+14*u,5+9*u,'#a5e5ab38')
+         }
+         after=()=>burst(0,-29,.275,.22,accent,112)
        }else if(i===1){
-         // A tiny original anime-style title sequence: silhouette, close-up, leap, starlight.
-         const zoom=pulse(t,.22,.52,.11),jump=pulse(t,.52,.83,.12)
-         size=1+.8*zoom-.16*jump;y=-48+34*zoom-61*jump;x=sin(q)*15*jump
-         p.look=.6*sin(q);p.eyes=1;p.suit='#8272c4';p.trim='#ffc5e8'
-         p.hands=[[-27-26*jump,54-22*jump],[27+26*jump,54-26*jump]]
-         for(let k=0;k<10;k++){
-           const a=k*tau/10+q*2,r=62+64*phaseOf(t,k)
-           twinkle(r*cos(a),-20+r*sin(a),3+4*jump,accent)
+         const close=P(.19,.49,.09),spring=S(.48,.73),jump=4*spring*(1-spring)
+         const crouch=P(.385,.55,.055)+.68*P(.695,.81,.04)
+         size=.9+1.23*close+.22*S(.71,.81)
+         y=74-98*size+close*125-109*jump+14*crouch
+         tilt=-.14*close+.12*jump;x=-19*close+20*sin(q*2)*jump
+         p.look=.85*cos(q);p.eyes=S(.12,.21)*(1-P(.39,.5,.04))
+         p.cape='#d071bc';p.suit='#8272c4';p.trim='#ffc5e8'
+         p.hands=[[-33-25*jump,54-24*jump],[33+15*jump,53-75*jump-24*S(.7,.82)]]
+         p.feet=[[-16-12*jump,98-17*jump-14*crouch],[18,98-10*crouch]]
+         for(let k=0;k<36;k++){
+           const a=tau*k/36+q*.17,r=65+phaseOf(t*3,k)*145
+           layer(0,-20,a,1,1,()=>shape('M0 '+r+' v'+(8+60*jump),'#fbdafa99',1+k%3))
+         }
+         after=()=>{
+           burst(0,72,.72,.21,accent,125)
+           const cut=-X-100+(2*X+200)*S(.385,.52)
+           layer(cut,0,-.27,1,1,()=>{
+             c.fillStyle='#ffdcf7';c.fillRect(-18,-Y*2,36,Y*4);c.fillRect(7+20,-Y*2,4,Y*4)
+           })
+           const bar=16+26*close
+           c.fillStyle='#17122d';c.fillRect(-X,-Y,X*2,bar);c.fillRect(-X,Y-bar,X*2,bar)
+           const end=P(.711,.985,.09)
+           layer(0,130+25*(1-end),-.06,end,end,()=>{
+             c.fillStyle=milk;c.font='bold 15px sans-serif';c.textAlign='center'
+             c.fillText('КОТ • ПРОБУЖДЕНИЕ',0,0)
+             shape('M-87 8 H87',accent,2);twinkle(92,8,7,milk)
+           })
          }
        }else if(i===2||i===3){
-         const metal=i===2
-         const attack=pulse(t,.38,.76,.16)
-         const swing=-1.1+1.86*step(t,.4,.59)-1.58*step(t,.66,.84)
-         x=-16+6*attack;y=-45-9*attack;tilt=.12*sin(q*2)*attack
+         const metal=i===2,color=metal?'#ffdeae':'#71ecff'
+         // Trail samples use the same moving grip, shoulder and blade angle as the sword.
+         const strike=u=>{
+           const wind=pulse(u,.12,.43,.105),slash=step(u,.33,.46),back=step(u,.57,.69)
+           const spin=metal?0:tau*step(u,.695,.86)
+           const reach=slash-back,drive=pulse(u,.28,.62,.125)+.65*pulse(u,.545,.8,.11)
+           const angle=.48+.45*wind-2.37*reach+spin-.23*back
+           const hx=37-61*reach+6*wind,hy=39-25*wind+13*reach
+           return {angle,hx,hy,drive,x:-19+35*reach,y:-39+8*wind-12*drive,
+             tilt:.16*wind-.2*reach+.09*back,length:metal?87:92*step(u,.12,.29)}
+         }
+         const pose=strike(t),{angle,hx,hy,drive,length}=pose
+         ;({x,y,tilt}=pose)
          p.suit=metal?'#9ca8c6':'#555071';p.trim=metal?'#d8dcf0':'#a78ed1'
          p.costume=metal?'armor':'space';p.cape=metal?'#9360a9':'#6954b2'
-         p.hands=[[-35,39],[32+6*attack,32-17*attack]]
-         p.prop=()=>energized(p.hands[1][0],p.hands[1][1]-9,swing,91,accent,metal)
-         if(attack>.04){
-           arc(4,-22,105,-2.62,swing+.18,accent+'58',11*attack)
-           arc(4,-22,110,-2.62,swing+.18,'#e8f4ff',2.2*attack)
-           for(let k=0;k<9;k++){const a=swing-.8+k*.19;twinkle(4+103*cos(a),-22+103*sin(a),3*attack,accent)}
+         p.look=sin(angle);p.eyes=1-.32*drive
+         p.hands=[[-33-12*drive,48+12*drive],[hx,hy]]
+         p.feet=[[-16-16*drive,98+8*drive],[16+12*drive,98-8*drive]]
+         p.prop=()=>layer(hx,hy,angle,1,1,()=>{
+           if(length>1)energized(0,-9,0,length,color,metal)
+           else shape('M0 -9 V12','#cbc9df',10)
+           if(!metal)glow(0,-9-length,14,color+'bd')
+         })
+         const tip=(u,r)=>{
+           const f=strike(u),a=f.angle+f.tilt
+           return [f.x+f.hx*cos(f.tilt)-f.hy*sin(f.tilt)+sin(a)*r,f.y+f.hx*sin(f.tilt)+f.hy*cos(f.tilt)-cos(a)*r]
+         }
+         after=()=>{
+           const slash=P(.325,.533,.055)+P(.564,metal?.763:.91,.055)
+           if(slash>.01){
+             for(let k=1;k<=11;k++){
+               const [ax,ay]=tip(t-.006*k,length+9),[bx,by]=tip(t-.006*(k-1),length+9)
+               shape('M'+ax+' '+ay+' L'+bx+' '+by,color+'73',(12-k)*1.5*slash)
+               shape('M'+ax+' '+ay+' L'+bx+' '+by,milk,(12-k)*.28*slash)
+             }
+           }
+           for(const u of [.447,.681])burst(...tip(u,length+9),u,.16,color,43)
          }
        }else if(i===4){
-         const cast=pulse(t,.25,.83,.18),tip=[51,-27]
+         const charge=P(.16,.53,.13),fire=S(.455,.735),levitate=P(.26,.9,.19)
+         y=-28-32*levitate+4*beat;tilt=-.1*charge+.16*P(.46,.61,.05)
          p.suit='#4b3b74';p.trim='#b3a5db';p.costume='robe';p.cape='#655087'
-         p.hands=[[-37,45],[33,42-25*cast]]
+         const hx=38+13*charge,hy=52-22*charge,angle=.66-.98*charge
+         const tx=hx+44*sin(angle),ty=hy-44*cos(angle)
+         p.hands=[[-36-14*levitate,46-17*levitate],[hx,hy]]
+         p.look=.85-1.6*fire
          p.prop=()=>{
-           const [hx,hy]=p.hands[1]
-           shape('M'+hx+' '+hy+' L'+tip[0]+' '+tip[1],'#90749c',5)
-           shape('M'+(hx+1)+' '+(hy-2)+' L'+tip[0]+' '+tip[1],'#f4d0be',1.8)
-           twinkle(tip[0],tip[1],5+8*cast,'#f7e6ff')
+           const wand='M'+hx+' '+hy+' L'+tx+' '+ty
+           shape(wand,'#66445d',6);shape(wand,'#ffd9a3',2.4)
+           glow(tx,ty,9+22*charge,'#fed2fcff');twinkle(tx,ty,4+10*charge,milk)
          }
-         if(cast>.01){
-           layer(0,26,q,1,.65,()=>{
-             ring(0,0,62,accent+'98',2);ring(0,0,70,accent+'60',1)
-             for(let k=0;k<6;k++){
-               const a=k*tau/6;twinkle(62*cos(a),62*sin(a),5,accent)
-             }
-           })
-           for(let k=0;k<12;k++){
-             const u=phaseOf(t,k),a=k*2.39+q*2
-             twinkle((24+88*u)*cos(a),18-(24+88*u)*sin(a),4*cast,accent)
+         layer(0,83,0,1,.28,()=>layer(0,0,q,levitate,levitate,()=>{
+           ring(0,0,76,accent,2);ring(0,0,68,milk,1)
+           for(let k=0;k<8;k++)twinkle(71*cos(k*PI/4),71*sin(k*PI/4),6,milk)
+         }))
+         after=()=>{
+           if(t>.455&&t<.8)for(let k=0;k<15;k++){
+             const u=step(t-k*.005,.455,.735)
+             const bx=mix(48,-70,u),by=mix(-82,-57,u)-64*sin(PI*u)
+             twinkle(bx,by,(15-k)*.8,k%2?accent:milk)
            }
+           burst(-70,-57,.727,.2,'#ffd999',65)
          }
        }else if(i===5){
-         const swing=pulse(t,.14,.88,.15),a=2.2*sin(q*.8)*swing
-         x=78*sin(a);y=-38-49*abs(sin(a));tilt=.5*sin(a);size=.94
+         const a=.87*cos(q*1.28+.45),speed=sin(q*1.28+.45)
+         const length=104+13*sin(q),anchor=-134
+         tilt=-a*.67;size=.81+.32*speed*speed
          p.costume='web';p.suit='#584da1';p.trim='#526caa'
-         p.hands=[[-36,38],[38,-14]];p.feet=[[-24,83],[18,96]]
-         shape('M'+(X*.5)+' '+(-Y)+' Q'+(x+100)+' '+(-120)+' '+(x+35)+' '+(y-12),'#d0edff',2)
-         shape('M'+(-X)+' '+(-Y+30)+' L'+(x-35)+' '+(y+38),'#d0edff60',1.4)
-         // Radial silk fans held to the city corners.
-         for(let d of [-1,1])for(let k=1;k<=5;k++){
-           const z=18*k;shape('M'+d*X+' '+(-Y)+' L'+d*(X-z)+' '+(-Y+z*.8),'#b2d8fa80',1)
+         p.hands=[[-43,44+24*speed],[43,-17]]
+         p.feet=[[-28,85+15*speed],[24,85-15*speed]]
+         // Solve the body origin from the swinging wrist so silk stays attached.
+         const wx=length*sin(a),wy=anchor+length*cos(a)
+         x=wx-size*(43*cos(tilt)+17*sin(tilt));y=wy-size*(43*sin(tilt)-17*cos(tilt))
+         const shift=38-35*cos(q*1.28+.45)
+         x+=shift
+         shape('M'+shift+' '+(-Y)+' V'+anchor+' L'+(wx+shift)+' '+wy,milk,2.3)
+         for(let k=-3;k<=3;k++)shape('M'+shift+' '+anchor+' L'+(shift+36*k)+' '+(-Y),'#d0edff88',1.5)
+         for(let k=0;k<10;k++){
+           const u=phaseOf(t*2,k)
+           shape('M'+(X*(u*2-1))+' '+(85+k*10)+' h'+(45*speed),'#cdd6ff7f',1.5)
          }
        }else if(i===6){
-         const u=pulse(t,.18,.88,.16)
-         size=1+.83*u;y=-35+18*u;p.red=u;p.sigil=u*t*10;p.eyes=.87;p.look=0
+         const u=P(.145,.925,.18),focus=P(.415,.786,.132)
+         size=1+u*.88+focus*1.48;y=-40+40*u;x=-65*focus
+         p.red=u;p.sigil=u*(q+12*S(.28,.65));p.eyes=(1-P(.16,.3,.06))*(1-.14*u)
          p.suit='#61537b';p.trim='#a37ca7'
-         for(let k=0;k<5;k++){
-           const radius=60+phaseOf(t,k)*98
-           arc(0,-35,radius,q*3+k,q*3+k+4,accent+'82',2.6)
+         p.hands=[[-35+25*u,55-15*u],[35-25*u,55-15*u]]
+         after=()=>{
+           const ox=x+22*size,oy=y+size*(2+22*(tilt-.03))
+           for(let k=0;k<3;k++)burst(ox,oy,.36+k*.115,.31,'#ff607f',130)
+           if(focus>.01)layer(ox,oy,0,focus,focus,()=>{
+             shape('M-125 0 H125','#ff556b7c',2)
+             twinkle(12,-5,9,milk)
+           })
          }
        }else if(i===7){
-         const u=step(t,.08,.28),travel=step(t,.32,.5),out=step(t,.52,.72)
-         gate(-89,15,-.1,'#64d9ff',u);gate(89,-36,.1,'#ffb48e',u)
-         x=t<.51?mix(0,-89,travel):mix(89,0,out)
-         y=t<.51?mix(-42,15,travel):mix(-36,-42,out)
-         size=max(.002,1-step(t,.32,.49)+step(t,.53,.72))
-         p.eyes=1;p.look=t<.51?-1:1;tilt=.2*sin(q*2)
-         p.feet=[[-21,91],[18,97]]
-         for(let k=0;k<7;k++){
-           const a=k*tau/7+q*2;twinkle(-89+22*cos(a),15+43*sin(a),3,accent)
-           twinkle(89+22*cos(a),-36+43*sin(a),3,'#ffc1a8')
+         // Two synchronized views of one body crossing the same aperture.
+         const open=P(.04,.956,.13),drop=clamp((t-.22)/.48),travel=drop*drop*252
+         const floor=103,roof=-149,span=floor-roof
+         const bounce=clamp((t-.7)/.24),hop=4*bounce*(1-bounce)
+         size=.91;y=floor-95+travel-80*hop
+         tilt=.07*beat+.25*hop
+         p.hands=[[-38-11*drop,54-42*drop],[38+11*drop,54-42*drop]]
+         p.feet=[[-18,97-13*hop],[18,97-8*hop]]
+         p.look=sin(q);p.eyes=1-P(.69,.75,.023)
+         // After exiting, land on the newly closed lower gate.
+         y+=10*P(.675,.77,.036)
+         for(const d of [-1,1]){
+           const cy=d<0?roof:floor,col=d<0?'#ffa77c':'#73edff'
+           const v=open*(d<0?1:1-S(.65,.756))
+           if(v>.01)layer(0,cy,PI/2,.83*v,1.87*v,()=>gate(0,0,0,col,1))
          }
+         c.save();c.beginPath();c.rect(-X,roof,2*X,span);c.clip()
+         if(drop<.91)hero({...p,x,y,tilt,size})
+         if(drop>.01)hero({...p,x,y:y-span,tilt,size})
+         c.restore()
+         for(const d of [-1,1]){
+           const cy=d<0?roof:floor,col=d<0?'#ffa77c':'#73edff'
+           const v=open*(d<0?1:1-S(.65,.756))
+           if(v>.01)layer(0,cy,0,v,.24*v,()=>arc(0,0,79,0,PI,col,8))
+         }
+         burst(0,roof,.42,.24,'#ffa77c',75)
+         burst(0,floor,.682,.18,accent,62)
+         return
        }
-       if(i!==5&&i!==1){
-         const floor=y+size*101+4+(i===4?15:0)
-         oval(x,floor,46*size,6,halo(x,floor,46*size,'#1b1637a0','#1b163700'))
+       if(i!==5&&i!==6){
+         const floor=i===1?80:i===4?86:i===0?84:66
+         oval(x,floor,46,6,halo(x,floor,46,'#19152eae','#19152e00'))
        }
-       if(size>.015)hero({...p,x,y,tilt,size})
-       if(i===1){
-         const intro=pulse(t,.05,.33,.13),cut=pulse(t,.43,.58,.055)
-         if(intro>.01){
-           const bar=14*intro
-           c.fillStyle='#1b1229';c.fillRect(-X,-Y,X*2,bar);c.fillRect(-X,Y-bar,X*2,bar)
-         }
-         if(cut>.01){
-           c.globalAlpha=.4*cut
-           layer((-X-100)+(2*X+200)*step(t,.43,.58),0,-.24,1,1,()=>{
-             shape('M-28 '+(-Y*2)+' H-10 V'+(Y*2)+' H-28Z','#e4caff')
-             shape('M0 '+(-Y*2)+' H5 V'+(Y*2)+' H0Z','#f8efff')
-           })
-           c.globalAlpha=1
-         }
-         const end=pulse(t,.66,.92,.11)
-         if(end>.01){
-           c.globalAlpha=end
-           layer(0,127,-.02,1,1,()=>{
-             // Lettering is original and appears only as part of this scene.
-             c.fillStyle='#ffecfb';c.font='bold 14px sans-serif';c.textAlign='center'
-             c.fillText('КОТ • ПРОБУЖДЕНИЕ',0,0)
-             shape('M-78 7 H78',accent,1.3)
-           })
-           c.globalAlpha=1
-         }
-       }
+       hero({...p,x,y,tilt,size})
+       after()
      })
      pixelFilter(rush)
    }finally{c=small}
