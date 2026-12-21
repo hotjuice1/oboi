@@ -42,33 +42,33 @@
  function paw(x,y,s,angle=0,pads=false){
    layer(x,y,angle,s,s,()=>{
      const foot='M-18 1 L-12 -9 L-1 -12 L12 -9 L18 1 L14 9 L0 12 L-14 9Z'
-     shape(foot,'#ffcdd9');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#cb8baa')
+     shape(foot,'#ded1c2');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#905041')
      shape(foot,edge,2)
      if(pads){
        oval(0,3,7,5,'#ee82ab')
        for(let i=-1;i<=1;i++)oval(8*i,-6+abs(i)*2,2.7,3,'#f798b7')
-     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#91516f',1.3)
+     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#392423',1.3)
    })
  }
  // Faceted rose enamel with a dark silhouette, drawn at console resolution.
- const edge='#503049'
+ const edge='#241619'
  function ear(side,angle){
    layer(36*side,-21,angle*side,side,1,()=>{
      const ear='M-24 -10 L9 -37 L14 -36 L21 10Z'
-     shape(ear,'#ffcee0');shape(ear,edge,2.5)
-     shape('M-10 -12 L10 -29 L15 -1Z','#d686a2')
+     shape(ear,'#efe2da');shape(ear,edge,2.5)
+     shape('M-10 -12 L10 -29 L15 -1Z','#422225')
    })
  }
  function eye(x,open,look,down){
-   layer(x,2,0,1,1,()=>{
-     if(open<.1){shape('M-13 0 L-6 3 L4 3 L13 -1',edge,2.7);return}
+   layer(x,2,-Math.sign(x)*.08,1,1,()=>{
+     if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
-       oval(0,0,18,12.6,'#a55970')
-       oval(0,0,16.3,11.1,'#ffe9df')
-       const px=look*7,py=down*1.7
-       oval(px,py,8.6,9.7,'#713647')
-       oval(px+1,py,6.8,8.8,'#502438')
-       oval(px-3,py-5,1.3,1.3,'#ffbfba')
+       const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
+       shape(lid,'#fff6df')
+       c.save();c.clip(lid)
+       oval(look*6,down*2,11,13,'#100d10')
+       c.restore()
+       shape(lid,'#170e12',3.3)
      })
    })
  }
@@ -76,25 +76,25 @@
    layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
      ear(-1,-.06+o.ears+o.flick);ear(1,.02+o.ears)
      const face='M-56 -4 L-45 -25 L-22 -40 L9 -42 L33 -35 L50 -19 L57 4 L51 22 L31 36 L2 42 L-29 37 L-49 24 L-57 10Z'
-     shape(face,'#f9c5d6')
-     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#ffe0df')
-     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#ffd4da')
-     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#e99eb7')
-     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#d996b2')
-     shape('M2 42 L31 36 L51 22 L9 30Z','#aa749b')
+     shape(face,'#e6d9ce')
+     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#fff3de')
+     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#f6eadf')
+     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#aa7060')
+     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#965447')
+     shape('M2 42 L31 36 L51 22 L9 30Z','#581f1a')
      shape(face,edge,2.5)
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(21*side,side===1?o.right:o.open,o.look,o.down)
+         eye(22*side,side===1?o.right:o.open,o.look,o.down)
          glow(side*33,14,12,'#ff719879')
-         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#805373',1.45)
+         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#552f28',1.45)
        }
        shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12',edge)
        if(o.mouth>0){
          oval(0,21,5,8*o.mouth,ink)
          oval(0,22+4*o.mouth,3,2*o.mouth,'#ff95ae')
-       }else shape('M-6 18 Q-3 22 0 17 Q3 22 6 18',edge,2)
+       }else shape('M-10 17 Q-6 27 0 17 Q6 27 10 17',edge,3.4)
      })
    })
  }
@@ -142,16 +142,16 @@
      tail.moveTo(-26,-22-bounce)
      if(chasing)tail.bezierCurveTo(-69,-56,-32,-87,10,-55+sin(phase)*6)
      else tail.bezierCurveTo(-52,-19,-44,-43,-65,-39+sin(phase)*10)
-     shape(tail,linear(-60,-32,-26,-20,'#fd9cc3','#9989f8'),8)
+     shape(tail,linear(-60,-32,-26,-20,'#d7bca9','#743b32'),8)
      for(const side of [-1,1])for(const end of [-1,1]){
        const a=phase+(side<0?1.2:0)+(end<0?PI:0)
        const foot=end*21+sin(a)*17,h=-4-max(0,cos(a))*11
        const leg=new Path2D()
        leg.moveTo(end*17,-20-bounce);leg.lineTo(end*21+sin(a)*9,-13-bounce);leg.lineTo(foot,h)
-       shape(leg,side===1?'#ffaacc':'#ac92ed',7)
+       shape(leg,side===1?'#af7364':'#75423a',7)
        paw(foot+2,h,.37)
      }
-     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#91a5ff','#e89ce2','#ffd7c7'))
+     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#f6eddb','#cfa89c','#74392d'))
      layer(25,-34-bounce,.08,.54,.54,()=>head({...sleeper(0),look:1,open:1,right:1,ears:-.25}))
    })
  }
@@ -159,7 +159,7 @@
  function resize(){
    width=canvas.clientWidth;height=canvas.clientHeight
    canvas.style.imageRendering='pixelated'
-   dpr=.65
+   dpr=.34
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)
    scale=min(width*.42/154,height/110);cx=width*.785
    c.setTransform(canvas.width/(width||1),0,0,canvas.height/(height||1),0,0)
@@ -167,6 +167,20 @@
    drawFrame(0,1,0)
  }
  function drawFrame(sec,id,t){
+   render(sec,id,t)
+   // Quantize the tiny sprite buffer, keeping the page and controls transparent.
+   const pixels=c.getImageData(0,0,canvas.width,canvas.height), data=pixels.data
+   const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
+   for(let i=0;i<data.length;i+=4){
+     if(data[i+3]<92){data[i+3]=0;continue}
+     const n=i/4,x=n%canvas.width,y=Math.floor(n/canvas.width)
+     const grain=(matrix[(y%4)*4+x%4]-7.5)*2.1
+     for(let k=i;k<i+3;k++)data[k]=Math.round((data[k]+grain)/24)*24
+     data[i+3]=255
+   }
+   c.putImageData(pixels,0,0)
+ }
+ function render(sec,id,t){
    c.clearRect(0,0,width,height)
    const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
