@@ -688,7 +688,7 @@ async function maybePeek(){
    const choices=guestList.map((_,i)=>i).filter(i=>i!==lastGuest?.id)
    const id=choices[Math.floor(Math.random()*choices.length)]
    guest.dataset.id=id
-   guest.src='data:image/webp;base64,'+guestList[id]
+   guest.src=guestList[id].startsWith('data:image/')?guestList[id]:'data:image/webp;base64,'+guestList[id]
    await guest.decode()
    if(token!==guestToken)return
    if(!canPeek())return endPeek()
