@@ -15,7 +15,7 @@
  const ease=t=>clamp(t)**2*(3-2*clamp(t))
  const step=(t,a,b)=>ease((t-a)/(b-a))
  const pulse=(t,a,b,r=.12)=>step(t,a,a+r)*step(t,b,b-r)
- const ink='#493567',milk='#fffcff'
+ const ink='#26366c',milk='#f4fbff'
  function layer(x,y,angle,sx,sy,paint){
    c.save();c.translate(x,y);c.rotate(angle);c.scale(sx,sy);paint();c.restore()
  }
@@ -37,17 +37,17 @@
    oval(x,y,r,r,halo(x,y,r,color,color.slice(0,7)+'00'))
  }
  function heart(x,y,size){
-   layer(x,y,0,size,size,()=>shape('M0 6 C-19 -5 -5 -12 0 -5 C5 -12 19 -5 0 6',linear(0,-8,0,6,'#ffbdda','#f35688')))
+   layer(x,y,0,size,size,()=>shape('M0 6 C-19 -5 -5 -12 0 -5 C5 -12 19 -5 0 6',linear(0,-8,0,6,'#a4edff','#6171f4')))
  }
  function paw(x,y,s,angle=0,pads=false){
    layer(x,y,angle,s,s,()=>{
      const foot='M-18 1 L-12 -9 L-1 -12 L12 -9 L18 1 L14 9 L0 12 L-14 9Z'
-     shape(foot,'#dcdfff');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#f1c5f8')
-     shape(foot,'#b0a1e2',2)
+     shape(foot,'#d7e7ff');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#a7baff')
+     shape(foot,'#849de3',2)
      if(pads){
-       oval(0,3,7,5,'#ee82ab')
-       for(let i=-1;i<=1;i++)oval(8*i,-6+abs(i)*2,2.7,3,'#f798b7')
-     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#b9a3e6',1.3)
+       oval(0,3,7,5,'#6878db')
+       for(let i=-1;i<=1;i++)oval(8*i,-6+abs(i)*2,2.7,3,'#8196f8')
+     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#899fe0',1.3)
    })
  }
  // Faceted rose enamel with a dark silhouette, drawn at console resolution.
@@ -55,17 +55,17 @@
  function ear(side,angle){
    layer(36*side,-21,angle*side,side,1,()=>{
      const ear='M-24 -10 L9 -37 L14 -36 L21 10Z'
-     shape(ear,'#dadaff');shape(ear,'#b1a5e5',2.5)
-     shape('M-10 -12 L10 -29 L15 -1Z','#f7c1ed')
+     shape(ear,'#d9e8ff');shape(ear,'#899de4',2.5)
+     shape('M-10 -12 L10 -29 L15 -1Z','#9daaff')
    })
  }
  function eye(x,open,look,down){
    layer(x,2,-Math.sign(x)*.08,1,1,()=>{
      if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
-       if(open>.75)shape('M-12 -17 L10 -18','#656394',1.8)
+       if(open>.75)shape('M-12 -17 L10 -18','#536498',1.8)
        const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
-       shape(lid,'#e5e6ff')
+       shape(lid,'#eff5ff')
        c.save();c.clip(lid)
        oval(look*7,down*2,10,13,'#141956')
        c.restore()
@@ -77,24 +77,24 @@
    layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
      ear(-1,-.06+o.ears+o.flick);ear(1,.02+o.ears)
      const face='M-56 -4 L-45 -25 L-22 -40 L9 -42 L33 -35 L50 -19 L57 4 L51 22 L31 36 L2 42 L-29 37 L-49 24 L-57 10Z'
-     shape(face,'#d8dcff')
-     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#e2e4ff')
-     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#dee1ff')
-     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#e5cffd')
-     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#f3c4f6')
-     shape('M2 42 L31 36 L51 22 L9 30Z','#edb1ed')
-     shape(face,'#b1a5e5',2.5)
+     shape(face,'#d8e4ff')
+     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#e6f4ff')
+     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#e0edff')
+     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#c3cdff')
+     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#b0caff')
+     shape('M2 42 L31 36 L51 22 L9 30Z','#9babf7')
+     shape(face,'#899de4',2.5)
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
          eye(22*side,side===1?o.right:o.open,o.look,o.down)
-         glow(side*33,14,12,'#fda6ef65')
-         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#c8adea',1.45)
+         glow(side*33,14,12,'#79adff65')
+         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#8ca1df',1.45)
        }
        shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12',edge)
        if(o.mouth>0){
          oval(0,21,5,8*o.mouth,ink)
-         oval(0,22+4*o.mouth,3,2*o.mouth,'#ff95ae')
+         oval(0,22+4*o.mouth,3,2*o.mouth,'#95b9ff')
        }else shape('M-10 17 Q-6 27 0 17 Q6 27 10 17',edge,3.4)
      })
    })
@@ -109,11 +109,11 @@
          for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
            const x=(i+.5)*w/cols-w/2,y=(j+.5)*h/rows-h/2
            for(let a=0;a<tau;a+=PI/2)oval(x+3*cos(a),y+3*sin(a),2.6,2.6,milk)
-           oval(x,y,2.3,2.3,'#ffaa64')
+           oval(x,y,2.3,2.3,'#566fe6')
          }
        })
      }
-     oval(0,-36,25,6,'#fff8dd');oval(0,-36,16,4,'#7591ae');oval(2,-35,11,2,'#bdebdc')
+     oval(0,-36,25,6,'#e2f5ff');oval(0,-36,16,4,'#7591ae');oval(2,-35,11,2,'#bdebdc')
      if(torn)for(const d of [-11,0,11]){
        layer(d,-22,0,1,torn,()=>{
          shape('M0 0 L2 27 L0 30 L-4 50 L-6 31 L-4 25Z','#647590')
@@ -125,10 +125,10 @@
  function tape(t){
    const a=pulse(t,.06,.93),length=76*step(t,.12,.52)*step(t,.63,.54)
    layer(-45,20,.04,a,a,()=>{
-     shape('M0 -5h'+(length+1)+'v10H0Z','#fff2a1')
+     shape('M0 -5h'+(length+1)+'v10H0Z','#acf3ff')
      for(let i=8;i<length;i+=6)shape('M'+i+' -5v'+(i%12===8?6:3),ink,1)
      shape('M'+length+' -5v14',ink,2.5)
-     oval(0,0,16,16,halo(-6,-8,24,'#fff8bf','#ffac67','#f66896'))
+     oval(0,0,16,16,halo(-6,-8,24,'#cef6ff','#86caff','#6062de'))
      oval(0,0,7,7,milk)
      paw(length+2,-5-18*pulse(t,.57,.83),.73,-.3)
    })
@@ -143,16 +143,16 @@
      tail.moveTo(-26,-22-bounce)
      if(chasing)tail.bezierCurveTo(-69,-56,-32,-87,10,-55+sin(phase)*6)
      else tail.bezierCurveTo(-52,-19,-44,-43,-65,-39+sin(phase)*10)
-     shape(tail,linear(-60,-32,-26,-20,'#f6bcea','#9d8eee'),8)
+     shape(tail,linear(-60,-32,-26,-20,'#b7d8ff','#879bef'),8)
      for(const side of [-1,1])for(const end of [-1,1]){
        const a=phase+(side<0?1.2:0)+(end<0?PI:0)
        const foot=end*21+sin(a)*17,h=-4-max(0,cos(a))*11
        const leg=new Path2D()
        leg.moveTo(end*17,-20-bounce);leg.lineTo(end*21+sin(a)*9,-13-bounce);leg.lineTo(foot,h)
-       shape(leg,side===1?'#e6dfff':'#b697df',7)
+       shape(leg,side===1?'#d8eaff':'#8498de',7)
        paw(foot+2,h,.37)
      }
-     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#dcdfff','#ffc4eb','#a690ed'))
+     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#d7e7ff','#c0cfff','#929df1'))
      layer(25,-34-bounce,.08,.54,.54,()=>head({...sleeper(0),look:1,open:1,right:1,ears:-.25}))
    })
  }
@@ -262,12 +262,12 @@
    }
    const s=scale*size
    layer(center,height-44*s,0,s,s,()=>{
-     oval(0,37,56,7,halo(0,36,55,'#53408840','#53408800'))
+     oval(0,37,56,7,halo(0,36,55,'#364b9240','#364b9200'))
      head(o)
      if(id===22){
        const tail=new Path2D()
        tail.moveTo(-35,38);tail.bezierCurveTo(-63,10,-46,-6,-22+31*sin(t*tau*2),0)
-       if(o.back)shape(tail,linear(0,36,0,-4,'#9481ee','#ffadd6'),12*a+.01)
+       if(o.back)shape(tail,linear(0,36,0,-4,'#7788ed','#b2ddff'),12*a+.01)
      }
      if(id===23)paper(-16,91-73*a,.66,32,61)
      if(id===24)tape(t)
