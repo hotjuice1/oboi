@@ -835,8 +835,8 @@
  const firstIdleScene=smokeScene+1,lastIdleScene=firstIdleScene+9
  const firstEpic=lastIdleScene+1,lastEpic=firstEpic+7,openingScene=firstEpic+1
  // Keep the remaining scene IDs stable for existing preview links.
- const retiredEpic=firstEpic+5
- const isEpic=id=>id>=firstEpic&&id<=lastEpic&&id!==retiredEpic
+ const retiredEpics=new Set([firstEpic+2,firstEpic+5])
+ const isEpic=id=>id>=firstEpic&&id<=lastEpic&&!retiredEpics.has(id)
  const epicIds=Array.from({length:8},(_,i)=>firstEpic+i).filter(isEpic)
  const isOverlay=id=>id===34||isEpic(id)
  function tuftRing(amount){
@@ -974,7 +974,7 @@
  // Original mini-cinematics, made from the same faceted kitten geometry.
  const palettes=[
    ['#13192a','#425749','#b9e59c'],['#21122f','#7562b7','#ffc8f4'],
-   ['#15243b','#59628e','#d1dfff'],['#101427','#284f88','#7de6ff'],
+   null,['#101427','#284f88','#7de6ff'],
    ['#211633','#553a87','#e3c3ff'],null,
    ['#230f32','#69263b','#ff6b92'],['#152036','#2f456b','#82edff']
  ]
@@ -986,17 +986,11 @@
    if(r<=0||width<=0)return
    const p=new Path2D();p.arc(x,y,r,from,to);shape(p,color,width)
  }
- function energized(x,y,angle,length,color,metal=false){
+ function energized(x,y,angle,length,color){
    layer(x,y,angle,1,1,()=>{
-     if(metal){
-       shape('M-7 0 L-9 -55 L0 -87 L9 -55 L7 0Z','#aab0c8')
-       shape('M0 -1 V-87 L9 -55 L7 0Z','#828aab')
-     }else{
-       shape('M0 -2 V-'+length,color,11)
-     }
+     shape('M0 -2 V-'+length,color,11)
      shape('M-6 0 H6 V21 H-6Z','#56506e')
-     if(metal){shape('M-16 -2 Q0 5 16 -2','#eac18a',6);oval(0,22,6,5,'#c7a2ef')}
-     else{shape('M-7 1 H7 M-6 16 H6','#cad4e5',3);oval(2,7,2,2,color)}
+     shape('M-7 1 H7 M-6 16 H6','#cad4e5',3);oval(2,7,2,2,color)
    })
  }
  function gate(x,y,angle,color,u){
@@ -1023,10 +1017,7 @@
          linear(-30,20,45,95,cape,'#282444'))
      }
      catBody({...p,feet,suit,trim,tilt})
-     if(costume==='armor'){
-       shape('M-21 45 L0 38 L21 45 L17 65 L0 75 L-17 65Z','#929bb8')
-       shape('M0 43 V71 M-17 60 L0 67 L17 60','#7887a5',2)
-     }else if(costume==='robe'){
+     if(costume==='robe'){
        shape('M-18 30 L0 61 L18 30 L10 80 H-10Z','#342b50')
        shape('M-18 32 L0 60 L18 32','#c8b7f4',3)
        oval(0,60,5,6,'#ad8ebb')
@@ -1042,12 +1033,7 @@
      layer(3*sin(turn),1.9*sin(beat*3),lean,1,1,()=>{
      portrait({...p,eyes:eyes*blink,look,red,zombie,sigil},turn,nod)
      layer(27*sin(turn),29*sin(nod),0,1,1,()=>{
-     if(costume==='armor'){
-       shape('M-52 -11 L-45 -34 L-28 -44 L0 -49 L28 -44 L45 -34 L52 -11 L40 -16 L28 -30 L-28 -30 L-40 -16Z',
-         '#959dbc')
-       shape('M-49 -1 L-47 20 L-35 29 L-32 17 M49 -1 L47 20 L35 29 L32 17','#bed0e6',6)
-       shape('M0 -49 V-31','#514e7c',2)
-     }else if(costume==='robe'){
+     if(costume==='robe'){
        shape('M-47 -28 L-6 -76 L17 -82 L10 -64 L47 -28Z','#64548d')
        shape('M-51 -28 Q0 -42 51 -28 Q0 -9 -51 -28Z','#67578e')
        shape('M-21 -48 L24 -42','#c2a8ef',5)
@@ -1076,14 +1062,6 @@
      }
      shape('M'+(-X)+' 149 Q0 108 '+X+' 149 V'+Y+' H'+(-X)+'Z','#152c2c')
      for(let k=0;k<5;k++)oval(-X+2*X*((k*.37+phase*.18)%1),147+11*k,50,5,'#a5c9b635')
-   }else if(i===2){
-     const arch='M-115 164 V-51 Q-115 -126 0 -178 Q115 -126 115 -51 V164'
-     shape(arch,'#53617e',21);shape(arch,'#afbbd3',4)
-     for(let side of [-1,1]){
-       shape('M'+side*103+' -125 V122','#999fbd',12)
-       shape('M'+side*70+' -99 V20','#4e5878',3)
-       shape('M'+side*84+' -103 L'+side*108+' -103 V-27 L'+side*96+' -38 L'+side*84+' -27Z','#ac86ce')
-     }
    }else if(i===3){
      oval(-66,-103,57,57,linear(-104,-145,-15,-62,'#8894bb','#4b709c','#293454'))
      layer(-66,-103,-.24,1,1,()=>ring(0,0,74,'#b3bde5',3,.34))
@@ -1185,22 +1163,22 @@
              shape('M-87 8 H87',accent,2)
            })
          }
-       }else if(i===2||i===3){
-         const metal=i===2,color=metal?'#9499b8':'#78adcf'
+       }else if(i===3){
+         const color='#78adcf'
          // Trail samples use the same moving grip, shoulder and blade angle as the sword.
          const strike=u=>{
            const wind=pulse(u,.12,.43,.105),slash=step(u,.33,.46),back=step(u,.57,.69)
-           const spin=metal?0:tau*step(u,.695,.86)
+           const spin=tau*step(u,.695,.86)
            const reach=slash-back,drive=pulse(u,.28,.62,.125)+.65*pulse(u,.545,.8,.11)
            const angle=.48+.45*wind-2.37*reach+spin-.23*back
            const hx=37-61*reach+6*wind,hy=39-25*wind+13*reach
            return {angle,hx,hy,drive,x:-19+35*reach,y:-39+8*wind-12*drive,
-             tilt:.16*wind-.2*reach+.09*back,length:metal?87:92*step(u,.12,.29)}
+             tilt:.16*wind-.2*reach+.09*back,length:92*step(u,.12,.29)}
          }
          const pose=strike(t),{angle,hx,hy,drive,length}=pose
          ;({x,y,tilt}=pose)
-         p.suit=metal?'#9ca8c6':'#555071';p.trim=metal?'#d8dcf0':'#a78ed1'
-         p.costume=metal?'armor':'space';p.cape=metal?'#9360a9':'#6954b2'
+         p.suit='#555071';p.trim='#a78ed1'
+         p.costume='space';p.cape='#6954b2'
          p.look=sin(angle);p.eyes=1-.32*drive;p.duck=drive
          p.hands=[[-33-12*drive,48+12*drive],[hx,hy]]
          // Keep the soles planted through the wind-up and step into each strike.
@@ -1209,7 +1187,7 @@
            return [fx,(59-y-fx*sin(tilt)-knee)/cos(tilt)]
          })
          p.prop=()=>layer(hx,hy,angle,1,1,()=>{
-           if(length>1)energized(0,-9,0,length,color,metal)
+           if(length>1)energized(0,-9,0,length,color)
            else shape('M0 -9 V12','#cbc9df',10)
          })
          const tip=(u,r)=>{
@@ -1217,7 +1195,7 @@
            return [f.x+f.hx*cos(f.tilt)-f.hy*sin(f.tilt)+sin(a)*r,f.y+f.hx*sin(f.tilt)+f.hy*cos(f.tilt)-cos(a)*r]
          }
          after=()=>{
-           const slash=P(.325,.533,.055)+P(.564,metal?.763:.91,.055)
+           const slash=P(.325,.533,.055)+P(.564,.91,.055)
            if(slash>.01){
              for(let k=1;k<=11;k++){
                const [ax,ay]=tip(t-.006*k,length+9),[bx,by]=tip(t-.006*(k-1),length+9)
@@ -1503,7 +1481,7 @@
  }
  const demo=()=>{
    const match=/^#cat(?:=([1-9]|[12]\d|3[0-5]|6[1-9]|7[0-9]))?$/.exec(location.hash)
-   return +match?.[1]===retiredEpic?null:match
+   return retiredEpics.has(+match?.[1])?null:match
  }
  const danceDemo=()=>/^#dance(?:=([1-9]|1\d|2[0-5]))?$/.exec(location.hash)
  let playlistIndex=0
