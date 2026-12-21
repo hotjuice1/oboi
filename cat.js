@@ -69,7 +69,7 @@
            shape(slit,'#fffada')
            c.save();c.clip(new Path2D(slit))
            oval(0,1,6,12,'#201840')
-           oval(-2,-1,1.8,2,milk)
+           if(c!==rushCtx)oval(-2,-1,1.8,2,milk)
            c.restore()
            shape(slit,'#251547',3)
            shape('M-16 -2 Q3 -9 18 -17','#281746',4.6)
@@ -101,7 +101,7 @@
          c.save();c.globalAlpha=red
          oval(look*7,down*2,11,13,'#ad193f')
          oval(look*7,down*2,6.5,10,'#50152e')
-         oval(look*7-3,down*2-4,2.1,2.6,'#ffd8e4')
+         if(c!==rushCtx)oval(look*7-3,down*2-4,2.1,2.6,'#ffd8e4')
          c.restore()
        }
        if(zombie>.01){
@@ -124,14 +124,21 @@
      })
    })
  }
+ // The close-up and header use the same pigment layers and pixel palette.
+ const furBase=()=>linear(0,-43,0,43,'#e1edff','#a2adff','#c6acff','#ffb4d2','#ffe1da')
+ function paintFur(face){
+   shape(face,furBase())
+   c.save();c.clip(new Path2D(face))
+   glow(23,-22,49,'#6354e5e8');glow(-29,-4,45,'#ffaccb')
+   glow(-12,18,31,'#fff3b1');glow(29,22,32,'#ff91b6')
+   c.restore()
+ }
  function head(o){
    layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
      ear(-1,-.06+o.ears+o.flick);ear(1,.02+o.ears)
      const face='M-56 -4 L-45 -25 L-22 -40 L9 -42 L33 -35 L50 -19 L57 4 L51 22 L31 36 L2 42 L-29 37 L-49 24 L-57 10Z'
-     shape(face,linear(0,-43,0,43,'#e1edff','#a2adff','#c6acff','#ffb4d2','#ffe1da'))
+     paintFur(face)
      c.save();c.clip(new Path2D(face))
-     glow(23,-22,49,'#6354e5e8');glow(-29,-4,45,'#ffaccb')
-     glow(-12,18,31,'#fff3b1');glow(29,22,32,'#ff91b6')
      if(o.zombie>0){
        c.save();c.globalAlpha=o.zombie*.88
        shape(face,linear(-25,-40,35,42,'#d7e9ae','#749b88','#b1d09f','#dce9be'))
@@ -316,8 +323,8 @@
      const [ex,ey]=project(d*35,-24,-10)
      const flick=.19*sin(p.time*22+d)*pulse(p.time,.17,.81,.2)
      layer(ex,ey,d*(.04+flick+.46*fury),d*(1-.18*d*sy),1,()=>{
-       shape('M-25 -5 L8 -38 L16 -40 L23 14Z',linear(0,-40,14,9,'#ebebff','#9a9cef','#7155ae'))
-       shape('M-12 -9 L12 -31 L15 1Z',linear(10,-32,0,-1,'#67487b','#da8abc','#ffc4dc'))
+       shape('M-25 -5 L8 -38 L16 -40 L23 14Z',linear(0,-37,0,9,'#d7f0ff','#8885f4','#ffadd7'))
+       shape('M-12 -9 L12 -31 L15 1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
        shape('M-15 -4 L1 -15 L-1 -8 L9 -12 L12 1Z','#f1c8ff')
      })
    }
@@ -334,24 +341,22 @@
      f.moveTo(A[0],A[1]);f.lineTo(B[0],B[1]);f.lineTo(C[0],C[1]);f.lineTo(D[0],D[1]);f.closePath()
      panels.push([f,(A[2]+B[2]+C[2]+D[2])/4,j,(A[0]+B[0])/2])
    }
-   const skin=linear(-12,-44,8,43,'#e3e5ff','#b3acff','#ccaef4','#ffd4df','#a67eb6')
    const coat=new Path2D()
-   for(const [f,z,j,x] of panels.sort((a,b)=>a[1]-b[1])){
-     shape(f,skin,1.3);shape(f,skin)
-     const shade=clamp(.17-z*.004+x*.002+(j>4?.14:0))
-     c.globalAlpha=shade;shape(f,'#45286b');c.globalAlpha=1
-     coat.addPath(f)
-   }
+   for(const [f] of panels)coat.addPath(f)
+   paintFur(coat)
    c.save();c.clip(coat)
-   glow(25,-21,45,'#6343e4c9');glow(-34,-9,41,'#ffa6c8bc')
-   glow(-15,18,40,'#fff4cbd0');glow(30,18,32,'#ff7daa98')
+   // Keep the side planes shallow so the face reads like the small sprite.
+   for(const [f,z,j,x] of panels){
+     c.globalAlpha=clamp(.07-z*.002+x*.0007+(j>4?.06:0))
+     shape(f,'#45286b')
+   }
+   c.globalAlpha=1
    if(zombie){c.globalAlpha=zombie*.83;shape(coat,linear(0,-40,10,40,'#e1e9ab','#759682','#bad6a9'));c.globalAlpha=1}
    c.restore()
    for(const d of [-1,1]){
      const [x,y]=project(d*22,2,37)
      layer(x-d,y,-d*.06,1-d*sy*.26,1,()=>{
        eye(d,eyes,look*.64,0,null,fury,red,sigil,zombie)
-       if(!sigil&&!zombie&&fury<.12&&eyes>.58)oval(look*4-3,0,2.4,2.4,milk)
      })
      const [u,v]=project(34*d,15,29)
      for(let k=0;k<2;k++)shape('M'+u+' '+(v+5*k)+' l'+(25*d)+' '+(k*9-5),'#fff2ffb3',1.65)
@@ -377,7 +382,7 @@
      const f=new Path2D()
      f.moveTo(0,-r);f.lineTo(h,-s);f.arc(h,0,s,-PI/2,PI/2)
      f.lineTo(0,r);f.arc(0,0,r,PI/2,1.5*PI)
-     shape(f,linear(0,-r,0,r,'#dfdafa',color,color,'#6a5297'))
+     shape(f,linear(0,-r,0,r,color,color,'#998adb'))
    })
  }
  function catBody(p){
@@ -397,9 +402,9 @@
      paw(fx,fy,.66,d*.19,p.attack)
    })
    const body='M-17 19 L-27 46 L-25 71 L-14 80 L7 82 L23 76 L28 55 L19 20Z'
-   shape(body,linear(-27,45,27,51,'#645593',suit,trim,suit,'#554781'))
+   shape(body,linear(0,30,0,86,suit,trim,'#947fcc'))
    shape('M-20 34 L-8 71 L-24 67Z','#67578a54')
-   if(p.attack||!p.costume)shape('M-13 39 L0 48 L11 39 Q25 75 0 77 Q-22 75 -13 39',linear(0,39,0,77,'#8371b9','#ffe2ed','#c1abef'))
+   if(p.attack||!p.costume)shape('M-13 39 L0 48 L11 39 Q25 75 0 77 Q-22 75 -13 39',linear(0,39,0,77,'#a996df','#efc4e6','#c1abef'))
    shape('M-26 35 Q0 58 26 33 L20 23 H-21Z','#452a7055')
  }
  function arm(d,hx,hy,color,depth=0){
@@ -425,15 +430,6 @@
      c.fillRect(-X,-Y,2*X,2*Y)
    }finally{c=actor}
    c.imageSmoothingEnabled=false;c.drawImage(scenery,-X,-Y,X*2,Y*2)
- }
- function consoleFinish(){
-   const w=rush.width,h=rush.height,img=c.getImageData(0,0,w,h),a=img.data
-   const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-     const j=(y*w+x)*4,d=(bayer[(y%4)*4+x%4]-7.5)*.8
-     for(let k=0;k<3;k++)a[j+k]=Math.round((a[j+k]+d)/12)*12
-   }
-   c.putImageData(img,0,0)
  }
  function pounce(t){
    if(!rush.isConnected)document.body.append(rush)
@@ -498,7 +494,7 @@
            paw(0,0,1,0,body>.4)
            for(let k=-1;k<=1;k++)layer(k*10,-6+abs(k)*2,.1*k,fury,fury,()=>{
              shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z','#5a407c',2.2)
-             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z',milk)
+             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z','#dad4e6')
            })
          })
        }
@@ -518,12 +514,11 @@
            if(!m)line.moveTo(px,py);else line.lineTo(px,py)
          }
          c.globalAlpha=fade
-         shape(line,'#452554c9',3.65*unit);shape(line,'#fff5ff',1.85*unit)
-         if(v<1)twinkle(px,py,unit*6,'#ffe9ac')
+         shape(line,'#372447',4*unit);shape(line,'#b4a1c8',2*unit)
        }
      })
      c.globalAlpha=1
-     consoleFinish()
+     pixelFilter(rush)
    }finally{c=small}
  }
  function drawFrame(sec,id,t){
@@ -537,15 +532,17 @@
  function pixelFilter(surface){
    // Both the header and the full-screen sprite use the same palette and dithering.
    const pixels=c.getImageData(0,0,surface.width,surface.height), data=pixels.data
+   // Only the small sprite needs a hard silhouette. Keep the backdrop fade.
+   const cutout=surface===canvas
    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
    for(let i=0;i<data.length;i+=4){
-     if(data[i+3]<92){data[i+3]=0;continue}
+     if(cutout&&data[i+3]<92){data[i+3]=0;continue}
      const n=i/4,x=n%surface.width,y=Math.floor(n/surface.width)
      const grain=(matrix[(y%4)*4+x%4]-7.5)*1.25
      if(data[i+2]>data[i+1] && data[i+2]>data[i]){
        for(let k=i;k<i+3;k++)data[k]+=grain*.28
      }else for(let k=i;k<i+3;k++)data[k]=Math.round((data[k]+grain)/24)*24
-     data[i+3]=255
+     if(cutout)data[i+3]=255
    }
    c.putImageData(pixels,0,0)
  }
@@ -989,14 +986,12 @@
  function energized(x,y,angle,length,color,metal=false){
    layer(x,y,angle,1,1,()=>{
      if(metal){
-       shape('M-7 0 L-9 -55 L0 -87 L9 -55 L7 0Z',linear(-10,-50,10,-50,'#647892','#f8f6ff','#9baac5'))
-       shape('M0 -8 V-81','#f5fbff',1.8)
+       shape('M-7 0 L-9 -55 L0 -87 L9 -55 L7 0Z','#aab0c8')
+       shape('M0 -1 V-87 L9 -55 L7 0Z','#828aab')
      }else{
-       shape('M0 -2 V-'+length,color+'48',22)
        shape('M0 -2 V-'+length,color,11)
-       shape('M0 -2 V-'+length,'#f3ffff',4)
      }
-     shape('M-6 0 H6 V21 H-6Z',linear(-5,0,5,0,'#2d2949','#8d8ba5','#49405d'))
+     shape('M-6 0 H6 V21 H-6Z','#56506e')
      if(metal){shape('M-16 -2 Q0 5 16 -2','#eac18a',6);oval(0,22,6,5,'#c7a2ef')}
      else{shape('M-7 1 H7 M-6 16 H6','#cad4e5',3);oval(2,7,2,2,color)}
    })
@@ -1009,11 +1004,7 @@
      for(let k=0;k<3;k++){
        if(r<=4*k)continue
        ring(0,0,r-4*k,color+(k?'64':'50'),4.5-k)
-       arc(0,0,r-4*k,k*2+u*5,k*2+u*5+2.7,k===0?'#eafcff':color,k===0?3:2)
-     }
-     for(let k=0;k<8;k++){
-       const z=k*tau/8+u*tau*2
-       twinkle((r+4)*cos(z),(r+4)*sin(z),2,color)
+       arc(0,0,r-4*k,k*2+u*5,k*2+u*5+2.7,color,k===0?3:2)
      }
    })
  }
@@ -1030,12 +1021,12 @@
      }
      catBody({...p,feet,suit,trim,tilt})
      if(costume==='armor'){
-       shape('M-21 45 L0 38 L21 45 L17 65 L0 75 L-17 65Z',linear(-22,43,24,66,'#636d87','#ebecfa','#8d8bb1'))
+       shape('M-21 45 L0 38 L21 45 L17 65 L0 75 L-17 65Z','#929bb8')
        shape('M0 43 V71 M-17 60 L0 67 L17 60','#7887a5',2)
      }else if(costume==='robe'){
        shape('M-18 30 L0 61 L18 30 L10 80 H-10Z','#342b50')
        shape('M-18 32 L0 60 L18 32','#c8b7f4',3)
-       twinkle(0,60,8,'#ffe6ad')
+       oval(0,60,5,6,'#ad8ebb')
      }else if(costume==='web'){
        shape('M-22 40 L0 52 L22 40 M-20 66 L0 52 L20 66 M0 40 V75','#b6c8fe',2)
        shape('M-8 51 L0 44 L8 51 L0 61Z','#d4edff')
@@ -1053,14 +1044,14 @@
      layer(27*sin(turn),29*sin(nod),0,1,1,()=>{
      if(costume==='armor'){
        shape('M-52 -11 L-45 -34 L-28 -44 L0 -49 L28 -44 L45 -34 L52 -11 L40 -16 L28 -30 L-28 -30 L-40 -16Z',
-         linear(-45,-35,45,-10,'#7986a4','#f2f4ff','#9aa8c7'))
+         '#959dbc')
        shape('M-49 -1 L-47 20 L-35 29 L-32 17 M49 -1 L47 20 L35 29 L32 17','#bed0e6',6)
        shape('M0 -49 V-31','#514e7c',2)
      }else if(costume==='robe'){
-       shape('M-47 -28 L-6 -76 L17 -82 L10 -64 L47 -28Z',linear(-35,-60,40,-27,'#49406d','#9381c9','#45335e'))
+       shape('M-47 -28 L-6 -76 L17 -82 L10 -64 L47 -28Z','#64548d')
        shape('M-51 -28 Q0 -42 51 -28 Q0 -9 -51 -28Z','#67578e')
        shape('M-21 -48 L24 -42','#c2a8ef',5)
-       twinkle(9,-48,5,'#ffe1a6')
+       oval(9,-48,4,4,'#9278a7')
      }else if(costume==='web'){
        // Original violet-and-indigo domino mask; the kitten's normal ears stay visible.
        const mask='M-52 -8 Q-46 -26 -21 -16 L0 -10 L21 -16 Q46 -26 52 -8 L48 15 Q24 27 0 11 Q-24 27 -48 15Z'
@@ -1085,7 +1076,7 @@
    const [base,mid,accent]=palettes[i]
    c.fillStyle=linear(-X,-Y,X,Y,base,mid,base);c.fillRect(-X,-Y,2*X,2*Y)
    const phase=step(t,.12,.8)
-   oval(0,-90,105,105,halo(0,-90,105,accent+'68',accent+'00'))
+   
    if(i===0){
      oval(55,-115,35,35,'#cde9b2')
      for(let k=0;k<9;k++){
@@ -1105,10 +1096,6 @@
    }else if(i===3){
      oval(-66,-103,57,57,linear(-104,-145,-15,-62,'#8894bb','#4b709c','#293454'))
      layer(-66,-103,-.24,1,1,()=>ring(0,0,74,'#b3bde5',3,.34))
-     for(let k=0;k<15;k++){
-       const x=-X+2*X*((k*.073+phase*.035)%1),y=-Y+2*Y*((k*.317)%1)
-       twinkle(x,y,k%4===0?3.5:1.6,'#eff6ff')
-     }
    }else if(i===4){
      for(let d of [-1,1]){
        shape('M'+d*X+' -155 H'+d*76+' V158 H'+d*X+'Z','#292537')
@@ -1140,11 +1127,6 @@
      }
      for(let k=0;k<3;k++)ring(0,-55,62+k*35+15*phase,accent+'58',1.5)
    }
-   for(let j=0;j<24;j++){
-     const x=-X+2*X*((j*.618+t*.09)%1),y=-Y+2*Y*((j*.137+t*.11)%1)
-     const r=.8+(j%3)*.65
-     if(i!==6)twinkle(x,y,r,accent+'a0')
-   }
  }
  function epicScene(id,t){
    if(!rush.isConnected)document.body.append(rush)
@@ -1170,11 +1152,7 @@
          const u=(t-start)/duration
          if(u<=0||u>=1)return
          const r=radius*(1-(1-u)**3)
-         ring(x,y,r,color,2.7*(1-u))
-         for(let k=0;k<16;k++){
-           const a=k*2.4,d=r*(.43+.58*(k%5)/4)
-           twinkle(x+cos(a)*d,y+sin(a)*d+19*u*u,(1-u)*(4+k%6),k%2?milk:color)
-         }
+         ring(x,y,r,color+'79',2.7*(1-u))
        }
        let y=-42-2*beat,x=0,size=1,tilt=.02*beat,after=()=>{}
        const p={time:t,feet:[[-15,98],[15,98]],hands:[[-34,55],[34,55]],eyes:1-P(.125,.17,.018),look:0}
@@ -1207,13 +1185,13 @@
          p.feet=[[-16-12*jump,98-17*jump-14*crouch],[18,98-10*crouch]]
          for(let k=0;k<36;k++){
            const a=tau*k/36+q*.17,r=65+phaseOf(t*3,k)*145
-           layer(0,-20,a,1,1,()=>shape('M0 '+r+' v'+(8+60*jump),'#fbdafa99',1+k%3))
+           layer(0,-20,a,1,1,()=>shape('M0 '+r+' v'+(8+60*jump),'#997eae66',1+k%3))
          }
          after=()=>{
            burst(0,72,.72,.21,accent,125)
            const cut=-X-100+(2*X+200)*S(.385,.52)
            layer(cut,0,-.27,1,1,()=>{
-             c.fillStyle='#ffdcf7';c.fillRect(-18,-Y*2,36,Y*4);c.fillRect(7+20,-Y*2,4,Y*4)
+             c.fillStyle='#28223e';c.fillRect(-18,-Y*2,36,Y*4);c.fillRect(7+20,-Y*2,4,Y*4)
            })
            const bar=16+26*close
            c.fillStyle='#17122d';c.fillRect(-X,-Y,X*2,bar);c.fillRect(-X,Y-bar,X*2,bar)
@@ -1221,11 +1199,11 @@
            layer(0,130+25*(1-end),-.06,end,end,()=>{
              c.fillStyle=milk;c.font='bold 15px sans-serif';c.textAlign='center'
              c.fillText('КОТ • ПРОБУЖДЕНИЕ',0,0)
-             shape('M-87 8 H87',accent,2);twinkle(92,8,7,milk)
+             shape('M-87 8 H87',accent,2)
            })
          }
        }else if(i===2||i===3){
-         const metal=i===2,color=metal?'#ffdeae':'#71ecff'
+         const metal=i===2,color=metal?'#9499b8':'#78adcf'
          // Trail samples use the same moving grip, shoulder and blade angle as the sword.
          const strike=u=>{
            const wind=pulse(u,.12,.43,.105),slash=step(u,.33,.46),back=step(u,.57,.69)
@@ -1250,7 +1228,6 @@
          p.prop=()=>layer(hx,hy,angle,1,1,()=>{
            if(length>1)energized(0,-9,0,length,color,metal)
            else shape('M0 -9 V12','#cbc9df',10)
-           if(!metal)glow(0,-9-length,14,color+'bd')
          })
          const tip=(u,r)=>{
            const f=strike(u),a=f.angle+f.tilt
@@ -1262,10 +1239,8 @@
              for(let k=1;k<=11;k++){
                const [ax,ay]=tip(t-.006*k,length+9),[bx,by]=tip(t-.006*(k-1),length+9)
                shape('M'+ax+' '+ay+' L'+bx+' '+by,color+'73',(12-k)*1.5*slash)
-               shape('M'+ax+' '+ay+' L'+bx+' '+by,milk,(12-k)*.28*slash)
              }
            }
-           for(const u of [.447,.681])burst(...tip(u,length+9),u,.16,color,43)
          }
        }else if(i===4){
          const charge=P(.16,.53,.13),fire=S(.455,.735),levitate=P(.26,.9,.19)
@@ -1278,18 +1253,17 @@
          p.look=.85-1.6*fire
          p.prop=()=>{
            const wand='M'+hx+' '+hy+' L'+tx+' '+ty
-           shape(wand,'#66445d',6);shape(wand,'#ffd9a3',2.4)
-           glow(tx,ty,9+22*charge,'#fed2fcff');twinkle(tx,ty,4+10*charge,milk)
+           shape(wand,'#785d75',6)
+           oval(tx,ty,4+3*charge,4+3*charge,'#ab8fbf')
          }
          layer(0,83,0,1,.28,()=>layer(0,0,q,levitate,levitate,()=>{
-           ring(0,0,76,accent,2);ring(0,0,68,milk,1)
-           for(let k=0;k<8;k++)twinkle(71*cos(k*PI/4),71*sin(k*PI/4),6,milk)
+           ring(0,0,76,'#a389ba',2);ring(0,0,68,'#89769d',1)
          }))
          after=()=>{
            if(t>.455&&t<.8)for(let k=0;k<15;k++){
              const u=step(t-k*.005,.455,.735)
              const bx=mix(34,-70,u),by=mix(-75,-57,u)-64*sin(PI*u)
-             twinkle(bx,by,(15-k)*.8,k%2?accent:milk)
+             oval(bx,by,(15-k)*.49,(15-k)*.49,'#ac91c9')
            }
            burst(-70,-57,.727,.2,'#ffd999',65)
          }
@@ -1305,7 +1279,7 @@
          x=wx-size*(43*cos(tilt)+17*sin(tilt));y=wy-size*(43*sin(tilt)-17*cos(tilt))
          const shift=38-35*cos(q*1.28+.45)
          x+=shift
-         shape('M'+shift+' '+(-Y)+' V'+anchor+' L'+(wx+shift)+' '+wy,milk,2.3)
+         shape('M'+shift+' '+(-Y)+' V'+anchor+' L'+(wx+shift)+' '+wy,'#b2bcd1',2.3)
          for(let k=-3;k<=3;k++)shape('M'+shift+' '+anchor+' L'+(shift+36*k)+' '+(-Y),'#d0edff88',1.5)
          for(let k=0;k<10;k++){
            const u=phaseOf(t*2,k)
@@ -1320,10 +1294,6 @@
          after=()=>{
            const ox=x+22*size,oy=y+size*(2+22*(tilt-.03))
            for(let k=0;k<3;k++)burst(ox,oy,.36+k*.115,.31,'#ff607f',130)
-           if(focus>.01)layer(ox,oy,0,focus,focus,()=>{
-             shape('M-125 0 H125','#ff556b7c',2)
-             twinkle(12,-5,9,milk)
-           })
          }
        }else if(i===7){
          // Two synchronized views of one body crossing the same aperture.
@@ -1337,7 +1307,7 @@
            const u=phaseOf(t*2,k)
            const dx=(k%2?1:-1)*(65+24*sin(k))
            const pathY=roof+span*u
-           if(drop>0&&drop<1)shape('M'+dx+' '+pathY+' v'+(17*drop),'#a2ebff99',2)
+           if(drop>0&&drop<1)shape('M'+dx+' '+pathY+' v'+(17*drop),'#7091b477',2)
          }
          const flail=P(.19,.89,.16)
          p.hands=[[-38-11*flail,54-42*flail+10*flail*beat],[38+11*flail,54-42*flail-10*flail*beat]]
@@ -1346,7 +1316,7 @@
          // After exiting, land on the newly closed lower gate.
          y+=10*P(.675,.77,.036)
          for(const d of [-1,1]){
-           const cy=d<0?roof:floor,col=d<0?'#ffa77c':'#73edff'
+           const cy=d<0?roof:floor,col=d<0?'#cc927c':'#6dacca'
            const v=open*(d<0?1:1-S(.65,.756))
            if(v>.01)layer(0,cy,PI/2,.83*v,1.87*v,()=>gate(0,0,0,col,1))
          }
@@ -1355,7 +1325,7 @@
          if(drop>.01)hero({...p,x,y:y-span,tilt,size})
          c.restore()
          for(const d of [-1,1]){
-           const cy=d<0?roof:floor,col=d<0?'#ffa77c':'#73edff'
+           const cy=d<0?roof:floor,col=d<0?'#cc927c':'#6dacca'
            const v=open*(d<0?1:1-S(.65,.756))
            if(v>.01)layer(0,cy,0,v,.24*v,()=>arc(0,0,79,0,PI,col,8))
          }
@@ -1370,7 +1340,7 @@
        hero({...p,x,y,tilt,size})
        after()
      })
-     consoleFinish()
+     pixelFilter(rush)
    }finally{c=small}
  }
  const phaseOf=(t,k)=>(t*.97+k*.171)%1
