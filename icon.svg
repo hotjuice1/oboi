@@ -1,13 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136"><rect width="136" height="136" fill="#52386b"/><g id="flower">
- <path fill="#f3b797" d="M66 74C18 62 26 19 43 26Q57 32 66 74"/>
- <path fill="#ffddc3" d="M66 74Q44 41 61 12Q84 25 66 74"/>
- <path fill="#f8c3ab" d="M66 74Q80 13 96 24Q110 46 66 74"/>
- <path fill="#f4a987" d="M66 74Q95 39 113 48Q106 69 66 74"/>
- <path fill="#ffdfb6" d="M66 74Q47 47 20 47Q28 69 66 74"/>
- <circle cx="66" cy="71" r="6" fill="#ffdb8d"/>
- <path fill="none" stroke="#dac6ed" stroke-width="2" d="M65 71q15 24-5 61"/>
- <path fill="#dfcefa" d="M71 101Q57 68 23 75Q37 99 71 101"/>
- <path fill="#bba0d8" d="M70 97Q87 67 117 75Q101 95 70 97"/>
- <path fill="#c6abe0" d="M68 113Q46 96 27 103Q44 118 68 113"/>
- <path fill="#efd8ff" d="M68 111Q90 96 105 102Q85 118 68 111"/>
- </g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<defs><radialGradient id="l" cx="98%" cy="59%" r="94%"><stop stop-color="white"/><stop offset=".38" stop-color="#b9c9ff"/><stop offset=".85" stop-color="#453ef8"/><stop offset="1" stop-color="#71a4ff"/></radialGradient>
+<path id="wing" fill="url(#l)" d="M59 64Q39 20 9 18Q6 48 36 62Q10 80 28 99Q46 109 59 64"/></defs>
+<rect width="120" height="120" rx="26" fill="#050507"/><g transform="rotate(-12 60 60)"><use href="#wing"/><use href="#wing" transform="translate(120 0) scale(-1 1)"/><ellipse cx="60" cy="64" rx="2" ry="15" fill="white"/></g></svg>
