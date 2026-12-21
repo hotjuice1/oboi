@@ -654,7 +654,7 @@ document.addEventListener('focusin',fitKeyboard)
 
 // The guest occupies only the decorative kitten's reserved space.
 const guest=$('guest'), mascot=$('kitten')
-const guestChance=.25, guestPause=30*1000
+const guestChance=.03, guestPause=10*60*1000
 let guestBusy=false,guestTimer,guestToken=0,guestList
 let lastGuest=read('guest',null)
 function canPeek(){
