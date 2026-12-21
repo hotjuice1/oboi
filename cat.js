@@ -42,21 +42,21 @@
  function paw(x,y,s,angle=0,pads=false){
    layer(x,y,angle,s,s,()=>{
      const foot='M-18 1 L-12 -9 L-1 -12 L12 -9 L18 1 L14 9 L0 12 L-14 9Z'
-     shape(foot,'#e7e5ff');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#f2b4e2')
-     shape(foot,'#997fc2',2)
+     shape(foot,'#dcdfff');shape('M-14 9 L9 4 L12 -9 L18 1 L14 9 L0 12Z','#f1c5f8')
+     shape(foot,'#b0a1e2',2)
      if(pads){
        oval(0,3,7,5,'#ee82ab')
        for(let i=-1;i<=1;i++)oval(8*i,-6+abs(i)*2,2.7,3,'#f798b7')
-     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#9573b4',1.3)
+     }else shape('M-7 11 q-1 -3 1 -6 M4 11 q-1 -3 1 -6','#b9a3e6',1.3)
    })
  }
  // Faceted rose enamel with a dark silhouette, drawn at console resolution.
- const edge='#242054'
+ const edge='#1a1b50'
  function ear(side,angle){
    layer(36*side,-21,angle*side,side,1,()=>{
      const ear='M-24 -10 L9 -37 L14 -36 L21 10Z'
-     shape(ear,'#e2ddff');shape(ear,'#a38ad0',2.5)
-     shape('M-10 -12 L10 -29 L15 -1Z','#f6b4e8')
+     shape(ear,'#dadaff');shape(ear,'#b1a5e5',2.5)
+     shape('M-10 -12 L10 -29 L15 -1Z','#f7c1ed')
    })
  }
  function eye(x,open,look,down){
@@ -65,11 +65,11 @@
      layer(0,0,0,1,open,()=>{
        if(open>.75)shape('M-12 -17 L10 -18','#656394',1.8)
        const lid=new Path2D('M-20 1 Q-4 -24 20 -1 Q4 22 -20 1Z')
-       shape(lid,'#f7f5ff')
+       shape(lid,'#e5e6ff')
        c.save();c.clip(lid)
-       oval(look*7,down*2,10,13,'#16174d')
+       oval(look*7,down*2,10,13,'#141956')
        c.restore()
-       shape(lid,'#232052',3.3)
+       shape(lid,'#202056',3.3)
      })
    })
  }
@@ -77,19 +77,19 @@
    layer(o.dx,o.dy,o.tilt,1,o.sy,()=>{
      ear(-1,-.06+o.ears+o.flick);ear(1,.02+o.ears)
      const face='M-56 -4 L-45 -25 L-22 -40 L9 -42 L33 -35 L50 -19 L57 4 L51 22 L31 36 L2 42 L-29 37 L-49 24 L-57 10Z'
-     shape(face,'#dedfff')
-     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#f1ebff')
-     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#e9e6ff')
-     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#efc3f6')
-     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#f7bde8')
-     shape('M2 42 L31 36 L51 22 L9 30Z','#dd9ade')
-     shape(face,'#a38ad0',2.5)
+     shape(face,'#d8dcff')
+     shape('M-56 -4 L-45 -25 L-22 -40 L9 -42 L-13 -23Z','#e2e4ff')
+     shape('M-13 -23 L9 -42 L33 -35 L50 -19Z','#dee1ff')
+     shape('M33 -35 L50 -19 L57 4 L51 22 L38 11Z','#e5cffd')
+     shape('M-57 10 L-49 24 L-29 37 L2 42 L31 36 L51 22 L38 11 L9 30 L-24 29Z','#f3c4f6')
+     shape('M2 42 L31 36 L51 22 L9 30Z','#edb1ed')
+     shape(face,'#b1a5e5',2.5)
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
          eye(22*side,side===1?o.right:o.open,o.look,o.down)
-         glow(side*33,14,12,'#ff8ada80')
-         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ab83d1',1.45)
+         glow(side*33,14,12,'#fda6ef65')
+         for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#c8adea',1.45)
        }
        shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12',edge)
        if(o.mouth>0){
@@ -152,7 +152,7 @@
        shape(leg,side===1?'#e6dfff':'#b697df',7)
        paw(foot+2,h,.37)
      }
-     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#e7e5ff','#ffc4eb','#a690ed'))
+     oval(0,-24-bounce,33+4*bounce/6,15,linear(0,-42,0,-10,'#dcdfff','#ffc4eb','#a690ed'))
      layer(25,-34-bounce,.08,.54,.54,()=>head({...sleeper(0),look:1,open:1,right:1,ears:-.25}))
    })
  }
@@ -176,7 +176,9 @@
      if(data[i+3]<92){data[i+3]=0;continue}
      const n=i/4,x=n%canvas.width,y=Math.floor(n/canvas.width)
      const grain=(matrix[(y%4)*4+x%4]-7.5)*1.25
-     for(let k=i;k<i+3;k++)data[k]=Math.round((data[k]+grain)/24)*24
+     if(data[i+2]>data[i+1] && data[i+2]>data[i]){
+       for(let k=i;k<i+3;k++)data[k]+=grain*.28
+     }else for(let k=i;k<i+3;k++)data[k]=Math.round((data[k]+grain)/24)*24
      data[i+3]=255
    }
    c.putImageData(pixels,0,0)
