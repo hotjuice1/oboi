@@ -510,6 +510,18 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,2.9,3.8]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
+ // Only the explicit preview bypasses the shared sprint cooldown.
+ const sprintChance=.01, sprintPause=300000
+ let lastSprint=0
+ function rareSprint(roll){
+   if(roll>=sprintChance)return false
+   const now=Date.now()
+   try{lastSprint=max(lastSprint,Number(localStorage.getItem('oboi.lastSprint'))||0)}catch{}
+   if(now-lastSprint<sprintPause)return false
+   lastSprint=now
+   try{localStorage.setItem('oboi.lastSprint',String(now))}catch{}
+   return true
+ }
  let firstIdle=true,aim=null,withHearts=false
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  function readyForIdle(){
@@ -538,7 +550,7 @@
    else if(scene===1&&now>=nextIdle){
      if(readyForIdle()){
        const roll=Math.random(),pick=(a,n)=>a+Math.floor(Math.random()*n)
-       const id=firstIdle?pick(23,7):roll<.008?pick(30,4):roll<.19?pick(23,7):pick(2,7)
+       const id=rareSprint(roll)?29:firstIdle?pick(23,6):roll<.018?pick(30,4):roll<.19?pick(23,6):pick(2,7)
        firstIdle=false
        setScene(id,now);resetIdle()
      }else nextIdle=now+800
@@ -609,7 +621,7 @@
    hand=null
  }
  const specials=[27,29,24,23,25,26,28,33,30,31,32]
- const doubles=[...specials,2,3,4,5,6,7,8,21,22,9,10,11,12,13,14,15,16,19,20]
+ const doubles=[...specials.filter(id=>id!==29),2,3,4,5,6,7,8,21,22,9,10,11,12,13,14,15,16,19,20]
  let special=0,advance,previousLeap=-Infinity
  function resetTaps(){
    clearTimeout(advance);tapCount=0;lastTap=-Infinity
@@ -625,10 +637,11 @@
      // Let further taps complete the five-tap gesture before choosing a scene.
      advance=setTimeout(()=>{
        if(hand||scene!==18||tapCount!==2||!visible||current||document.hidden||motion.matches)return
-       if(now-previousLeap>60000&&Math.random()<.04){
+       const roll=Math.random()
+       if(now-previousLeap>60000&&roll<.04){
          previousLeap=now;play(34)
        }else{
-         const id=doubles[special++%doubles.length]
+         const id=roll>=.04&&rareSprint(roll-.04)?29:doubles[special++%doubles.length]
          if(id===20)stroke=1
          play(id,id===11?-1:1);withHearts=true
        }
