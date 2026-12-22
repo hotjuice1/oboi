@@ -169,11 +169,21 @@
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
          eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury,o.red,o.sigil,o.zombie,o.dizzy)
+         if(o.judge>.01){
+           c.save();c.globalAlpha*=o.judge
+           shape(side<0?'M-36 -14 Q-24 -20 -10 -12':'M10 -12 Q24 -14 36 -17','#523765',3.3)
+           c.restore()
+         }
          glow(side*33,14,12,'#ff719879')
          for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',1.45)
        }
        shape('M-4 12 Q0 10 4 12 Q4 14 0 17 Q-4 14 -4 12','#e67f84')
-       if(o.fury>.15){
+       if(o.judge>.01){
+         c.save();c.globalAlpha*=1-o.judge
+         shape('M-10 17 Q-6 27 0 17 Q6 27 10 17','#894e73',3.4);c.restore()
+         c.save();c.globalAlpha*=o.judge
+         shape('M-9 24 Q0 19 9 24','#75426c',3.6);c.restore()
+       }else if(o.fury>.15){
          layer(0,23,0,1,.75+o.mouth*.32,()=>{
            shape('M-13 -6 Q0 -3 13 -6 Q10 12 0 12 Q-11 12 -13 -6','#391631')
            oval(0,7,6,3,'#ff88ac')
@@ -2248,14 +2258,14 @@
  const shakeButton=document.createElement('button')
  shakeButton.id='shake-toggle';shakeButton.type='button'
  shakeButton.innerHTML='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8 2 11l2 3M20 8l2 3-2 3M11 17h2"/></svg>'
- let shakeListening=false,shakeEnabled=false,shakeOpted=false,shakeAmount=0,shakeTarget=0,shakeBias=0,shakeLast=-Infinity,shakeTick=0,shakeImpulse=null,gravity=null,lastMotion=0
+ let shakeListening=false,shakeEnabled=false,shakeOpted=false,shakeAmount=0,shakeTarget=0,shakeBias=0,shakeLast=-Infinity,shakeTick=0,shakeImpulse=null,shakeReversals=0,shakeJudgmentAt=0,gravity=null,lastMotion=0
  function paintShakeButton(){
    shakeButton.setAttribute('aria-pressed',String(shakeEnabled))
    shakeButton.setAttribute('aria-label',shakeEnabled?'Выключить реакцию на встряхивание':'Включить реакцию на встряхивание')
    shakeButton.title=shakeButton.getAttribute('aria-label')
  }
  function resetShake(){
-   shakeAmount=shakeTarget=shakeBias=0;shakeLast=-Infinity;shakeImpulse=null;shakeTick=0;gravity=null;lastMotion=0
+   shakeAmount=shakeTarget=shakeBias=0;shakeLast=-Infinity;shakeImpulse=null;shakeReversals=0;shakeJudgmentAt=0;shakeTick=0;gravity=null;lastMotion=0
  }
  function listenShake(){
    if(!shakeListening){window.addEventListener('devicemotion',onShakeMotion,{passive:true});shakeListening=true}
@@ -2306,29 +2316,31 @@
    if(!shakeEnabled){shakeEnabled=true;paintShakeButton()}
    // Interactive gestures, typing, movie reactions and other previews always win.
    if(!canAnimate()||pull?.started||hand||tapCount||demo()||danceDemo()||reelIndex>=0||$('dialog').open||document.body.classList.contains('typing')||
-     (scene!==shakeScene&&scene!==1&&!idleScenes.includes(scene)))return
+     (scene!==shakeScene&&scene!==1&&!idleScenes.includes(scene))){shakeImpulse=null;shakeReversals=0;return}
    // Ordinary handling, one bump or a tilt must not look like a shake.
    // Require two substantial, opposing impulses within a human shake cycle.
    const mag=Math.hypot(...acc),threshold=6
    if(mag<threshold)return
    if(!shakeImpulse||now-shakeImpulse.at>380){
-     shakeImpulse={acc,mag,at:now};return
+     shakeImpulse={acc,mag,at:now};shakeReversals=0;return
    }
    const opposite=acc.reduce((v,x,i)=>v+x*shakeImpulse.acc[i],0)/(mag*shakeImpulse.mag)
    if(opposite>-.22||now-shakeImpulse.at<35)return
    shakeImpulse={acc,mag,at:now}
-   shakeLast=now;shakeTarget=.4+.6*clamp((mag-threshold)/10)
+   // Three deliberate opposite strokes in one burst before the first reaction.
+   if((scene!==shakeScene||now-shakeLast>380||shakeJudgmentAt)&&++shakeReversals<3)return
+   shakeJudgmentAt=0;shakeLast=now;shakeTarget=.4+.6*clamp((mag-threshold)/10)
    shakeBias=clamp((acc[0]+10)/20)*2-1
    if(scene!==shakeScene){setScene(shakeScene,now);restart()}
  }
- function drawDizzy(now,amount,bias){
-   const sec=now/1000,q=sec*12,e=amount,breath=sin(sec*1.52)
+ function drawDizzy(now,amount,bias,judge=0){
+   const sec=now/1000,q=sec*12,e=amount,j=judge*(1-e),breath=sin(sec*1.52)
    c.clearRect(0,0,width,height)
-   sleepTrail(sec,1-e)
+   sleepTrail(sec,(1-e)*(1-j))
    const size=scale*(1-.10*e),shift=(bias*7+sin(q)*8)*e
-   const o={...sleeper(sec),dx:0,dy:3.6*breath*(1-e)-2*e,
-     sy:1-.047*breath*(1-e),tilt:-.065+.028*breath*(1-e)+(.13*bias+.19*sin(q))*e,
-     open:.65*e,right:.65*e,ears:.17*sin(q*1.33)*e,flick:.20*cos(q*1.17)*e,mouth:.35*e,dizzy:e}
+   const o={...sleeper(sec),dx:0,dy:3.6*breath*(1-e)-2*e-3*j,
+     sy:1-.047*breath*(1-e),tilt:-.065+.028*breath*(1-e)+(.13*bias+.19*sin(q))*e-.07*j,
+     open:max(.65*e,.48*j),right:max(.65*e,.35*j),ears:.17*sin(q*1.33)*e-.12*j,flick:.20*cos(q*1.17)*e,mouth:.35*e,dizzy:e,judge:j}
    const x=cx+shift*scale,y=height-44*size
    layer(x,y,0,size,size,()=>{
      // Offset echoes evoke the dizzy reference, not a second cat.
@@ -2357,8 +2369,17 @@
    const dt=shakeTick?min(100,max(0,now-shakeTick)):16;shakeTick=now
    const target=now-shakeLast<270?shakeTarget:0
    shakeAmount=mix(shakeAmount,target,1-Math.exp(-dt/(target>shakeAmount?85:180)))
-   if(target===0&&shakeAmount<.015){setScene(1,now);drawFrame(now/1000,1,0);return}
-   drawDizzy(now,shakeAmount,shakeBias)
+   let judge=0
+   if(target===0){
+     // Dizziness clears into a brief disapproving stare, then the familiar sleep.
+     if(shakeAmount<.035&&!shakeJudgmentAt){shakeJudgmentAt=now;shakeReversals=0;shakeImpulse=null}
+     if(shakeJudgmentAt){
+       const age=now-shakeJudgmentAt
+       if(age>=1200){setScene(1,now);drawFrame(now/1000,1,0);return}
+       judge=1-step(age,650,1200)
+     }else judge=step(shakeAmount,.65,.035)
+   }
+   drawDizzy(now,shakeAmount,shakeBias,judge)
  }
  function setScene(id,now){
    if(!isOverlay(id))rush.remove()
