@@ -1961,9 +1961,9 @@
      const grip=step(offset,0,68),stretch=step(offset,27,83)
      const settle=g.release?step(progress,.62,1):0
      const breath=sin(now/1000*1.52)
-     const headY=mix(g.y+offset,g.edge+54*s,grip)
+     const headY=mix(g.y+offset,g.edge+61*s,grip)
      const x=g.x-rect.left,y=headY-rect.top
-     const upper=(g.edge+10*s-headY)/s
+     const upper=(g.edge+15*s-headY)/s
      const lower=(edge+3*s-headY)/s
      const shoulders=20,hips=max(shoulders+12,lower-14)
      c.setTransform(pullCanvas.width/rect.w,0,0,pullCanvas.height/rect.h,0,0)
@@ -1990,16 +1990,42 @@
        const awake=grip*(1-settle)
        const o={...sleeper(now/1000),dy:3.6*breath*settle,sy:1-.047*breath*settle,
          tilt:-.065+.028*breath*settle,ears:-.12*awake,open:awake,right:awake,down:.4*awake,mouth:.13*awake}
-       head(o)
+       // Upper legs emerge from the shoulders and bend outside the face.
+       // Draw the forelegs behind the head; the grip shows the furry back of each paw.
        for(const d of [-1,1]){
-         const px=d*mix(28,55,grip),py=mix(32+breath*settle,upper,grip)
+         const px=d*mix(28,66,grip),py=mix(32+breath*settle,upper,grip)
          if(grip>.001){
            c.save();c.globalAlpha=grip
-           shape('M'+d*25+' 26 Q'+d*61+' '+mix(15,upper+18,grip)+' '+px+' '+py,
-             linear(0,30,0,upper,'#b6a2ee','#f5c7e0'),13)
+           layer(0,0,0,d,1,()=>{
+             const wristX=abs(px),elbowX=mix(31,67,grip),elbowY=29
+             const arm=new Path2D()
+             arm.moveTo(20,39)
+             arm.bezierCurveTo(34,48,elbowX-5,elbowY+14,elbowX,elbowY)
+             arm.bezierCurveTo(elbowX+5,elbowY-8,wristX+1,py+20,wristX,py+7)
+             shape(arm,'#9b8ddd',15)
+             shape(arm,linear(18,30,66,py,'#b8a2eb','#b1b8fa','#efc5e1'),11)
+           })
            c.restore()
          }
-         paw(px,py,mix(1,.84,grip),-d*.22*grip,grip>.5)
+       }
+       head(o)
+       for(const d of [-1,1]){
+         const px=d*mix(28,66,grip),py=mix(32+breath*settle,upper,grip)
+         if(grip<1){
+           c.save();c.globalAlpha=1-grip
+           paw(px,py,mix(1,.7,grip),-d*.12*grip)
+           c.restore()
+         }
+         if(grip>.001){
+           c.save();c.globalAlpha=grip
+           layer(px,py,-d*.10,.85,.85,()=>{
+             const fist='M-10 11 Q-13 5 -12 -3 Q-13 -10 -7 -12 Q-3 -14 0 -11 Q5 -14 9 -10 Q13 -7 12 0 L10 8 Q8 13 0 14 Q-7 14 -10 11Z'
+             shape(fist,'#9e94db',1.8)
+             shape(fist,linear(-9,-12,8,14,'#efe8ff','#d9c8fb','#e8b8dc','#aa9ce8'))
+             shape('M-4 -9 Q-5 -5 -4 -2 M4 -9 Q3 -5 4 -2','#9985c177',1.7)
+           })
+           c.restore()
+         }
        }
      })
      pixelFilter(pullCanvas,true)
@@ -2389,4 +2415,5 @@
  pet.hidden=motion.matches;resize();mascot.classList.add('live')
  setScene(1,performance.now());restart();hash()
 })()
+
 
