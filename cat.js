@@ -2248,14 +2248,14 @@
  const shakeButton=document.createElement('button')
  shakeButton.id='shake-toggle';shakeButton.type='button'
  shakeButton.innerHTML='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8 2 11l2 3M20 8l2 3-2 3M11 17h2"/></svg>'
- let shakeListening=false,shakeEnabled=false,shakeOpted=false,shakeAmount=0,shakeTarget=0,shakeBias=0,shakeLast=-Infinity,shakeTick=0,shakeHit=-Infinity,shakeCount=0,gravity=null,lastMotion=0
+ let shakeListening=false,shakeEnabled=false,shakeOpted=false,shakeAmount=0,shakeTarget=0,shakeBias=0,shakeLast=-Infinity,shakeTick=0,shakeImpulse=null,gravity=null,lastMotion=0
  function paintShakeButton(){
    shakeButton.setAttribute('aria-pressed',String(shakeEnabled))
    shakeButton.setAttribute('aria-label',shakeEnabled?'Выключить реакцию на встряхивание':'Включить реакцию на встряхивание')
    shakeButton.title=shakeButton.getAttribute('aria-label')
  }
  function resetShake(){
-   shakeAmount=shakeTarget=shakeBias=0;shakeLast=shakeHit=-Infinity;shakeCount=0;shakeTick=0;gravity=null;lastMotion=0
+   shakeAmount=shakeTarget=shakeBias=0;shakeLast=-Infinity;shakeImpulse=null;shakeTick=0;gravity=null;lastMotion=0
  }
  function listenShake(){
    if(!shakeListening){window.addEventListener('devicemotion',onShakeMotion,{passive:true});shakeListening=true}
@@ -2265,13 +2265,16 @@
    try{localStorage.setItem(shakeKey,on?'1':'0')}catch{}
  }
  function activateShakeButton(){
-   if(!('DeviceMotionEvent' in window)||!(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches))return
+   const mobile=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+   if(!mobile)return
+   const available=typeof window.DeviceMotionEvent==='function'
    document.querySelector('.tools').insertBefore(shakeButton,$('clear'))
    paintShakeButton()
    try{shakeOpted=localStorage.getItem(shakeKey)==='1'}catch{}
-   if(shakeOpted){listenShake();if(typeof DeviceMotionEvent.requestPermission!=='function'){shakeEnabled=true;paintShakeButton()}}
+   if(available&&shakeOpted){listenShake();if(typeof DeviceMotionEvent.requestPermission!=='function'){shakeEnabled=true;paintShakeButton()}}
    shakeButton.addEventListener('click',async e=>{
      e.stopPropagation()
+     if(!available){notice('В этом режиме датчики движения недоступны');return}
      if(shakeEnabled){
        shakeEnabled=false;setShakePreference(false)
        window.removeEventListener('devicemotion',onShakeMotion);shakeListening=false
@@ -2304,11 +2307,17 @@
    // Interactive gestures, typing, movie reactions and other previews always win.
    if(!canAnimate()||pull?.started||hand||tapCount||demo()||danceDemo()||reelIndex>=0||$('dialog').open||document.body.classList.contains('typing')||
      (scene!==shakeScene&&scene!==1&&!idleScenes.includes(scene)))return
-   const mag=Math.hypot(...acc)
-   if(mag<3.2)return
-   shakeCount=now-shakeHit<220?shakeCount+1:1;shakeHit=now
-   if(shakeCount<2)return
-   shakeLast=now;shakeTarget=.4+.6*clamp((mag-3.2)/10)
+   // Ordinary handling, one bump or a tilt must not look like a shake.
+   // Require two substantial, opposing impulses within a human shake cycle.
+   const mag=Math.hypot(...acc),threshold=6
+   if(mag<threshold)return
+   if(!shakeImpulse||now-shakeImpulse.at>380){
+     shakeImpulse={acc,mag,at:now};return
+   }
+   const opposite=acc.reduce((v,x,i)=>v+x*shakeImpulse.acc[i],0)/(mag*shakeImpulse.mag)
+   if(opposite>-.22||now-shakeImpulse.at<35)return
+   shakeImpulse={acc,mag,at:now}
+   shakeLast=now;shakeTarget=.4+.6*clamp((mag-threshold)/10)
    shakeBias=clamp((acc[0]+10)/20)*2-1
    if(scene!==shakeScene){setScene(shakeScene,now);restart()}
  }
@@ -2346,7 +2355,7 @@
  }
  function advanceShake(now){
    const dt=shakeTick?min(100,max(0,now-shakeTick)):16;shakeTick=now
-   const target=now-shakeLast<210?shakeTarget:0
+   const target=now-shakeLast<270?shakeTarget:0
    shakeAmount=mix(shakeAmount,target,1-Math.exp(-dt/(target>shakeAmount?85:180)))
    if(target===0&&shakeAmount<.015){setScene(1,now);drawFrame(now/1000,1,0);return}
    drawDizzy(now,shakeAmount,shakeBias)
