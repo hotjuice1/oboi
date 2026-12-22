@@ -917,11 +917,13 @@
    }
    c.restore();door(bottom,'#55d5dd',true);door(top,'#ed8758',true)
  }
+ // Keep the stage in world units. Only the full-screen pixel grid is coarser.
+ const filmPixelSize=3
  function film(id,elapsed){
    if(!rush.isConnected)document.body.append(rush)
    const W=rush.clientWidth,H=rush.clientHeight
    if(!W||!H)return
-   const res=min(438/max(W,H),max(192/W,196/H))
+   const res=min(438/max(W,H),max(192/W,196/H))/filmPixelSize
    const w=max(1,Math.round(W*res)),h=max(1,Math.round(H*res))
    if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
    if(stageId!==id)makeSet(id)
@@ -929,10 +931,12 @@
    try{
      rush.style.pointerEvents=reelIndex>=0?'auto':'none'
      rush.style.opacity=String(pulse(elapsed,0,1,.069))
-     c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.lineCap=c.lineJoin='round'
+     c.setTransform(1,0,0,1,0,0);c.lineCap=c.lineJoin='round'
+     // Downsample fine wallpaper patterns before the pixelated CSS enlargement.
+     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
      const t=Math.floor(elapsed*seconds[id]*21)/(seconds[id]*21)
      const focus=pulse(elapsed,.13,.96,.26),zoom=1+(id===34?.04:.09)*focus
-     const pan=Math.round(5*sin(elapsed*tau)),lift=Math.round(4*cos(elapsed*tau))
+     const pan=5*sin(elapsed*tau)/filmPixelSize,lift=4*cos(elapsed*tau)/filmPixelSize
      const unit=zoom*max(min(w/192,h/196),max(w,h)/530)
      layer(w/2+pan,h/2+lift,0,unit,unit,()=>{
        c.drawImage(stage,-280,-280)
