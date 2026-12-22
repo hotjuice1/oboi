@@ -1258,7 +1258,7 @@
  }
  // Blend the last beats into the live sleeping pose, not a frozen still.
  const sleepBuffer=document.createElement('canvas'),sleepCtx=sleepBuffer.getContext('2d')
- function drawFrame(sec,id,t){
+ function drawFrame(sec,id,t,settle=0){
    if(id===34){
      const u=step(t,.86,1)
      render(sec,1,0);pixelFilter(canvas)
@@ -1271,8 +1271,9 @@
    if(isEpic(id)){
      render(sec,1,0);pixelFilter(canvas);film(id,t);return
    }
-   render(sec,id,t)
+   render(sec,id,t,settle)
    if(id!==smokeScene)pixelFilter(canvas)
+   if(settle>0)return
    const u=id===1?0:step(t,max(.72,1-.38/seconds[id]),1)
    if(u<=0)return
    if(sleepBuffer.width!==canvas.width||sleepBuffer.height!==canvas.height){
@@ -1737,13 +1738,24 @@
    if(r<=0||width<=0)return
    layer(x,y,0,1,squash,()=>{const p=new Path2D();p.arc(0,0,r,0,tau);shape(p,color,width)})
  }
- function render(sec,id,t){
+ function sleepTrail(sec,alpha){
+   if(motion.matches||alpha<=0)return
+   for(let j=0;j<3;j++){
+     const u=((sec+j*1.2)%3.6)/3.6,z=scale*(.66+.51*u)
+     c.globalAlpha=alpha*pulse(u,0,1,.22)
+     layer(cx-scale*(64+24*u),height-scale*(50+48*u),-.13,z,z,()=>{
+       shape('M-5 -5H5L-5 5H5',document.documentElement.classList.contains('light')?'#62509f':'#d6d3ff',2.8)
+     })
+   }
+   c.globalAlpha=1
+ }
+ function render(sec,id,t,settle=0){
 
    c.clearRect(0,0,width,height)
    if(id===smokeScene){smoking(t);return}
    if(id>=firstIdleScene&&id<=lastIdleScene){quietScene(id,t);return}
    if(id>=firstDance&&id<smokeScene){dance(id-firstDance,t);return}
-   const o=sleeper(sec),a=pulse(t,0,1,.19),b=pulse(t,.08,.92,.16),wave=sin(t*tau)
+   const o=sleeper(sec),a=pulse(t,0,1,.19)*(1-settle),b=pulse(t,.08,.92,.16)*(1-settle),wave=sin(t*tau)
    let left=[-28,32,1],right=[27,32,1],size=1,center=cx
    const wake=(v,x=0,y=0)=>{o.open=o.right=v;o.look=x*v;o.down=y*v;o.dy-=4*v}
    switch(id){
@@ -1753,17 +1765,7 @@
        o.dy=3.6*breath;o.sy=1-.047*breath
        o.tilt+=.028*breath
        left[1]+=breath;right[1]+=breath
-       if(!motion.matches){
-         for(let j=0;j<3;j++){
-           const u=((sec+j*1.2)%3.6)/3.6
-           const z=scale*(.66+.51*u)
-           c.globalAlpha=pulse(u,0,1,.22)
-           layer(cx-scale*(64+24*u),height-scale*(50+48*u),-.13,z,z,()=>{
-             shape('M-5 -5H5L-5 5H5',document.documentElement.classList.contains('light')?'#62509f':'#d6d3ff',2.8)
-           })
-         }
-         c.globalAlpha=1
-       }
+       sleepTrail(sec,1)
        break
      }
      case 2:o.flick=.38*sin(4*tau*t)*a;break
@@ -1793,6 +1795,12 @@
      case 18:case 19:case 20:
        o.tilt+=id===20?stroke*.34*a:.18*a
        o.dx=id===20?stroke*18*a:0;o.dy-=6*b;o.ears=.14*b
+       if(settle){
+         const breath=sin(sec*1.52)
+         o.dy+=2*breath*settle;o.sy=1-.047*breath*settle;o.tilt+=.028*breath*settle
+         left[1]+=breath*settle;right[1]+=breath*settle
+         sleepTrail(sec,settle)
+       }
        break
      case 21:o.ears=.99*b;o.sy-=.15*b;o.dy+=5*b;wake(.5*b);break
      case 22:{
@@ -1905,6 +1913,7 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,4.05,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8,3.2,3.2,3.5,2.4,2.6,3.4,3.1,3.2,2.9,3.6,4.5,5.6,4.2,4.2,4.5,4.2,3.8,4.7,5.4,5.3,5.6]
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
+ let petRelease=null,renderedPhase=0,renderedScene=1
  // Only the explicit preview bypasses the shared sprint cooldown.
  const sprintChance=.01, sprintPause=300000
  let lastSprint=0
@@ -2204,7 +2213,7 @@
  window.catSceneBusy=()=>!!pull?.started||scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
  function setScene(id,now){
    if(!isOverlay(id))rush.remove()
-   aim=null
+   aim=null;petRelease=null;renderedScene=0
    scene=id;start=now;canvas.dataset.scene=id
    if(motion.matches&&$('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
    if(danceDemo()&&id>=firstDance&&id<smokeScene){
@@ -2240,6 +2249,11 @@
    if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
    let t=clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
+   let settle=0
+   if(petRelease?.id===scene){
+     settle=ease((now-petRelease.at)/560)
+     t=settle>=1?1:petRelease.phase
+   }
    if(t>=1&&scene!==1){
      if(reelIndex>=0&&location.hash==='#cinema'&&reelIndex+1<reels.length){
        setScene(reels[++reelIndex],now)
@@ -2247,9 +2261,10 @@
        reelIndex=-1
        setScene(danceDemo()?playlistNext():1,now)
      }
-     t=0
+     t=0;settle=0
    }
-   drawFrame(now/1000,scene,t)
+   drawFrame(now/1000,scene,t,settle)
+   renderedPhase=t;renderedScene=scene
    nap=setTimeout(queue,scene===1?80:scene===29?0:isOverlay(scene)?23:15)
  }
  function queue(){frame=requestAnimationFrame(animate)}
@@ -2306,7 +2321,10 @@
  function cancelHand(){
    clearTimeout(hand?.timer)
    if((hand?.moved||hand?.held)&&(scene===19||scene===20)){
-     start=performance.now()-seconds[scene]*750
+     const now=performance.now()
+     // Resume from the last actually rendered pose, not an arbitrary late frame.
+     const phase=renderedScene===scene?renderedPhase:min(.55,clamp((now-start)/(seconds[scene]*1000)))
+     petRelease={id:scene,phase,at:now}
    }
    hand=null
  }
