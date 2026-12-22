@@ -1949,6 +1949,7 @@
    pullCanvas.remove()
    header.classList.remove('cat-pull-active')
    canvas.style.removeProperty('opacity')
+   header.style.removeProperty('--cat-glow-y')
    sheet.style.removeProperty('--cat-pull-y');dock.style.removeProperty('--cat-pull-y')
    delete sheet.dataset.catPull;delete dock.dataset.catPull
    if(old.type==='pointer'&&header.hasPointerCapture?.(old.id))header.releasePointerCapture(old.id)
@@ -1961,9 +1962,10 @@
      const grip=step(offset,0,68),stretch=step(offset,27,83)
      const settle=g.release?step(progress,.62,1):0
      const breath=sin(now/1000*1.52)
-     const headY=mix(g.y+offset,g.edge+61*s,grip)
+     const headY=mix(g.y+offset,g.edge+64*s,grip)
      const x=g.x-rect.left,y=headY-rect.top
-     const upper=(g.edge+15*s-headY)/s
+     header.style.setProperty('--cat-glow-y',(headY-g.y-offset)+'px')
+     const upper=(g.edge+17*s-headY)/s
      const lower=(edge+3*s-headY)/s
      const shoulders=20,hips=max(shoulders+12,lower-14)
      c.setTransform(pullCanvas.width/rect.w,0,0,pullCanvas.height/rect.h,0,0)
@@ -1990,39 +1992,42 @@
        const awake=grip*(1-settle)
        const o={...sleeper(now/1000),dy:3.6*breath*settle,sy:1-.047*breath*settle,
          tilt:-.065+.028*breath*settle,ears:-.12*awake,open:awake,right:awake,down:.4*awake,mouth:.13*awake}
-       // Upper legs emerge from the shoulders and bend outside the face.
-       // Draw the forelegs behind the head; the grip shows the furry back of each paw.
+       // Rounded, furry forelegs are tucked behind the head; only the little cuffs
+       // and curled paws remain visible at the upper edge.
        for(const d of [-1,1]){
-         const px=d*mix(28,66,grip),py=mix(32+breath*settle,upper,grip)
+         const px=mix(28,63,grip),py=mix(32+breath*settle,upper,grip)
          if(grip>.001){
            c.save();c.globalAlpha=grip
            layer(0,0,0,d,1,()=>{
-             const wristX=abs(px),elbowX=mix(31,67,grip),elbowY=29
-             const arm=new Path2D()
-             arm.moveTo(20,39)
-             arm.bezierCurveTo(34,48,elbowX-5,elbowY+14,elbowX,elbowY)
-             arm.bezierCurveTo(elbowX+5,elbowY-8,wristX+1,py+20,wristX,py+7)
-             shape(arm,'#9b8ddd',15)
-             shape(arm,linear(18,30,66,py,'#b8a2eb','#b1b8fa','#efc5e1'),11)
+             const f=new Path2D()
+             f.moveTo(20,32)
+             f.bezierCurveTo(34,28,44,3,px+8,py+24)
+             f.quadraticCurveTo(px+10,py+9,px+3,py+5)
+             f.quadraticCurveTo(px-9,py+3,px-13,py+14)
+             f.quadraticCurveTo(42,-3,16,25)
+             f.closePath()
+             shape(f,linear(18,30,px+11,py,'#aa9de5','#c1b2f6','#efc5e1'))
            })
            c.restore()
          }
        }
        head(o)
        for(const d of [-1,1]){
-         const px=d*mix(28,66,grip),py=mix(32+breath*settle,upper,grip)
+         const px=d*mix(28,63,grip),py=mix(32+breath*settle,upper,grip)
          if(grip<1){
            c.save();c.globalAlpha=1-grip
-           paw(px,py,mix(1,.7,grip),-d*.12*grip)
+           paw(px,py,mix(1,.82,grip),-d*.12*grip)
            c.restore()
          }
          if(grip>.001){
            c.save();c.globalAlpha=grip
-           layer(px,py,-d*.10,.85,.85,()=>{
-             const fist='M-10 11 Q-13 5 -12 -3 Q-13 -10 -7 -12 Q-3 -14 0 -11 Q5 -14 9 -10 Q13 -7 12 0 L10 8 Q8 13 0 14 Q-7 14 -10 11Z'
-             shape(fist,'#9e94db',1.8)
-             shape(fist,linear(-9,-12,8,14,'#efe8ff','#d9c8fb','#e8b8dc','#aa9ce8'))
-             shape('M-4 -9 Q-5 -5 -4 -2 M4 -9 Q3 -5 4 -2','#9985c177',1.7)
+           layer(px,py,-d*.06,.92,.86,()=>{
+             // Broad rounded toes and a few angular tufts, rather than human fingers.
+             const mitt='M-15 9 Q-19 6 -17 1 L-19 -2 L-16 -5 Q-16 -13 -10 -12 Q-6 -16 -2 -12 Q3 -16 7 -12 Q14 -13 15 -7 L19 -3 L17 1 Q20 9 10 12 L7 15 L2 12 L-3 15 L-7 12 Q-13 13 -15 9Z'
+             shape(mitt,'#8477b6',2.8)
+             shape(mitt,linear(-13,-14,12,16,'#e6eeff','#c6bdff','#f4cee6','#b6a5ea'))
+             shape('M-8 -10 Q-9 -6 -8 -2 M0 -11 Q-1 -7 0 -3 M8 -9 Q7 -6 8 -2','#7665a9cc',2.5)
+             shape('M-9 8 L-4 5 L0 10 L4 6 L9 8','#eee2ff84',2)
            })
            c.restore()
          }

@@ -210,7 +210,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;back
 .light body:before{background:radial-gradient(ellipse 83% 56% at 0 40%,#dff4ffad,transparent),radial-gradient(ellipse 70% 58% at 110% 46%,#ffdededb,transparent),radial-gradient(ellipse 80% 36% at 18% 0%,#fffcfa,transparent)}
 main{position:relative}
 header{display:block;position:relative;isolation:isolate;margin:0 0 9px;padding:10px 0 0 3px;min-height:96px}
-header:before{content:'';position:absolute;inset:-10% -2% -10% 47%;background:radial-gradient(ellipse closest-side,#fea2c866,transparent);filter:blur(16px);z-index:-1}
+header:before{content:'';position:absolute;inset:-10% -2% -10% 47%;background:radial-gradient(ellipse closest-side,#fea2c866,transparent);filter:blur(16px);transform:translateY(var(--cat-glow-y,0px));z-index:-1}
 #kitten{position:absolute;pointer-events:none;right:0;bottom:-13px;width:43%;height:calc(100% + 10px);object-fit:contain;object-position:center bottom;border-radius:0;filter:drop-shadow(0 6px 8px #4e52c122)}
 #title{max-width:62%}
 .tools{margin-top:9px}
@@ -707,4 +707,4 @@ window.addEventListener('beforeprint',endPeek)
 restore(read('draft',{}));page(0)
 addEventListener('pagehide',saveHistory)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Офлайн-режим недоступен'))
-</script><script src="cat.js?v=grip-paws1"></script></body></html>
+</script><script src="cat.js?v=fluffy-grip1"></script></body></html>
