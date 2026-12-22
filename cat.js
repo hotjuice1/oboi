@@ -2367,7 +2367,7 @@
  }
  function advanceShake(now){
    const dt=shakeTick?min(100,max(0,now-shakeTick)):16;shakeTick=now
-   const target=now-shakeLast<270?shakeTarget:0
+   const target=now-shakeLast<1050?shakeTarget:0
    shakeAmount=mix(shakeAmount,target,1-Math.exp(-dt/(target>shakeAmount?85:180)))
    let judge=0
    if(target===0){
