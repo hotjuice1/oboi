@@ -432,10 +432,10 @@
          drawer(138*d-36,-103,70,7);flowers(105*d,11);flowers(79*d,143)
        }
        if(id===34)tile(-280,-280,560,560,'#2516368a')
-     }else if(id===81||id===72||id===78){
+     }else if(id===81||id===72){
        const night=id!==81
        wall('#181b2d',night?'#535367':'#89929a','#bcb7b1')
-       oval(25,-123,32,32,id===78?'#bd656b':'#dac8b9')
+       oval(25,-123,32,32,'#dac8b9')
        for(let l=0;l<3;l++)for(let x=-278;x<280;x+=9+rand()*25){
          let y=-25+l*18,h=56+rand()*142
          tile(x,y-h,4+rand()*5,h,['#666472','#454253','#2a293c'][l])
@@ -465,10 +465,6 @@
            for(let j=0;j<4;j++)tile(x-8+j%2*10,-49+13*(j>>1),8,11,'#ffbd77')
          }
          oval(-23,-19,2,2,'#efad6f');tile(-62,4,56,5,'#ae8b87');tile(-67,9,66,5,'#7c646a')
-       }else if(id===78){
-         for(let d of sides){tile(d*57-5,-109,10,115,'#512137');tile(d*57-6,-15,12,22,'#33213b')}
-         tile(-76,-97,152,8,'#70263a');tile(-8,-110,16,24,'#592137')
-         shape('M-84 -119Q0 -105 84 -119','#391e32',12)
        }else{
          for(let x of [-84,-52,-20,32,70,107]){
            let y=4+rand()*12
@@ -588,10 +584,6 @@
            c.save();c.clip(new Path2D(eye))
            let px=4*look*d-1.6
            oval(px,0,dead?2.3:lazy?2.6:angry?4.5:6.7,10,pen)
-           if(p.red){
-             oval(px,1,6.6,6.6,'#dd3355');oval(px,1,2.4,3.8,pen)
-             for(let i=0;i<3;i++)oval(px+5*cos(t*19+i*tau/3),1+5*sin(t*19+i*tau/3),1.2,1.4,pen)
-           }
            c.restore()
            if(lazy||angry)shape(angry?'M-10 2L11 -7':'M-10 -2L11 -4',pen,2.7)
          })
@@ -886,18 +878,6 @@
      actor(p)
      return
    }
-   if(id===78){
-     const zoom=P(.3,.945,.18),blink=P(.16,.39,.066)
-     p.s=.86+1.69*zoom;p.y=53+98*zoom;p.lids=1-blink;p.red=t>.36
-     p.tilt=.28*(1-zoom)-.07*zoom;p.mood=zoom>.1?'mad':'sly';p.shirt='#35364e'
-     p.pose=[[-16+12*zoom,-25-12*zoom],[16-12*zoom,-25-12*zoom]]
-     shadow(0,53,.86);actor(p)
-     for(let j=0;j<11;j++){
-       const x=239-((j*91+510*t)%478),y=-155+(j*57)%284-44*cos(q+j),v=9*sin(q*9+j)
-       poly('#21172b',x-11,y-v,x-4,y-v*.7,x,y,x+6,y-v*.9,x+13,y-v,x,y+4)
-     }
-     return
-   }
    // The two apertures share one continuous fall and clip both copies at the sill.
    const bottom=77,top=-76,open=P(.085,.963,.103),fall=S(.23,.81)*3
    const dy=fall%1*(bottom-top)
@@ -917,6 +897,143 @@
    }
    c.restore();door(bottom,'#55d5dd',true);door(top,'#ed8758',true)
  }
+ // A small projected mesh for the close-ups. The cheek, brow and chin rings
+ // rotate in depth, independently of the chest and the camera.
+ function portrait(p,yaw,nod){
+   const {eyes,look,red,sigil}=p
+   const cy=cos(yaw),sy=sin(yaw),cp=cos(nod),sp=sin(nod)
+   const project=(x,y,z)=>{
+     const depth=z*cy-x*sy
+     return [x*cy+z*sy,y*cp+depth*sp,depth*cp-y*sp]
+   }
+   for(const d of [-1,1]){
+     const [ex,ey]=project(d*35,-24,-10)
+     const flick=.19*sin(p.time*22+d)*pulse(p.time,.17,.81,.2)
+     layer(ex,ey,d*(.04+flick),d*(1-.18*d*sy),1,()=>{
+       shape('M-25 -5 L8 -38 L16 -40 L23 14Z',linear(0,-37,0,9,'#d7f0ff','#8885f4','#ffadd7'))
+       shape('M-12 -9 L12 -31 L15 1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
+       shape('M-15 -4 L1 -15 L-1 -8 L9 -12 L12 1Z','#f1c8ff')
+     })
+   }
+   const bands=[[-42,12,12],[-34,36,29],[-16,50,40],[4,55,43],[17,58,39],[31,43,31],[40,20,19],[41,2,3]]
+   const rows=bands.map(([y,w,h])=>Array.from({length:12},(_,k)=>{
+     const a=k*PI/6
+     return project(w*sin(a),y,h*cos(a))
+   }))
+   const panels=[]
+   for(let j=0;j<rows.length-1;j++)for(let k=0;k<12;k++){
+     const n=(k+1)%12,A=rows[j][k],B=rows[j][n],C=rows[j+1][n],D=rows[j+1][k]
+     if((B[0]-A[0])*(D[1]-A[1])<(B[1]-A[1])*(D[0]-A[0]))continue
+     const f=new Path2D()
+     f.moveTo(A[0],A[1]);f.lineTo(B[0],B[1]);f.lineTo(C[0],C[1]);f.lineTo(D[0],D[1]);f.closePath()
+     panels.push([f,(A[2]+B[2]+C[2]+D[2])/4,j,(A[0]+B[0])/2])
+   }
+   const coat=new Path2D()
+   for(const [f] of panels)coat.addPath(f)
+   paintFur(coat)
+   c.save();c.clip(coat)
+   // Keep the side planes shallow so the face reads like the small sprite.
+   for(const [f,z,j,x] of panels){
+     c.globalAlpha=clamp(.07-z*.002+x*.0007+(j>4?.06:0))
+     shape(f,'#45286b')
+   }
+   c.globalAlpha=1
+   c.restore()
+   for(const d of [-1,1]){
+     const [x,y]=project(d*22,2,37)
+     layer(x-d,y,-d*.06,1-d*sy*.26,1,()=>{
+       eye(d,eyes,look*.64,0,null,0,red,sigil)
+     })
+     const [u,v]=project(34*d,15,29)
+     for(let k=0;k<2;k++)shape('M'+u+' '+(v+5*k)+' l'+(25*d)+' '+(k*9-5),'#fff2ffb3',1.65)
+   }
+   const [mx,my]=project(0,13,45)
+   layer(mx,my,0,cy,1,()=>{
+     shape('M-5 -2 Q0 -5 5 -2 L0 3Z','#673154')
+     shape('M-11 5 Q-5 13 0 4 Q6 13 11 5','#753f65',3.3)
+   })
+ }
+ // Tapered, jointed limb with a lit upper plane and a shadow at the joint.
+ function segment(x,y,u,v,r,s,color){
+   const h=Math.hypot(u-x,v-y)
+   layer(x,y,Math.atan2(v-y,u-x),1,1,()=>{
+     const f=new Path2D()
+     f.moveTo(0,-r);f.lineTo(h,-s);f.arc(h,0,s,-PI/2,PI/2)
+     f.lineTo(0,r);f.arc(0,0,r,PI/2,1.5*PI)
+     shape(f,linear(0,-r,0,r,color,color,'#998adb'))
+   })
+ }
+ function catBody(p){
+   const {feet,suit,trim,time,tilt}=p
+   const shift=sin(time*13)*.24-tilt*.6
+   let x=16,y=69
+   for(let j=0;j<10;j++){
+     const a=.52-.32*j+shift+sin(time*16-j*.37)*.24
+     const u=x+8*cos(a),v=y+8*sin(a)
+     segment(x,y,u,v,6.9-j*.18,6.7-j*.18,j>6?'#ebbbdf':'#a398ed')
+     x=u;y=v
+   }
+   feet.forEach(([fx,fy],j)=>{
+     const d=2*j-1,kx=fx+d*(5+.42*max(0,96-fy)),ky=(fy+70)/2-4
+     segment(d*12,68,kx,ky,13,10,suit)
+     segment(kx,ky,fx,fy,10,8,trim)
+     paw(fx,fy,.66,d*.19)
+   })
+   const body='M-17 19 L-27 46 L-25 71 L-14 80 L7 82 L23 76 L28 55 L19 20Z'
+   shape(body,linear(0,30,0,86,suit,trim,'#947fcc'))
+   shape('M-20 34 L-8 71 L-24 67Z','#67578a54')
+   shape('M-13 39 L0 48 L11 39 Q25 75 0 77 Q-22 75 -13 39',linear(0,39,0,77,'#a996df','#efc4e6','#c1abef'))
+   shape('M-26 35 Q0 58 26 33 L20 23 H-21Z','#452a7055')
+ }
+ function arm(d,hx,hy,color){
+   const ux=d*19,uy=40
+   const bend=max(0,1-Math.hypot(hx-ux,hy-uy)/65)
+   const elbowX=(ux+hx)/2+d*(8+13*bend),elbowY=(uy+hy)/2+11*bend
+   segment(ux,uy,elbowX,elbowY,10,8,color)
+   segment(elbowX,elbowY,hx,hy,8,7,'#d9bce9')
+ }
+ // Original eye close-up. Its camera is independent of the diorama camera.
+ function eyeScene(t,w,h,W,H){
+   const stageScale=min(W/260,H/380),X=W/(2*stageScale),Y=H/(2*stageScale)
+   const q=t*tau,tilt=.02*sin(q*3),phase=step(t,.12,.8)
+   const u=pulse(t,.145,.925,.18),focus=pulse(t,.415,.786,.132)
+   const size=1+u*.88+focus*1.48,y=-40+40*u,x=-65*focus
+   const sigil=u*(q+12*step(t,.28,.65)),eyes=(1-pulse(t,.16,.3,.06))*(1-.14*u)
+   const turn=sin(q*2-.45)*.16-tilt*.54
+   const nod=.11*sin(q*3-.4)-.06*cos(q),lean=.095*sin(q*2-.62)-tilt*.5
+   c.setTransform(w/(2*X),0,0,h/(2*Y),w/2,h/2)
+   c.save()
+   c.translate(5*sin(q),4*cos(q));c.scale(1.09,1.09)
+   c.fillStyle=linear(-X,-Y,X,Y,'#230f32','#69263b','#230f32')
+   c.fillRect(-X,-Y,2*X,2*Y)
+   for(let k=0;k<18;k++){
+     const angle=k*tau/18+phase*.45
+     layer(0,-55,angle,1,1,()=>shape('M0 -56 L-6 -'+(Y*1.6)+' H6Z','#ff6b9240'))
+   }
+   for(let k=0;k<3;k++)ring(0,-55,62+k*35+15*phase,'#ff6b9258',1.5)
+   c.restore()
+   c.fillStyle=halo(0,-26,max(Y*.96,X*.82),'#19173229','#16132c70','#0e0e24dc')
+   c.fillRect(-X,-Y,2*X,2*Y)
+   layer(x,y,tilt,size,size,()=>{
+     const suit='#61537b'
+     catBody({feet:[[-15,98],[15,98]],suit,trim:'#a37ca7',time:t,tilt})
+     layer(3*sin(turn),1.9*sin(q*3),lean,1,1,()=>{
+       const blink=sigil?1:1-pulse(t,.765,.813,.019)
+       portrait({time:t,eyes:eyes*blink,look:0,red:u,sigil},turn,nod)
+     })
+     for(const d of sides){
+       const hx=d*(35-25*u),hy=55-15*u
+       arm(d,hx,hy,suit)
+       paw(hx,hy,.67,d*.23)
+     }
+   })
+   const ox=x+22*size,oy=y+size*(2+22*(tilt-.03))
+   for(let k=0;k<3;k++){
+     const age=(t-.36-k*.115)/.31
+     if(age>0&&age<1)ring(ox,oy,130*(1-(1-age)**3),'#ff607f79',2.7*(1-age))
+   }
+   pixelFilter(rush)
+ }
  // Keep the stage in world units. Only the full-screen pixel grid is coarser.
  const filmPixelSize=3
  function film(id,elapsed){
@@ -926,12 +1043,17 @@
    const res=min(438/max(W,H),max(192/W,196/H))/filmPixelSize
    const w=max(1,Math.round(W*res)),h=max(1,Math.round(H*res))
    if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
-   if(stageId!==id)makeSet(id)
+   if(id!==78&&stageId!==id)makeSet(id)
    const small=c;c=rushCtx
    try{
      rush.style.pointerEvents=reelIndex>=0?'auto':'none'
      rush.style.opacity=String(pulse(elapsed,0,1,.069))
      c.setTransform(1,0,0,1,0,0);c.lineCap=c.lineJoin='round'
+     if(id===78){
+       rush.style.opacity=String(pulse(elapsed,.015,.99,.14))
+       eyeScene(elapsed,w,h,W,H)
+       return
+     }
      // Downsample fine wallpaper patterns before the pixelated CSS enlargement.
      c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
      const t=Math.floor(elapsed*seconds[id]*21)/(seconds[id]*21)
@@ -940,7 +1062,7 @@
      const unit=zoom*max(min(w/192,h/196),max(w,h)/530)
      layer(w/2+pan,h/2+lift,0,unit,unit,()=>{
        c.drawImage(stage,-280,-280)
-       const fog=[72,73,78,81].includes(id)
+       const fog=[72,73,81].includes(id)
        if(fog)mist(t,0)
        act(id,t)
        if(fog)mist(t,1)

@@ -1,7 +1,7 @@
-const cacheName='oboi-v5.16'
+const cacheName='oboi-v5.17'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
- await cache.addAll(['./','./index.html','./icon.svg?v=16','./kitten-180.png','./kitten-192.png','./kitten-512.png','./app.webmanifest','./air.css?v=sheet1','./cat.js?v=mist2'])
+ await cache.addAll(['./','./index.html','./icon.svg?v=16','./kitten-180.png','./kitten-192.png','./kitten-512.png','./app.webmanifest','./air.css?v=sheet1','./cat.js?v=mist3'])
  // Optional artwork must never block installation.
  await cache.add('./guests.json').catch(()=>{})
  await self.skipWaiting()
