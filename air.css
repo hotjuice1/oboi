@@ -37,14 +37,14 @@
 #title,.tools{position:relative;width:fit-content}
 #kitten.live{visibility:hidden;transition:none}
 #scene{position:absolute;inset:0 0 auto;width:100%;height:calc(100% + 9px);pointer-events:none;z-index:-1;transition:opacity .18s}
-#pet{position:absolute;inset:3% 3% 0 auto;width:36%;height:97%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pet{position:absolute;inset:3% 3% 0 auto;width:36%;height:97%;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .peeking #scene{opacity:0}
 .peeking #pet,header.running #pet{pointer-events:none}
 @media(max-height:730px){#scene{height:calc(100% + 6px)}}
 @media(min-width:700px){.light body:before{max-width:980px;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}}
 
 /* Only the temporary tug state moves the page. It never changes scroll position. */
-main[data-cat-pull],footer[data-cat-pull]{translate:0 var(--cat-pull-y,0px);will-change:translate}
+main[data-cat-pull]{translate:0 var(--cat-pull-y,0px);will-change:translate}
 main[data-cat-pull]:after{content:'';position:absolute;z-index:2;inset:0 0 auto;height:5px;border-top:1px solid #fbdcf68c;border-radius:10px 10px 0 0;box-shadow:0 -4px 12px #50457744;pointer-events:none}
 header.cat-pull-active{user-select:none;-webkit-user-select:none}
 header.cat-pull-active #scene{opacity:0;transition:none}

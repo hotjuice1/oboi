@@ -1936,14 +1936,14 @@
  pullCanvas.setAttribute('aria-hidden','true')
  const pullEditor='input,select,textarea,[contenteditable],dialog,#visitor'
  const pullClick='button,a,summary,label,[role=button]'
- let pull=null,pullFrame=0,pullReleaseTimer=0
+ let pull=null,pullFrame=0,pullReleaseTimer=0,navTap=null
  const pullMax=195,pullResistance=85,pullRange=200
  const pullOffset=drag=>min(pullMax,pullRange*max(0,drag)/(max(0,drag)+pullResistance))
  const pullDrag=offset=>pullResistance*offset/(pullRange-offset)
  const topOfPage=()=>Math.abs(window.scrollY)<=2
  function pullAllowed(target,type){
    const onSheet=sheet.contains(target)||dock.contains(target)||target===document.body||target===document.documentElement
-   return !!pullCtx&&!pull&&onSheet&&topOfPage()&&!target.closest(pullEditor)
+   return !!pullCtx&&!pull&&onSheet&&topOfPage()&&!target.closest(pullEditor)&&!pet.contains(target)&&!target.closest('#nav')
      &&(type==='touch'||!target.closest(pullClick))
      &&canAnimate()&&!demo()&&!danceDemo()&&!isOverlay(scene)&&!hand?.moved&&!hand?.held
      &&!$('dialog').open&&!document.body.classList.contains('typing')
@@ -2137,6 +2137,11 @@
    queuePull()
  }
  function moveTouch(e){
+   if(navTap){
+     const n=changed(e,navTap.id)
+     if(n&&Math.hypot(n.clientX-navTap.x,n.clientY-navTap.y)>12)navTap.cancelled=true
+     if(e.cancelable)e.preventDefault()
+   }
    const g=pull
    if(g?.type!=='touch'||g.release)return
    if(!g.started&&e.touches.length!==1){stopPull();return}
@@ -2149,6 +2154,14 @@
  document.addEventListener('touchstart',e=>{
    const g=pull
    if(g?.type==='touch'&&g.started){
+     const navButton=e.target.closest('#nav button')
+     if(navButton){
+       // Navigation has priority over the elastic sheet, even with another finger down.
+       const pt=e.changedTouches[0]
+       if(e.cancelable)e.preventDefault()
+       stopPull();navTap={id:pt.identifier,button:navButton,x:pt.clientX,y:pt.clientY,cancelled:false};return
+     }
+     if(g.release&&g.offset<8&&(e.target.closest(pullClick)||e.target.closest(pullEditor))){stopPull();return}
      if(e.cancelable)e.preventDefault()
      if(g.id==null||g.release||pullReleaseTimer)regrip(g,e.changedTouches[0])
      return
@@ -2160,6 +2173,11 @@
  },{passive:false,capture:true})
  document.addEventListener('touchmove',moveTouch,{passive:false,capture:true})
  function finishTouch(e,cancelled=false){
+   if(navTap&&changed(e,navTap.id)){
+     const n=navTap,pt=changed(e,n.id);navTap=null
+     if(!cancelled&&!n.cancelled&&Math.hypot(pt.clientX-n.x,pt.clientY-n.y)<=12)n.button.click()
+     return
+   }
    const g=pull
    if(g?.type!=='touch'||g.release||!changed(e,g.id))return
    if(!g.started){stopPull();return}
@@ -2404,8 +2422,8 @@
  })
  pet.addEventListener('pointermove',e=>{
    if(hand?.id!==e.pointerId)return
-   const x=e.clientX-hand.x
-   if(abs(x)>8||hand.moved){
+   const x=e.clientX-hand.x,y=e.clientY-hand.y
+   if(Math.hypot(x,y)>8||hand.moved){
      clearTimeout(hand.timer)
      stroke=max(-1,min(1,(e.clientX-canvas.getBoundingClientRect().left-cx)/(scale*48)))
      if(!hand.moved)play(20)
