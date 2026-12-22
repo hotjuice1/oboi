@@ -59,7 +59,21 @@
      shape('M-10 -12 L10 -29 L15 -1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
    })
  }
- function eye(x,open,look,down,target,fury=0,red=0,sigil=0,zombie=0){
+ function eye(x,open,look,down,target,fury=0,red=0,sigil=0,zombie=0,dizzy=0){
+   if(dizzy>.001){
+     c.save();c.globalAlpha*=1-dizzy;eye(x,open,look,down,target,fury,red,sigil,zombie,0);c.restore()
+     c.save();c.globalAlpha*=dizzy
+     layer(x,2,-Math.sign(x)*.08,1,1,()=>{
+       const spiral=new Path2D()
+       for(let j=0;j<=32;j++){
+         const a=j/32*tau*1.65+x*.015,r=14*j/32
+         const X=cos(a)*r,Y=sin(a)*r
+         if(!j)spiral.moveTo(X,Y);else spiral.lineTo(X,Y)
+       }
+       shape(spiral,'#4e285e',4.2)
+     })
+     c.restore();return
+   }
    layer(x,2,-Math.sign(x)*.08,1,1,()=>{
      if(open<.1){shape('M-15 -1 Q-2 8 15 -1',edge,3.8);return}
      layer(0,0,0,1,open,()=>{
@@ -154,7 +168,7 @@
      if(o.back)return
      layer(o.look*4,o.down*3,0,1,1,()=>{
        for(const side of [-1,1]){
-         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury,o.red,o.sigil,o.zombie)
+         eye(22*side,side===1?o.right:o.open,o.look,o.down,o.target,o.fury,o.red,o.sigil,o.zombie,o.dizzy)
          glow(side*33,14,12,'#ff719879')
          for(let j=0;j<2;j++)shape('M'+39*side+' '+(13+j*4)+' l'+21*side+' '+(j*7-4),'#ffffffb0',1.45)
        }
@@ -1292,11 +1306,11 @@
    c.globalCompositeOperation='lighter';c.globalAlpha=u
    c.drawImage(sleepBuffer,0,0);c.restore()
  }
- function pixelFilter(surface,hard=false){
+ function pixelFilter(surface,hard=false,soft=false){
    // Both the header and the full-screen sprite use the same palette and dithering.
    const pixels=c.getImageData(0,0,surface.width,surface.height), data=pixels.data
    // Only the small sprite needs a hard silhouette. Keep the backdrop fade.
-   const cutout=surface===canvas||hard
+   const cutout=!soft&&(surface===canvas||hard)
    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
    for(let i=0;i<data.length;i+=4){
      if(cutout&&data[i+3]<92){data[i+3]=0;continue}
@@ -2229,8 +2243,117 @@
    return firstDance+i
  }
  window.catSceneBusy=()=>!!pull?.started||scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
+ // Motion is opt-in. The sensor is never recorded or sent; it only drives this pose.
+ const shakeScene=83,shakeKey='oboi.shakeEnabled'
+ const shakeButton=document.createElement('button')
+ shakeButton.id='shake-toggle';shakeButton.type='button'
+ shakeButton.innerHTML='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8 2 11l2 3M20 8l2 3-2 3M11 17h2"/></svg>'
+ let shakeListening=false,shakeEnabled=false,shakeOpted=false,shakeAmount=0,shakeTarget=0,shakeBias=0,shakeLast=-Infinity,shakeTick=0,shakeHit=-Infinity,shakeCount=0,gravity=null,lastMotion=0
+ function paintShakeButton(){
+   shakeButton.setAttribute('aria-pressed',String(shakeEnabled))
+   shakeButton.setAttribute('aria-label',shakeEnabled?'Выключить реакцию на встряхивание':'Включить реакцию на встряхивание')
+   shakeButton.title=shakeButton.getAttribute('aria-label')
+ }
+ function resetShake(){
+   shakeAmount=shakeTarget=shakeBias=0;shakeLast=shakeHit=-Infinity;shakeCount=0;shakeTick=0;gravity=null;lastMotion=0
+ }
+ function listenShake(){
+   if(!shakeListening){window.addEventListener('devicemotion',onShakeMotion,{passive:true});shakeListening=true}
+ }
+ function setShakePreference(on){
+   shakeOpted=on
+   try{localStorage.setItem(shakeKey,on?'1':'0')}catch{}
+ }
+ function activateShakeButton(){
+   if(!('DeviceMotionEvent' in window)||!(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches))return
+   document.querySelector('.tools').insertBefore(shakeButton,$('clear'))
+   paintShakeButton()
+   try{shakeOpted=localStorage.getItem(shakeKey)==='1'}catch{}
+   if(shakeOpted){listenShake();if(typeof DeviceMotionEvent.requestPermission!=='function'){shakeEnabled=true;paintShakeButton()}}
+   shakeButton.addEventListener('click',async e=>{
+     e.stopPropagation()
+     if(shakeEnabled){
+       shakeEnabled=false;setShakePreference(false)
+       window.removeEventListener('devicemotion',onShakeMotion);shakeListening=false
+       resetShake();if(scene===shakeScene){setScene(1,performance.now());restart()}
+       paintShakeButton();notice('Реакция на встряхивание выключена');return
+     }
+     try{
+       if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted'){
+         notice('Нет разрешения на датчики движения');return
+       }
+       shakeEnabled=true;setShakePreference(true);resetShake();listenShake();paintShakeButton()
+       if($('toast').textContent==='Нет разрешения на датчики движения')$('toast').hidden=true
+     }catch{notice('Датчики движения недоступны')}
+   })
+ }
+ function onShakeMotion(event){
+   if(!shakeOpted||!shakeListening)return
+   const vector=a=>a&&[a.x,a.y,a.z].every(Number.isFinite)?[a.x,a.y,a.z]:null
+   const now=performance.now(),dt=lastMotion?min(200,max(8,now-lastMotion)):16
+   lastMotion=now
+   let acc=vector(event.acceleration)
+   if(!acc){
+     const g=vector(event.accelerationIncludingGravity);if(!g)return
+     if(!gravity){gravity=g;return}
+     const k=1-Math.exp(-dt/420)
+     gravity=gravity.map((v,i)=>mix(v,g[i],k))
+     acc=g.map((v,i)=>v-gravity[i])
+   }
+   if(!shakeEnabled){shakeEnabled=true;paintShakeButton()}
+   // Interactive gestures, typing, movie reactions and other previews always win.
+   if(!canAnimate()||pull?.started||hand||tapCount||demo()||danceDemo()||reelIndex>=0||$('dialog').open||document.body.classList.contains('typing')||
+     (scene!==shakeScene&&scene!==1&&!idleScenes.includes(scene)))return
+   const mag=Math.hypot(...acc)
+   if(mag<3.2)return
+   shakeCount=now-shakeHit<220?shakeCount+1:1;shakeHit=now
+   if(shakeCount<2)return
+   shakeLast=now;shakeTarget=.4+.6*clamp((mag-3.2)/10)
+   shakeBias=clamp((acc[0]+10)/20)*2-1
+   if(scene!==shakeScene){setScene(shakeScene,now);restart()}
+ }
+ function drawDizzy(now,amount,bias){
+   const sec=now/1000,q=sec*12,e=amount,breath=sin(sec*1.52)
+   c.clearRect(0,0,width,height)
+   sleepTrail(sec,1-e)
+   const size=scale*(1-.10*e),shift=(bias*7+sin(q)*8)*e
+   const o={...sleeper(sec),dx:0,dy:3.6*breath*(1-e)-2*e,
+     sy:1-.047*breath*(1-e),tilt:-.065+.028*breath*(1-e)+(.13*bias+.19*sin(q))*e,
+     open:.65*e,right:.65*e,ears:.17*sin(q*1.33)*e,flick:.20*cos(q*1.17)*e,mouth:.35*e,dizzy:e}
+   const x=cx+shift*scale,y=height-44*size
+   layer(x,y,0,size,size,()=>{
+     // Offset echoes evoke the dizzy reference, not a second cat.
+     for(const d of [-1,1]){
+       c.save();c.globalAlpha=.25*e
+       layer(d*(7+11*e),-2*e,d*.08*e,1,1,()=>head(o));c.restore()
+     }
+     head(o);paw(-28,32+breath*(1-e),1);paw(27,32+breath*(1-e),1)
+     c.save();c.globalAlpha=e
+     const cy=-56,rx=47,ry=8
+     const light=document.documentElement.classList.contains('light')
+     ring(0,cy,rx,light?'#9e63bf':'#e0adfa',2.8,ry/rx)
+     for(let j=0;j<3;j++){
+       const a=sec*3.1+j*tau/3,r=8+2*sin(a)
+       layer(rx*cos(a),cy+ry*sin(a),a*.3,1,1,()=>{
+         const star=new Path2D()
+         for(let k=0;k<10;k++){const w=k*PI/5-PI/2,R=k%2?r*.42:r,X=cos(w)*R,Y=sin(w)*R;if(!k)star.moveTo(X,Y);else star.lineTo(X,Y)}
+         star.closePath();shape(star,light?'#8f58bd':'#ac75d4',3.2);shape(star,light?'#c986e9':'#f9ccff')
+       })
+     }
+     c.restore()
+   })
+   pixelFilter(canvas,false,true)
+ }
+ function advanceShake(now){
+   const dt=shakeTick?min(100,max(0,now-shakeTick)):16;shakeTick=now
+   const target=now-shakeLast<210?shakeTarget:0
+   shakeAmount=mix(shakeAmount,target,1-Math.exp(-dt/(target>shakeAmount?85:180)))
+   if(target===0&&shakeAmount<.015){setScene(1,now);drawFrame(now/1000,1,0);return}
+   drawDizzy(now,shakeAmount,shakeBias)
+ }
  function setScene(id,now){
    if(!isOverlay(id))rush.remove()
+   if(id!==shakeScene&&scene===shakeScene)resetShake()
    aim=null;petRelease=null;renderedScene=0
    scene=id;start=now;canvas.dataset.scene=id
    if(motion.matches&&$('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
@@ -2264,6 +2387,7 @@
        setScene(nextIdleScene(),now)
      }else nextIdle=now+800
    }
+   if(scene===shakeScene){advanceShake(now);nap=setTimeout(queue,15);return}
    if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
    let t=clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
@@ -2494,7 +2618,7 @@
  motion.addEventListener('change',resume)
  addEventListener('hashchange',hash)
  pet.hidden=motion.matches;resize();mascot.classList.add('live')
- setScene(1,performance.now());restart();hash()
+ setScene(1,performance.now());restart();hash();activateShakeButton()
 })()
 
 
