@@ -1927,7 +1927,10 @@
  pullCanvas.setAttribute('aria-hidden','true')
  const pullEditor='input,select,textarea,[contenteditable],dialog,#visitor'
  const pullClick='button,a,summary,label,[role=button]'
- let pull=null,pullFrame=0
+ let pull=null,pullFrame=0,pullReleaseTimer=0
+ const pullMax=195,pullResistance=85,pullRange=200
+ const pullOffset=drag=>min(pullMax,pullRange*max(0,drag)/(max(0,drag)+pullResistance))
+ const pullDrag=offset=>pullResistance*offset/(pullRange-offset)
  const topOfPage=()=>Math.abs(window.scrollY)<=2
  function pullAllowed(target,type){
    const onSheet=sheet.contains(target)||dock.contains(target)||target===document.body||target===document.documentElement
@@ -1939,11 +1942,12 @@
  }
  function startPull(type,id,x,y,target){
    if(!pullAllowed(target,type))return
-   pull={type,id,x0:x,y0:y,lastY:y,lastAt:performance.now(),samples:[],offset:0}
+   pull={type,id,x0:x,y0:y,lastY:y,lastAt:performance.now(),samples:[],offset:0,dragBase:-5}
  }
  function stopPull(){
    if(!pull)return
    const old=pull;pull=null
+   clearTimeout(pullReleaseTimer);pullReleaseTimer=0
    if(!old.started)return
    cancelAnimationFrame(pullFrame);pullFrame=0
    pullCanvas.remove()
@@ -2085,14 +2089,15 @@
    const now=performance.now()
    g.samples.push([now,y]);while(g.samples.length>1&&g.samples[0][0]<now-125)g.samples.shift()
    g.lastAt=now;g.lastY=y
-   const drag=max(0,dy-5)
-   g.offset=200*drag/(drag+85)
+   const drag=max(0,g.dragBase+dy)
+   g.offset=pullOffset(drag)
    queuePull()
  }
  function releasePull(){
    const g=pull
    if(!g?.started){stopPull();return}
    cancelAnimationFrame(pullFrame);pullFrame=0
+   clearTimeout(pullReleaseTimer);pullReleaseTimer=0
    const now=performance.now(),a=g.samples[0]||[now,g.lastY]
    const speed=abs(g.lastY-a[1])/max(16,g.lastAt-a[0])
    const quick=g.offset>21&&now-g.lastAt<105&&speed>.48
@@ -2103,29 +2108,64 @@
      if(pull!==g)return
      const p=clamp((at-now)/duration)
      const back=step(p,0,quick?.57:.68)
-     drawPull(g,initial*(1-back),at,p)
+     g.offset=initial*(1-back)
+     drawPull(g,g.offset,at,p)
      if(p<1)pullFrame=requestAnimationFrame(returnFrame);else stopPull()
    }
    pullFrame=requestAnimationFrame(returnFrame)
  }
  const changed=(e,id)=>Array.from(e.changedTouches).find(touch=>touch.identifier===id)
+ // A captured pull owns the gesture until the last finger leaves. Rebase
+ // each new grip at the visible offset, so alternating fingers add distance.
+ function regrip(g,pt){
+   clearTimeout(pullReleaseTimer);pullReleaseTimer=0
+   if(g.release){cancelAnimationFrame(pullFrame);pullFrame=0;g.release=null}
+   g.id=pt.identifier;g.x0=pt.clientX;g.y0=pt.clientY
+   g.dragBase=pullDrag(g.offset)
+   g.lastY=pt.clientY;g.lastAt=performance.now();g.samples=[]
+   sheet.dataset.catPull=dock.dataset.catPull='drag'
+   clearTimeout(feedback);cancelHand();resetTaps()
+   queuePull()
+ }
  function moveTouch(e){
-   if(pull?.type!=='touch'||pull.release)return
-   if(e.touches.length!==1){stopPull();return}
-   const pt=changed(e,pull.id)
+   const g=pull
+   if(g?.type!=='touch'||g.release)return
+   if(!g.started&&e.touches.length!==1){stopPull();return}
+   if(g.started&&e.cancelable)e.preventDefault()
+   const pt=changed(e,g.id)
    if(pt)movePull(e,pt.clientX,pt.clientY)
  }
- // Register these before touchstart: Safari can then let the first downward
- // touchmove cancel the scroll without disabling touch scrolling on the page.
+ // Before capture a second finger is still a native pinch. After capture,
+ // ignore the extra contact until it takes over from the current finger.
  document.addEventListener('touchstart',e=>{
-   if(e.touches.length!==1){if(pull?.type==='touch')stopPull();return}
-   if(pull)return
+   const g=pull
+   if(g?.type==='touch'&&g.started){
+     if(e.cancelable)e.preventDefault()
+     if(g.id==null||g.release||pullReleaseTimer)regrip(g,e.changedTouches[0])
+     return
+   }
+   if(e.touches.length!==1){if(g?.type==='touch')stopPull();return}
+   if(g)return
    const pt=e.changedTouches[0]
    startPull('touch',pt.identifier,pt.clientX,pt.clientY,e.target)
- },{passive:true,capture:true})
+ },{passive:false,capture:true})
  document.addEventListener('touchmove',moveTouch,{passive:false,capture:true})
- window.addEventListener('touchend',e=>{if(pull?.type==='touch'&&!pull.release&&changed(e,pull.id))releasePull()},{passive:true})
- window.addEventListener('touchcancel',e=>{if(pull?.type==='touch'&&changed(e,pull.id))stopPull()},{passive:true})
+ function finishTouch(e,cancelled=false){
+   const g=pull
+   if(g?.type!=='touch'||g.release||!changed(e,g.id))return
+   if(!g.started){stopPull();return}
+   if(e.touches.length){
+     regrip(g,e.touches[0]);return
+   }
+   if(cancelled){stopPull();return}
+   // Brief all-up gaps are normal when walking fingers down the sheet.
+   // Hold this frame, then gently release only if nobody grabs it again.
+   g.id=null
+   clearTimeout(pullReleaseTimer)
+   pullReleaseTimer=setTimeout(()=>{if(pull===g&&g.id==null)releasePull()},160)
+ }
+ window.addEventListener('touchend',e=>finishTouch(e),{passive:true})
+ window.addEventListener('touchcancel',e=>finishTouch(e,true),{passive:true})
  document.addEventListener('pointerdown',e=>{
    if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
      startPull('pointer',e.pointerId,e.clientX,e.clientY,e.target)
