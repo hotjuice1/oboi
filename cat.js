@@ -1071,6 +1071,9 @@
      const radius=max(w,h)*.55
      c.fillStyle=halo(w/2,h/2,radius,'#170c2500','#1b10261a',id===80?'#37152471':'#0f0b20eb')
      c.fillRect(0,0,w,h)
+     // Match the Sharingan's palette quantization and ordered dither on the same raster.
+     // The scratch keeps the previously approved finish.
+     if(id!==34){pixelFilter(rush);return}
      const frame=c.getImageData(0,0,w,h),data=frame.data
      for(let i=0,j=0;i<data.length;i+=4,j++){
        const y=~~(j/w)
