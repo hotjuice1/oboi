@@ -1034,6 +1034,179 @@
    }
    pixelFilter(rush)
  }
+ function scratchPortrait(p,yaw,nod){
+   const {eyes,look,red,zombie,sigil,fury=0}=p
+   const cy=cos(yaw),sy=sin(yaw),cp=cos(nod),sp=sin(nod)
+   const project=(x,y,z)=>{
+     const depth=z*cy-x*sy
+     return [x*cy+z*sy,y*cp+depth*sp,depth*cp-y*sp]
+   }
+   for(const d of [-1,1]){
+     const [ex,ey]=project(d*35,-24,-10)
+     const flick=.19*sin(p.time*22+d)*pulse(p.time,.17,.81,.2)
+     layer(ex,ey,d*(.04+flick+.46*fury),d*(1-.18*d*sy),1,()=>{
+       shape('M-25 -5 L8 -38 L16 -40 L23 14Z',linear(0,-37,0,9,'#d7f0ff','#8885f4','#ffadd7'))
+       shape('M-12 -9 L12 -31 L15 1Z',halo(10,-11,22,'#ff9aca','#b086e9','#acacff'))
+       shape('M-15 -4 L1 -15 L-1 -8 L9 -12 L12 1Z','#f1c8ff')
+     })
+   }
+   const bands=[[-42,12,12],[-34,36,29],[-16,50,40],[4,55,43],[17,58,39],[31,43,31],[40,20,19],[41,2,3]]
+   const rows=bands.map(([y,w,h])=>Array.from({length:12},(_,k)=>{
+     const a=k*PI/6
+     return project(w*sin(a),y,h*cos(a))
+   }))
+   const panels=[]
+   for(let j=0;j<rows.length-1;j++)for(let k=0;k<12;k++){
+     const n=(k+1)%12,A=rows[j][k],B=rows[j][n],C=rows[j+1][n],D=rows[j+1][k]
+     if((B[0]-A[0])*(D[1]-A[1])<(B[1]-A[1])*(D[0]-A[0]))continue
+     const f=new Path2D()
+     f.moveTo(A[0],A[1]);f.lineTo(B[0],B[1]);f.lineTo(C[0],C[1]);f.lineTo(D[0],D[1]);f.closePath()
+     panels.push([f,(A[2]+B[2]+C[2]+D[2])/4,j,(A[0]+B[0])/2])
+   }
+   const coat=new Path2D()
+   for(const [f] of panels)coat.addPath(f)
+   paintFur(coat)
+   c.save();c.clip(coat)
+   // Keep the side planes shallow so the face reads like the small sprite.
+   for(const [f,z,j,x] of panels){
+     c.globalAlpha=clamp(.07-z*.002+x*.0007+(j>4?.06:0))
+     shape(f,'#45286b')
+   }
+   c.globalAlpha=1
+   if(zombie){c.globalAlpha=zombie*.83;shape(coat,linear(0,-40,10,40,'#e1e9ab','#759682','#bad6a9'));c.globalAlpha=1}
+   c.restore()
+   for(const d of [-1,1]){
+     const [x,y]=project(d*22,2,37)
+     layer(x-d,y,-d*.06,1-d*sy*.26,1,()=>{
+       eye(d,eyes,look*.64,0,null,fury,red,sigil,zombie)
+     })
+     const [u,v]=project(34*d,15,29)
+     for(let k=0;k<2;k++)shape('M'+u+' '+(v+5*k)+' l'+(25*d)+' '+(k*9-5),'#fff2ffb3',1.65)
+   }
+   const [mx,my]=project(0,13,45)
+   layer(mx,my,0,cy,1,()=>{
+     shape('M-5 -2 Q0 -5 5 -2 L0 3Z','#673154')
+     if(fury>.12||zombie>.3){
+       const g=fury||zombie
+       layer(0,10,0,1,.6+.5*g,()=>{
+         shape('M-14 -6 Q0 -1 14 -6 Q12 14 0 12 Q-12 14 -14 -6Z','#371b48')
+         oval(0,8,7,3,'#ec81ae')
+         shape('M-12 -5 L-5 -3 L-9 5Z M12 -5 L5 -3 L9 5Z',milk)
+       })
+     }else shape('M-11 5 Q-5 13 0 4 Q6 13 11 5','#753f65',3.3)
+   })
+   if(zombie>.3)shape('M-37 -21 l21 9 M-30 -22 l-5 9 M-22 -18 l-5 9','#48615d',2.6)
+ }
+ function scratchBody(p){
+   const {feet,suit,trim,time,tilt}=p
+   const shift=sin(time*13)*.24-tilt*.6
+   let x=16,y=69
+   for(let j=0;j<10;j++){
+     const a=.52-.32*j+shift+sin(time*16-j*.37)*.24
+     const u=x+8*cos(a),v=y+8*sin(a)
+     segment(x,y,u,v,6.9-j*.18,6.7-j*.18,j>6?'#ebbbdf':'#a398ed')
+     x=u;y=v
+   }
+   feet.forEach(([fx,fy],j)=>{
+     const d=2*j-1,kx=fx+d*(5+.42*max(0,96-fy)),ky=(fy+70)/2-4
+     segment(d*12,68,kx,ky,13,10,suit)
+     segment(kx,ky,fx,fy,10,8,trim)
+     paw(fx,fy,.66,d*.19,p.attack)
+   })
+   const body='M-17 19 L-27 46 L-25 71 L-14 80 L7 82 L23 76 L28 55 L19 20Z'
+   shape(body,linear(0,30,0,86,suit,trim,'#947fcc'))
+   shape('M-20 34 L-8 71 L-24 67Z','#67578a54')
+   if(p.attack||!p.costume)shape('M-13 39 L0 48 L11 39 Q25 75 0 77 Q-22 75 -13 39',linear(0,39,0,77,'#a996df','#efc4e6','#c1abef'))
+   shape('M-26 35 Q0 58 26 33 L20 23 H-21Z','#452a7055')
+ }
+ function scratchArm(d,hx,hy,color,depth=0){
+   const ux=d*19,uy=40
+   const bend=max(0,1-Math.hypot(hx-ux,hy-uy)/65)
+   const elbowX=(ux+hx)/2+d*(8+13*bend),elbowY=(uy+hy)/2+11*bend
+   segment(ux,uy,elbowX,elbowY,10,8,color)
+   segment(elbowX,elbowY,hx,hy,8,7+7*depth,'#d9bce9')
+ }
+ function pounce(t){
+   if(!rush.isConnected)document.body.append(rush)
+   const W=rush.clientWidth,H=rush.clientHeight
+   if(!W||!H)return
+   const prep=pulse(t,.01,.19,.075),flight=step(t,.11,.286),returning=step(t,.79,.985)
+   const body=pulse(t,.06,.98,.14)
+   const rect=canvas.getBoundingClientRect()
+   const startX=rect.left+cx,startY=rect.bottom-44*scale
+   const unit=min(W/150,H/224)
+   const grid=min(.415/unit,300/max(W,H))
+   const w=max(1,Math.round(W*grid)),h=max(1,Math.round(H*grid))
+   if(rush.width!==w||rush.height!==h){rush.width=w;rush.height=h}
+   rush.style.opacity='1';rush.style.backgroundColor='transparent'
+   const small=c;c=rushCtx
+   try{
+     c.setTransform(w/W,0,0,h/H,0,0);c.lineCap=c.lineJoin='round'
+     c.clearRect(0,0,W,H)
+     // A claw is traced from the wrist pose, not painted as a separate canned slash.
+     const swings=[.25,.337,.424,.511,.598,.685]
+     const pose=u=>{
+       const impact=pulse(u,.225,.33,.045)
+       const torque=sin((u-.25)*PI/.087)*pulse(u,.21,.845,.055)
+       const a=step(u,.11,.286)-step(u,.79,.985)
+       const zoom=mix(scale*(1-.18*prep),unit*(.92+.113*impact+.044*abs(torque)),a)
+       return {x:mix(startX,W/2,a)+unit*torque*5,y:mix(startY,H/2-unit*25,a)
+         -sin(a*PI)*min(74,H*.12)+unit*(impact*7-abs(torque)*4),zoom,angle:torque*.115}
+     }
+     const wrist=(j,u)=>{
+       const d=j%2?1:-1,age=u-swings[j]
+       const v=step(age,0,.076),cock=step(age,-.044,0),release=step(age,.076,.124)
+       const hit=cock-release
+       return {d,x:d*mix(35,47-78*v,hit),y:mix(43,-14+109*v,hit),
+         reach:hit*(1+.4*sin(PI*v)),rot:d*(-.45+.91*v)*hit}
+     }
+     const {x,y,zoom,angle}=pose(t)
+     const fury=pulse(t,.04,.96,.08),kicks=sin(t*tau*5)
+     const arms=[0,1].map(n=>wrist(n+2*min(2,max(0,Math.floor((t-swings[n]+.047)/.174))),t))
+     layer(x,y,angle,zoom,zoom,()=>{
+       const p={time:t,tilt:angle,suit:'#a29bed',trim:'#efc1ef',attack:true,
+         feet:[[-23-8*kicks,94+10*kicks],[23-8*kicks,94-10*kicks]]}
+       if(body>.01)layer(0,0,-angle*1.6,body,body,()=>scratchBody(p))
+       layer(0,prep*6,-angle*.5,1+.04*prep,1-.13*prep,()=>{
+         scratchPortrait({time:t,eyes:fury,look:angle*2,fury},angle*1.5,.04+.08*prep)
+       })
+       arms.sort((a,b)=>a.reach-b.reach)
+       for(const hand of arms){
+         const {d,reach,rot}=hand
+         const hx=mix(d*28,hand.x,body),hy=mix(32,hand.y,body)
+         if(body>.15)scratchArm(d,hx,hy,'#ad97e9',reach)
+         const s=1-.18*body+.48*reach
+         layer(hx,hy,rot,s,s,()=>{
+           paw(0,0,1,0,body>.4)
+           for(let k=-1;k<=1;k++)layer(k*10,-6+abs(k)*2,.1*k,fury,fury,()=>{
+             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z','#5a407c',2.2)
+             shape('M-3 0 Q-3 -11 3 -18 Q0 -7 4 0Z','#dad4e6')
+           })
+         })
+       }
+     })
+     swings.forEach((start,j)=>{
+       const age=t-start
+       if(age<0||age>.167)return
+       const v=min(1,age/.076),fade=step(age,.167,.063)
+       for(let k=-1;k<=1;k++){
+         const line=new Path2D()
+         let px,py
+         for(let m=0;m<=10;m++){
+           const u=start+.076*v*m/10,f=pose(u),hand=wrist(j,u)
+           const size=.82+.48*hand.reach,rot=f.angle+hand.rot
+           px=f.x+f.zoom*(hand.x*cos(f.angle)-hand.y*sin(f.angle)+size*(k*10*cos(rot)+21*sin(rot)))
+           py=f.y+f.zoom*(hand.x*sin(f.angle)+hand.y*cos(f.angle)+size*(k*10*sin(rot)-21*cos(rot)))
+           if(!m)line.moveTo(px,py);else line.lineTo(px,py)
+         }
+         c.globalAlpha=fade
+         shape(line,'#372447',4*unit);shape(line,'#b4a1c8',2*unit)
+       }
+     })
+     c.globalAlpha=1
+     pixelFilter(rush)
+   }finally{c=small}
+ }
  // Keep the stage in world units. Only the full-screen pixel grid is coarser.
  const filmPixelSize=3
  function film(id,elapsed){
@@ -1083,18 +1256,46 @@
      c.putImageData(frame,0,0)
    }finally{c=small}
  }
+ // Blend the last beats into the live sleeping pose, not a frozen still.
+ const sleepBuffer=document.createElement('canvas'),sleepCtx=sleepBuffer.getContext('2d')
  function drawFrame(sec,id,t){
-   if(isOverlay(id)){
+   if(id===34){
+     const u=step(t,.86,1)
+     render(sec,1,0);pixelFilter(canvas)
+     if(u<1){
+       c.save();c.globalCompositeOperation='destination-in';c.globalAlpha=u
+       c.fillStyle='#fff';c.fillRect(0,0,width,height);c.restore()
+     }
+     pounce(t);rush.style.opacity=String(1-u);return
+   }
+   if(isEpic(id)){
      render(sec,1,0);pixelFilter(canvas);film(id,t);return
    }
    render(sec,id,t)
    if(id!==smokeScene)pixelFilter(canvas)
+   const u=id===1?0:step(t,max(.72,1-.38/seconds[id]),1)
+   if(u<=0)return
+   if(sleepBuffer.width!==canvas.width||sleepBuffer.height!==canvas.height){
+     sleepBuffer.width=canvas.width;sleepBuffer.height=canvas.height
+   }
+   const small=c;c=sleepCtx
+   try{
+     c.setTransform(canvas.width/width,0,0,canvas.height/height,0,0)
+     c.lineCap=c.lineJoin='round';render(sec,1,0)
+     // Apply the sprite's same palette and hard silhouette on the sleep buffer.
+     pixelFilter(sleepBuffer,true)
+   }finally{c=small}
+   c.save();c.setTransform(1,0,0,1,0,0)
+   c.globalCompositeOperation='destination-in';c.globalAlpha=1-u
+   c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height)
+   c.globalCompositeOperation='lighter';c.globalAlpha=u
+   c.drawImage(sleepBuffer,0,0);c.restore()
  }
- function pixelFilter(surface){
+ function pixelFilter(surface,hard=false){
    // Both the header and the full-screen sprite use the same palette and dithering.
    const pixels=c.getImageData(0,0,surface.width,surface.height), data=pixels.data
    // Only the small sprite needs a hard silhouette. Keep the backdrop fade.
-   const cutout=surface===canvas
+   const cutout=surface===canvas||hard
    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
    for(let i=0;i<data.length;i+=4){
      if(cutout&&data[i+3]<92){data[i+3]=0;continue}
@@ -1747,6 +1948,7 @@
    cancelAnimationFrame(pullFrame);pullFrame=0
    pullCanvas.remove()
    header.classList.remove('cat-pull-active')
+   canvas.style.removeProperty('opacity')
    sheet.style.removeProperty('--cat-pull-y');dock.style.removeProperty('--cat-pull-y')
    delete sheet.dataset.catPull;delete dock.dataset.catPull
    if(old.type==='pointer'&&header.hasPointerCapture?.(old.id))header.releasePointerCapture(old.id)
@@ -1755,45 +1957,55 @@
  function paintPull(g,offset,now,progress=0){
    const old=c;c=pullCtx
    try{
-     const rect=g.rect,edge=g.edge+offset,worldY=g.y
-     const grip=step(offset,7,43)
-     const climb=mix(worldY,max(g.floorY,edge-25*g.s),grip)
-     const quick=g.release==='snap',drop=quick?step(progress,.08,.54):0
-     const slide=quick?sin(PI*step(progress,.07,.61))*13:0
-     const rebound=quick?pulse(progress,.48,.78,.08):0
-     const settle=g.release==='soft'?step(progress,.57,.97):quick?step(progress,.65,.99):0
-     const found=g.release?mix(g.holdY,worldY,quick?drop:step(progress,0,.7)):climb
-     const y=max(g.floorY,(quick?found+9*rebound:found)-slide)
-     const x=g.x+(quick?sin(PI*drop)*13:0)
-     const reach=(1-drop)*(1-settle)
-     const phase=(now-g.began)/1000,tension=clamp(offset/87)
-     const express=quick?1-pulse(progress,.44,.84,.12)*.88:g.release==='soft'?1-.94*step(progress,.54,.79):.84+.16*grip
-     const k=step(offset,0,20)*(1-settle)
-     const s=g.s
+     const rect=g.rect,s=g.s,edge=g.edge+offset
+     const grip=step(offset,0,68),stretch=step(offset,27,83)
+     const settle=g.release?step(progress,.62,1):0
+     const breath=sin(now/1000*1.52)
+     const headY=mix(g.y+offset,g.edge+54*s,grip)
+     const x=g.x-rect.left,y=headY-rect.top
+     const upper=(g.edge+10*s-headY)/s
+     const lower=(edge+3*s-headY)/s
+     const shoulders=20,hips=max(shoulders+12,lower-14)
      c.setTransform(pullCanvas.width/rect.w,0,0,pullCanvas.height/rect.h,0,0)
      c.clearRect(0,0,rect.w,rect.h)
-     layer(x-rect.left,y-rect.top,0,s,s,()=>{
-       const lip=(edge-y)/s
-       const pawX=33+18*grip,pawY=mix(34,Math.max(14,lip+2),k)
-       if(reach>.025&&k>.02){
-         // The cuff follows the translated sheet, so both paws visually hold its edge.
-         shape('M-25 41 Q0 25 25 41 L29 53 Q0 67 -29 53Z',linear(0,32,0,64,'#9886d8','#dfb5e3'))
+     layer(x,y,0,s,s,()=>{
+       // The four feet keep their size. Only the torso changes its length.
+       if(stretch>.001){
+         c.save();c.globalAlpha=stretch
+         const len=hips-shoulders
+         // Tail and rear legs move with the hips; the head never scales with the drag.
+         shape('M22 '+hips+' Q57 '+(hips-5)+' 51 '+(hips-29)+' Q47 '+(hips-46)+' 61 '+(hips-52),
+           linear(0,hips,60,hips-42,'#9b95e7','#f2bfdf'),11)
          for(const d of [-1,1]){
-           shape('M'+(d*21)+' 39 Q'+(d*(46+4*grip))+' '+(pawY+16)+' '+(d*pawX)+' '+pawY,'#ac91d8',12)
+           shape('M'+d*17+' '+(hips-4)+' Q'+d*32+' '+(hips+5)+' '+d*31+' '+lower,'#aba1e9',13)
+           paw(d*31,lower,.82,d*.12,true)
          }
+         layer(0,shoulders,0,1,len/48,()=>{
+           const body='M-24 0 Q-38 12 -29 30 L-23 45 Q0 54 23 45 L29 30 Q38 12 24 0Z'
+           shape(body,linear(-31,0,31,42,'#908fe4','#c0b1fa','#f6c6df','#a0a4ee'))
+           shape('M-16 5 Q0 1 16 5 L20 31 Q0 47 -20 31Z',linear(0,0,8,47,'#c4b4fc','#fbd5e6','#e1b5ef'))
+         })
+         c.restore()
        }
-       const o={...sleeper(phase),dx:0,dy:0,down:.55*reach,look:0,
-         ears:quick?-.26*rebound:-.13*tension,open:express,right:express,tilt:.055*sin(phase*12)*tension-.19*rebound,
-         sy:1+.065*tension-.27*rebound,mouth:quick?.74*pulse(progress,.04,.48,.12):.15*tension}
+       const awake=grip*(1-settle)
+       const o={...sleeper(now/1000),dy:3.6*breath*settle,sy:1-.047*breath*settle,
+         tilt:-.065+.028*breath*settle,ears:-.12*awake,open:awake,right:awake,down:.4*awake,mouth:.13*awake}
        head(o)
-       if(reach>.025&&k>.02)for(const d of [-1,1])paw(d*pawX,pawY,.83,-d*.2,true)
-       else{paw(-28,33,1);paw(27,33,1)}
-       if(quick&&rebound>.1){
-         for(const d of [-1,1])layer(55*d,37,-d*.5,rebound,rebound,()=>shape('M0 0 L1 -7','#f7cde6',3))
+       for(const d of [-1,1]){
+         const px=d*mix(28,55,grip),py=mix(32+breath*settle,upper,grip)
+         if(grip>.001){
+           c.save();c.globalAlpha=grip
+           shape('M'+d*25+' 26 Q'+d*61+' '+mix(15,upper+18,grip)+' '+px+' '+py,
+             linear(0,30,0,upper,'#b6a2ee','#f5c7e0'),13)
+           c.restore()
+         }
+         paw(px,py,mix(1,.84,grip),-d*.22*grip,grip>.5)
        }
      })
-     pixelFilter(pullCanvas)
+     pixelFilter(pullCanvas,true)
+     // The return ends on the same breathing frame as the normal header.
      pullCanvas.style.opacity=String(1-settle)
+     canvas.style.opacity=String(settle)
    }finally{c=old}
  }
  function drawPull(g,offset,now,progress=0){
@@ -1812,7 +2024,7 @@
    const box=canvas.getBoundingClientRect()
    const left=max(0,min(innerWidth-1,box.left+cx-96)),w=min(192,innerWidth-left)
    const top=max(0,sheet.getBoundingClientRect().top)
-   const h=min(innerHeight-top,Math.max(230,box.bottom-top+132))
+   const h=min(innerHeight-top,Math.max(270,box.bottom-top+205))
    if(w<1||h<1||!scale){stopPull();return false}
    g.rect={left,top,w,h};g.edge=top;g.x=box.left+cx;g.y=box.bottom-44*scale
    g.s=scale;g.floorY=max(top+55*scale,header.getBoundingClientRect().top+43*scale);g.began=performance.now();g.started=true
@@ -1843,7 +2055,7 @@
    g.samples.push([now,y]);while(g.samples.length>1&&g.samples[0][0]<now-125)g.samples.shift()
    g.lastAt=now;g.lastY=y
    const drag=max(0,dy-5)
-   g.offset=150*drag/(drag+68)
+   g.offset=200*drag/(drag+85)
    queuePull()
  }
  function releasePull(){
@@ -1853,13 +2065,13 @@
    const now=performance.now(),a=g.samples[0]||[now,g.lastY]
    const speed=abs(g.lastY-a[1])/max(16,g.lastAt-a[0])
    const quick=g.offset>21&&now-g.lastAt<105&&speed>.48
-   const initial=g.offset,duration=quick?575:630
-   g.release=quick?'snap':'soft';g.holdY=mix(g.y,max(g.floorY,g.edge+initial-25*g.s),step(initial,7,43))
+   const initial=g.offset,duration=quick?720:830
+   g.release=quick?'snap':'soft'
    sheet.dataset.catPull=dock.dataset.catPull=g.release
    const returnFrame=at=>{
      if(pull!==g)return
      const p=clamp((at-now)/duration)
-     const back=step(p,0,quick?.48:.73)
+     const back=step(p,0,quick?.57:.68)
      drawPull(g,initial*(1-back),at,p)
      if(p<1)pullFrame=requestAnimationFrame(returnFrame);else stopPull()
    }
@@ -2177,3 +2389,4 @@
  pet.hidden=motion.matches;resize();mascot.classList.add('live')
  setScene(1,performance.now());restart();hash()
 })()
+
