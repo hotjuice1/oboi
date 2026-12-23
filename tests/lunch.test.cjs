@@ -66,6 +66,13 @@ test('clock and cat render across mobile widths and all phases without throwing'
    }
  }
 });
+test('pixel lettering and balloon have no blur filter',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../air.css'),'utf8');
+ const svg=decodeURIComponent(css.match(/data:image\/svg\+xml,([^"]+)/)[1]);
+ assert.match(svg,/shape-rendering='crispEdges'/);
+ assert.doesNotMatch(svg,/feGaussianBlur|filter=/);
+ assert.match(css,/#cat-lunch-bubble\{[^}]*image-rendering:pixelated/);
+});
 if(process.env.LUNCH_FRAME){
  const {loadImage}=require('@napi-rs/canvas');
  (async()=>{
