@@ -232,7 +232,7 @@ input,select,.units,#room .units{font-size:max(16px,1rem)}
 dialog{background:var(--bg)}
 @media(max-width:365px){#room .units{width:43px}#room input{font-size:1.16rem}#kitten{width:40%}}
 @media(max-height:730px){header{min-height:80px;padding-top:3px;margin-bottom:6px}#kitten{bottom:-11px;height:calc(100% + 9px)}.tools{margin-top:6px}}
-@media print{body{background:white}}
+@media print{body{background:white}#print{font-family:Arial,sans-serif;color:#202630}#print h1{max-width:none;font-size:26pt;font-weight:700;margin-bottom:8pt}#print h2{font-size:15pt;font-weight:700}#print p,#print pre,#print small{color:#39414b;font-size:10pt}#print .print-total{padding:9pt 0;border-block:1pt solid #b4bcc6;margin:12pt 0}#print .print-item{border-top:1pt solid #d8dce2;padding:10pt 0}#print .print-qty{padding:6pt 0;border-bottom:1pt solid #d8dce2}}
 #guest{position:absolute;inset:0;margin:auto;display:block;max-height:100%;max-width:100%;height:auto;width:auto;border-radius:12px;object-fit:contain}
 #visitor{position:absolute;inset:0 0 0 auto;width:40%;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(7px);user-select:none}
 #guest[data-id="0"],#guest[data-id="1"]{height:100%;width:auto;aspect-ratio:1.04;object-fit:cover;object-position:50% 70%}
@@ -272,7 +272,7 @@ dialog{background:var(--bg)}
 <dialog id="dialog"><h2>Сохранить расчёт</h2><p>Название проекта</p><input type="text" id="project" maxlength="70" placeholder="Например, Квартира на Тверской" list="projects"><datalist id="projects"></datalist><p>Помещение</p><input type="text" id="space" maxlength="70" placeholder="Например, Спальня"><p id="error"></p><div class="actions"><button onclick="$('dialog').close()">Отмена</button><button class="primary" id="confirm">Сохранить</button></div></dialog>
 <dialog id="pdf-dialog"><h2>Расчёт в PDF</h2><p id="pdf-status">Файл готов. Сохраните его или отправьте заказчику.</p><div class="actions"><button id="pdf-share" class="primary" type="button">Поделиться PDF</button><a id="pdf-download" download="Расчёт-обоев.pdf">Скачать PDF</a><button id="pdf-print" type="button">Печать</button><button id="pdf-close" type="button">Закрыть</button></div></dialog>
 <div id="toast" hidden role="status"></div><div id="print"></div>
-<script src="pdf.js?v=1"></script><script>
+<script src="pdf.js?v=3"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function syncTheme(){
  const light=document.documentElement.classList.contains('light')
@@ -608,14 +608,15 @@ $('copy').onclick=copy
 $('share').onclick=async()=>{try{await navigator.share({text:report(summary())})}catch(e){if(e.name!=='AbortError')copy()}}
 let pdfFile=null,pdfUrl=''
 function generatePdf(rows){
- $('print').innerHTML='<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
+ const client=typeof OboiPdf!=='undefined'&&OboiPdf.clientData?OboiPdf.clientData(rows):null
+ $('print').innerHTML=client?'<h1>Расчёт обоев</h1>'+(client.project?'<p>Проект: '+esc(client.project)+'</p>':'')+'<div class="print-total"><small>'+esc(client.totalLabel)+'</small><h2>'+esc(client.total)+'</h2>'+esc(client.pricingNote)+'</div>'+client.items.map((o,i)=>'<div class="print-item"><h2>'+String(i+1).padStart(2,'0')+' · '+esc(o.name)+'</h2>'+(o.material?'<p>'+esc(o.material)+'</p>':'')+'<p class="print-qty">Нужно купить: <b>'+esc(o.quantity)+'</b> · '+esc(o.unitLabel)+': '+esc(o.unitPrice)+' · Сумма за комнату: <b>'+esc(o.cost)+'</b></p><pre>'+esc([...o.spec,...o.steps].join('\n'))+'</pre>'+(o.preliminary?'<p>Предварительный расчёт. Количество уточняется с учётом рисунка и подрезки.</p>':'')+'</div>').join(''):'<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
  const dialog=$('pdf-dialog'),status=$('pdf-status')
  if(pdfUrl)URL.revokeObjectURL(pdfUrl)
  pdfFile=null;pdfUrl=''
  $('pdf-share').hidden=true;$('pdf-download').hidden=true
  status.textContent='Подготавливаем файл…'
  try{
-   const blob=OboiPdf.createReportPdf(rows.map(report),sum(rows))
+   const blob=OboiPdf.createReportPdf(rows,sum(rows))
    const filename='Расчёт-обоев.pdf'
    pdfUrl=URL.createObjectURL(blob)
    const download=$('pdf-download')
@@ -640,7 +641,7 @@ $('pdf-share').onclick=async()=>{
 }
 $('pdf-print').onclick=()=>window.print()
 $('pdf-close').onclick=()=>$('pdf-dialog').close()
-$('pdf').onclick=()=>{if(answer)generatePdf([summary()])}
+$('pdf').onclick=()=>{if(answer){const saved=read('projects').find(o=>o.id===editing);generatePdf([{...summary(),project:saved?.project,room:saved?.room}])}}
 function sum(rows){
  const priced=rows.filter(o=>o.price)
  return priced.length?(priced.length===rows.length?'Итого ':'С ценой '+priced.length+' из '+rows.length+' · ')+money(priced.reduce((s,o)=>s+o.cost,0)):'Цены не указаны'
