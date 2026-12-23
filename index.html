@@ -617,6 +617,7 @@ async function generatePdf(rows){
  pdfFile=null;pdfUrl=''
  $('pdf-share').hidden=true;$('pdf-download').hidden=true
  status.textContent='Подготавливаем файл…'
+ $('pdf-print').hidden=usesMobilePdfPrint()
  $('pdf-print').disabled=true
  if(!dialog.open)dialog.showModal()
  try{
@@ -633,10 +634,10 @@ async function generatePdf(rows){
      const data={files:[pdfFile]}
      try{$('pdf-share').hidden=!(navigator.share&&navigator.canShare?.(data))}catch{}
    }
-   status.textContent='Файл готов. Сохраните его или отправьте заказчику.'
+   status.textContent=usesMobilePdfPrint()?($('pdf-share').hidden?'Сохраните PDF и откройте файл для печати или отправки.':'Поделитесь PDF или скачайте его. Для печати выберите «Печать» в системном меню.'):'Файл готов. Сохраните его или отправьте заказчику.'
  }catch(err){
    console.error('PDF export:',err)
-   status.textContent='Не удалось создать файл. Попробуйте обычную печать или скопируйте расчёт.'
+   status.textContent=usesMobilePdfPrint()?'Не удалось создать файл. Попробуйте ещё раз или скопируйте расчёт.':'Не удалось создать файл. Попробуйте обычную печать или скопируйте расчёт.'
  }
  $('pdf-print').disabled=false
 }
@@ -645,7 +646,11 @@ $('pdf-share').onclick=async()=>{
  try{await navigator.share({files:[pdfFile]})}
  catch(err){if(err.name!=='AbortError')$('pdf-status').textContent='Не удалось открыть «Поделиться». Воспользуйтесь кнопкой «Скачать PDF».'}
 }
-$('pdf-print').onclick=()=>window.print()
+function usesMobilePdfPrint(){
+ const ua=navigator.userAgent||''
+ return /iPhone|iPad|iPod|Android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||navigator.standalone===true
+}
+$('pdf-print').onclick=()=>{if(!usesMobilePdfPrint())window.print()}
 $('pdf-close').onclick=()=>{pdfGeneration++;$('pdf-dialog').close()}
 $('pdf').onclick=()=>{if(answer){const saved=read('projects').find(o=>o.id===editing);return generatePdf([{...summary(),project:saved?.project,room:saved?.room,photo}])}}
 function sum(rows){

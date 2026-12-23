@@ -38,20 +38,20 @@ test('export offers download on desktop and native file share when supported',as
  const vm=require('node:vm');
  const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  const code=html.slice(html.indexOf("let pdfFile=null"),html.indexOf("function sum(rows)"));
- function session(canShare,fail=false){
-   const el={};let printed=0,shared=null,revoked=0;
+ function session(canShare,fail=false,device={},shareError=null){
+   const el={};let printed=0,shared=null,revoked=0,downloads=0,shareCalls=0;
    const context={
-     $:id=>el[id]??=(id==='pdf-dialog'?{open:false,showModal(){this.open=true},close(){this.open=false}}:{}),
+     $:id=>el[id]??=(id==='pdf-dialog'?{open:false,showModal(){this.open=true},close(){this.open=false}}:id==='pdf-download'?{click(){downloads++}}:{}),
      OboiPdf:{clientData,loadPhotos:async()=>[],createReportPdf:()=>{if(fail)throw Error('export');return new Blob(['%PDF'],{type:'application/pdf'})}},
      URL:{createObjectURL:()=> 'blob:fake-pdf',revokeObjectURL:()=>revoked++},
      File,Blob,report:x=>x.title,esc:s=>s,sum:()=> 'Итого',summary:()=>({title:'31 пог. м'}),answer:true,read:()=>[],editing:'',photo:'',
-     navigator:{...(canShare?{canShare:()=>true,share:async v=>{shared=v}}:{})},
+     navigator:{...device,...(canShare?{canShare:()=>true,share:async v=>{shareCalls++;if(shareError)throw shareError;shared=v}}:{})},
      window:{print:()=>printed++},console:{error:()=>{}}
    };
    vm.runInNewContext(code,context)
-   return {el,context,get shared(){return shared},get printed(){return printed},get revoked(){return revoked}}
+   return {el,context,get shared(){return shared},get printed(){return printed},get revoked(){return revoked},get downloads(){return downloads},get shareCalls(){return shareCalls}}
  }
- const mobile=session(true);
+ const mobile=session(true,false,{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X)'});
  await mobile.el.pdf.onclick();
  assert.equal(mobile.el['pdf-share'].hidden,false);
  assert.equal(mobile.el['pdf-download'].hidden,false);
@@ -59,13 +59,19 @@ test('export offers download on desktop and native file share when supported',as
  assert.equal(mobile.el['pdf-dialog'].open,true);
  await mobile.el['pdf-share'].onclick();
  assert.equal(mobile.shared.files[0].type,'application/pdf');
- mobile.el['pdf-print'].onclick();assert.equal(mobile.printed,1);
+ assert.equal(mobile.el['pdf-print'].hidden,true);assert.equal(mobile.printed,0);assert.equal(mobile.shareCalls,1);assert.ok(mobile.el['pdf-status'].textContent.includes('Печать'));
  mobile.el['pdf-close'].onclick();assert.equal(mobile.el['pdf-dialog'].open,false);
  await mobile.el.pdf.onclick();assert.equal(mobile.revoked,1);
  const desktop=session(false);
- await desktop.el.pdf.onclick();assert.equal(desktop.el['pdf-share'].hidden,true);assert.equal(desktop.el['pdf-download'].hidden,false);
- const broken=session(true,true);
- await broken.el.pdf.onclick();assert.equal(broken.el['pdf-download'].hidden,true);assert.ok(broken.el['pdf-status'].textContent.includes('Не удалось'));
+ await desktop.el.pdf.onclick();assert.equal(desktop.el['pdf-share'].hidden,true);assert.equal(desktop.el['pdf-download'].hidden,false);assert.equal(desktop.el['pdf-print'].hidden,false);await desktop.el['pdf-print'].onclick();assert.equal(desktop.printed,1);
+ const android=session(false,false,{userAgent:'Android 15'});
+ await android.el.pdf.onclick();assert.equal(android.el['pdf-print'].hidden,true);assert.equal(android.el['pdf-download'].hidden,false);assert.equal(android.printed,0);
+ const ipad=session(true,false,{platform:'MacIntel',maxTouchPoints:5});
+ await ipad.el.pdf.onclick();assert.equal(ipad.el['pdf-print'].hidden,true);await ipad.el['pdf-share'].onclick();assert.equal(ipad.shareCalls,1);assert.equal(ipad.printed,0);
+ const fallback=session(true,false,{standalone:true},new Error('Share unavailable'));
+ await fallback.el.pdf.onclick();assert.equal(fallback.el['pdf-print'].hidden,true);await fallback.el['pdf-share'].onclick();assert.ok(fallback.el['pdf-status'].textContent.includes('Скачать PDF'));assert.equal(fallback.printed,0);
+ const broken=session(true,true,{userAgent:'iPhone'});
+ await broken.el.pdf.onclick();assert.equal(broken.el['pdf-download'].hidden,true);assert.ok(broken.el['pdf-status'].textContent.includes('Не удалось'));assert.equal(broken.el['pdf-print'].hidden,true);
 });
 
 test('client totals preserve missing prices and mixed units',()=>{
