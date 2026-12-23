@@ -10,7 +10,11 @@
  pet.id='pet'
  pet.type='button'
  pet.setAttribute('aria-label','Погладить котика')
- header.append(canvas,pet)
+ const lunchBubble=document.createElement('span')
+ lunchBubble.id='cat-lunch-bubble'
+ lunchBubble.textContent='Пора кушать!'
+ lunchBubble.hidden=true
+ header.append(canvas,pet,lunchBubble)
  const {sin,cos,PI,min,max,abs}=Math, tau=2*PI
  const clamp=t=>min(1,max(0,t))
  const ease=t=>clamp(t)**2*(3-2*clamp(t))
@@ -1298,7 +1302,7 @@
    render(sec,id,t,settle)
    if(id!==smokeScene)pixelFilter(canvas)
    if(settle>0)return
-   const u=id===1?0:step(t,max(.72,1-.38/seconds[id]),1)
+   const u=id===1||id===lunchScene?0:step(t,max(.72,1-.38/seconds[id]),1)
    if(u<=0)return
    if(sleepBuffer.width!==canvas.width||sleepBuffer.height!==canvas.height){
      sleepBuffer.width=canvas.width;sleepBuffer.height=canvas.height
@@ -1758,6 +1762,38 @@
      }
    })
  }
+ // A tiny pixel clock and a short, fluffy pointing paw, matching the idle sprite.
+ function lunchClock(t){
+   const appear=1,point=.76+.24*cos(t*tau),tap=1.6*sin(t*tau*2)*point
+   const o=sleeper(0)
+   o.open=o.right=.86-.81*pulse(t,.63,.77,.07);o.look=-.82*point;o.down=.18*appear
+   o.tilt=-.10*point;o.ears=-.07*point;o.mouth=.14+.12*sin(t*tau*2)
+   const size=1-.20*appear,s=scale*size,center=cx+12*scale*appear
+   layer(cx-59*scale,height-43*scale+2*tap,-.06*point,scale*.86*appear,scale*.86*appear,()=>{
+     oval(0,0,24,24,'#514376')
+     oval(0,0,20,20,linear(-13,-12,16,15,'#fffaff','#d6d7fc'))
+     // Four chunky marks make the 13:00 time readable at the sprite resolution.
+     for(let k=0;k<4;k++){
+       const angle=k*PI/2
+       shape('M'+(sin(angle)*16)+' '+(-cos(angle)*16)+' L'+(sin(angle)*13)+' '+(-cos(angle)*13),'#4d477e',2.4)
+     }
+     shape('M0 0 L0 -12','#3b386b',3.3)
+     shape('M0 0 L5 -8','#3b386b',4)
+     oval(0,0,2.4,2.4,'#b673bd')
+     oval(-15,-21,6,5,'#b8b2f7');oval(15,-21,6,5,'#b8b2f7')
+     shape('M-13 20 L-17 25 M13 20 L17 25','#514376',4)
+   })
+   layer(center,height-44*s,0,s,s,()=>{
+     oval(0,37,56,7,halo(0,36,55,'#364b9240','#364b9200'))
+     head(o)
+     // Keep the forepaw connected to the cheek rather than stretching an arm.
+     if(point>.01){
+       shape('M-35 30 Q-46 22 -55 13',linear(-35,30,-55,13,'#a6b0ff','#e7b5ee'),12*point)
+     }
+     paw(-28-29*point,32-22*point+2*tap,1-.10*point,-1.05*point,point>.35)
+     paw(27,32,1)
+   })
+ }
  function ring(x,y,r,color,width=2,squash=1){
    if(r<=0||width<=0)return
    layer(x,y,0,1,squash,()=>{const p=new Path2D();p.arc(0,0,r,0,tau);shape(p,color,width)})
@@ -1776,6 +1812,7 @@
  function render(sec,id,t,settle=0){
 
    c.clearRect(0,0,width,height)
+   if(id===lunchScene){lunchClock(t);return}
    if(id===smokeScene){smoking(t);return}
    if(id>=firstIdleScene&&id<=lastIdleScene){quietScene(id,t);return}
    if(id>=firstDance&&id<smokeScene){dance(id-firstDance,t);return}
@@ -1936,6 +1973,14 @@
  // One timeline. Gestures have priority over idle movements and delayed reactions.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const seconds=[0,4,.85,2.4,1.5,2.3,1.8,3,1.5,1,1,1,1.25,1.65,1.45,1.1,1.2,1.4,2,2,1.2,1.8,2.8,5,5,5.4,6,6,5.1,4.8,2,2.4,3.8,6,4.05,3.8,...dances.map(([,bpm])=>9*60/bpm),5.8,3.2,3.2,3.5,2.4,2.6,3.4,3.1,3.2,2.9,3.6,4.5,5.6,4.2,4.2,4.5,4.2,3.8,4.7,5.4,5.3,5.6]
+ const lunchScene=84
+ seconds[lunchScene]=5.6
+ function lunchWindow(now){
+   return new Date(now).getHours()===13
+ }
+ function showLunchBubble(){
+   lunchBubble.hidden=false
+ }
  let scene=1,start=0,frame,nap,nextIdle=0,visible=true,feedback,hand,tapCount=0,lastTap=-Infinity
  let petRelease=null,renderedPhase=0,renderedScene=1
  // Only the explicit preview bypasses the shared sprint cooldown.
@@ -2232,7 +2277,7 @@
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
  function readyForIdle(){
-   if(pull?.started||demo()||danceDemo()||hand||tapCount||$('dialog').open||document.body.classList.contains('typing'))return false
+   if(pull?.started||demo()||danceDemo()||hand||tapCount||$('dialog').open||$('pdf-dialog')?.open||document.body.classList.contains('typing'))return false
    const rect=canvas.getBoundingClientRect(),v=window.visualViewport
    const top=v?.offsetTop||0
    const footerEdge=$('result').hidden?$('nav'):$('result')
@@ -2242,7 +2287,7 @@
  const reels=[80,81,82,34,72,73,75,76,78,79]
  let reelIndex=-1
  const demo=()=>{
-   const match=/^#cat(?:=([1-9]|[12]\d|3[0-5]|6[1-9]|7[0-9]|8[012]))?$/.exec(location.hash)
+   const match=/^#cat(?:=([1-9]|[12]\d|3[0-5]|6[1-9]|7[0-9]|8[0124]))?$/.exec(location.hash)
    return retiredEpics.has(+match?.[1])?null:match
  }
  const danceDemo=()=>/^#dance(?:=([1-9]|1\d|2[0-5]))?$/.exec(location.hash)
@@ -2252,7 +2297,7 @@
    playlistIndex=(i+1)%dances.length
    return firstDance+i
  }
- window.catSceneBusy=()=>!!pull?.started||scene>=17||!!hand||!!tapCount||!!demo()||!!danceDemo()
+ window.catSceneBusy=()=>!!pull?.started||(scene>=17&&scene!==lunchScene)||!!hand||!!tapCount||!!demo()||!!danceDemo()
  // Motion is opt-in. The sensor is never recorded or sent; it only drives this pose.
  const shakeScene=83,shakeKey='oboi.shakeEnabled'
  const shakeButton=document.createElement('button')
@@ -2316,7 +2361,7 @@
    if(!shakeEnabled){shakeEnabled=true;paintShakeButton()}
    // Interactive gestures, typing, movie reactions and other previews always win.
    if(!canAnimate()||pull?.started||hand||tapCount||demo()||danceDemo()||reelIndex>=0||$('dialog').open||document.body.classList.contains('typing')||
-     (scene!==shakeScene&&scene!==1&&!idleScenes.includes(scene))){shakeImpulse=null;shakeReversals=0;return}
+     (scene!==shakeScene&&scene!==1&&scene!==lunchScene&&!idleScenes.includes(scene))){shakeImpulse=null;shakeReversals=0;return}
    // Ordinary handling, one bump or a tilt must not look like a shake.
    // Require two substantial, opposing impulses within a human shake cycle.
    const mag=Math.hypot(...acc),threshold=6
@@ -2386,6 +2431,8 @@
    if(id!==shakeScene&&scene===shakeScene)resetShake()
    aim=null;petRelease=null;renderedScene=0
    scene=id;start=now;canvas.dataset.scene=id
+   header.classList.toggle('lunch-active',id===lunchScene)
+   lunchBubble.hidden=true
    if(motion.matches&&$('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
    if(danceDemo()&&id>=firstDance&&id<smokeScene){
      const n=id-firstDance
@@ -2410,8 +2457,14 @@
      pet.hidden=true;setScene(1,now);drawFrame(0,1,0);return
    }
    if(!visible||document.hidden){rush.remove();drawFrame(0,1,0);return}
+   const lunchTime=lunchWindow(Date.now())&&!demo()&&!danceDemo()&&location.hash!=='#cinema'
+   // Lunch replaces only the resting pose, never an explicit gesture or preview.
    if(guestBusy){if(scene!==1)setScene(1,now)}
-   else if(scene===1&&now>=nextIdle){
+   else if(scene===lunchScene&&!demo()&&(!lunchTime||pull?.started)){
+     setScene(1,now);resetIdle()
+   }else if(lunchTime&&scene===1&&!pull?.started&&!hand&&!tapCount){
+     setScene(lunchScene,now)
+   }else if(!lunchTime&&scene===1&&now>=nextIdle){
      if(readyForIdle()){
        firstIdle=false
        setScene(nextIdleScene(),now)
@@ -2419,7 +2472,7 @@
    }
    if(scene===shakeScene){advanceShake(now);nap=setTimeout(queue,15);return}
    if((scene===29||scene===35)&&now-start>540&&!hand)header.classList.add('running')
-   let t=clamp((now-start)/(seconds[scene]*1000))
+   let t=scene===lunchScene?((now-start)/1000%seconds[scene])/seconds[scene]:clamp((now-start)/(seconds[scene]*1000))
    if(hand&&(scene===19||scene===20))t=min(.55,t)
    let settle=0
    if(petRelease?.id===scene){
@@ -2431,13 +2484,14 @@
        setScene(reels[++reelIndex],now)
      }else{
        reelIndex=-1
-       setScene(danceDemo()?playlistNext():1,now)
+       setScene(danceDemo()?playlistNext():lunchTime&&!guestBusy&&!pull?.started&&!hand&&!tapCount?lunchScene:1,now)
      }
      t=0;settle=0
    }
    drawFrame(now/1000,scene,t,settle)
+   if(scene===lunchScene)showLunchBubble()
    renderedPhase=t;renderedScene=scene
-   nap=setTimeout(queue,scene===1?80:scene===29?0:isOverlay(scene)?23:15)
+   nap=setTimeout(queue,scene===1||scene===lunchScene?80:scene===29?0:isOverlay(scene)?23:15)
  }
  function queue(){frame=requestAnimationFrame(animate)}
  function restart(){clearTimeout(nap);cancelAnimationFrame(frame);queue()}
@@ -2598,7 +2652,7 @@
  pet.addEventListener('lostpointercapture',cancelPointer)
  pet.addEventListener('click',e=>{if(!e.detail)tap()})
  const tour=[...specials,34,35,...Array.from({length:22},(_,i)=>i+1),
-   ...Array.from({length:10},(_,i)=>firstIdleScene+i),...epicIds]
+   ...Array.from({length:10},(_,i)=>firstIdleScene+i),...epicIds,lunchScene]
  let index=0
  function preview(){
    const id=tour[index++%tour.length]
