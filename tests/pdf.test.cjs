@@ -2,13 +2,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {PDFDocument}=require('pdf-lib');
 const {createCanvas}=require('@napi-rs/canvas');
-const {createReportPdf,wrap,clientData,quantityLabel}=require('../pdf');
+const {createReportPdf,wrap,clientData,quantityLabel,safePhoto}=require('../pdf');
 const fs=require('node:fs');
 const factory=()=>createCanvas(1,1);
-const bedroom={project:'Демонстрационный проект',room:'Спальня',material:'Обои · Артикул A-001',title:'24 рул.',price:100000,cost:2400000,spec:['Периметр 25 м · высота 2,75 м','Ширина 53 см · рулон 8,2 м','Раппорт 63 см','Подрезка 0 см · запас 0%'],steps:['Полос по периметру — 48','Целых полотен — 48','48 × 3,15 м','Расход — 151,2 м']};
-const living={project:'Демонстрационный проект',room:'Гостиная',material:'Обои · Артикул B-002',title:'31 пог. м',price:50000,cost:1550000,spec:['Периметр 12 м · высота 2,8 м','Ширина 137 см','Раппорт 68 см','Подрезка 0 см · запас 0%'],steps:['Полос по периметру — 9','Целых полотен — 9','9 × 3,4 м','Расход — 30,6 м']};
-async function verify(reports,total){
- const blob=createReportPdf(reports,total,factory);
+const bedroom={project:'Демонстрационный проект',room:'Спальня',brand:'Пример производителя',collection:'Коллекция A',sku:'A-001',delivery:'4–6 недель',title:'24 рул.',price:100000,cost:2400000,spec:['Периметр 25 м · высота 2,75 м','Ширина 53 см · рулон 8,2 м','Раппорт 63 см','Подрезка 0 см · запас 0%'],steps:['Полос по периметру — 48','Целых полотен — 48','48 × 3,15 м','Расход — 151,2 м']};
+const living={project:'Демонстрационный проект',room:'Гостиная',brand:'Пример производителя',collection:'Коллекция B',sku:'B-002',title:'31 пог. м',price:50000,cost:1550000,spec:['Периметр 12 м · высота 2,8 м','Ширина 137 см','Раппорт 68 см','Подрезка 0 см · запас 0%'],steps:['Полос по периметру — 9','Целых полотен — 9','9 × 3,4 м','Расход — 30,6 м']};
+async function verify(reports,total,photos=[]){
+ const blob=createReportPdf(reports,total,factory,new Date(),photos);
  assert.equal(blob.type,'application/pdf');
  const bytes=new Uint8Array(await blob.arrayBuffer());
  const parsed=await PDFDocument.load(bytes);
@@ -20,12 +20,13 @@ async function verify(reports,total){
 }
 test('real Cyrillic PDF document for separate room and group',async()=>{
  const one=await verify([bedroom],'Итого 24000 ₽');
- const group=await verify([bedroom,living],'Итого 39500 ₽');
- assert.equal(one.pages,1);assert.equal(group.pages,1);
+ const sample=createCanvas(160,160),ctx=sample.getContext('2d');ctx.fillStyle='#eee6dc';ctx.fillRect(0,0,160,160);ctx.strokeStyle='#a5a090';ctx.lineWidth=2;for(let i=-160;i<160;i+=20){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+160,160);ctx.stroke()}
+ const group=await verify([bedroom,living],'Итого 39500 ₽',[sample,null]);
+ assert.ok(one.pages>=1&&one.pages<=3);assert.ok(group.pages>=2&&group.pages<=4);
  if(process.env.PDF_SAMPLE)fs.writeFileSync(process.env.PDF_SAMPLE,group.bytes);
 });
 test('multi-page report and long unbroken article',async()=>{
- const long={...living,room:'Длинное помещение',price:0,cost:0,spec:Array.from({length:60},(_,i)=>'Полотно '+(i+1)+' · '+('АБВГДЕЖЗ'.repeat(13)))};
+ const long={...living,room:'Длинное помещение',price:0,cost:0,spec:Array.from({length:60},(_,i)=>'Стена '+(i+1)+' · '+('АБВГДЕЖЗ'.repeat(13)))};
  const pdf=await verify([bedroom,long,living],'С ценой 2 из 3 · 39500 ₽');
  assert.ok(pdf.pages>=3);
 });
@@ -41,9 +42,9 @@ test('export offers download on desktop and native file share when supported',as
    const el={};let printed=0,shared=null,revoked=0;
    const context={
      $:id=>el[id]??=(id==='pdf-dialog'?{open:false,showModal(){this.open=true},close(){this.open=false}}:{}),
-     OboiPdf:{clientData,createReportPdf:()=>{if(fail)throw Error('export');return new Blob(['%PDF'],{type:'application/pdf'})}},
+     OboiPdf:{clientData,loadPhotos:async()=>[],createReportPdf:()=>{if(fail)throw Error('export');return new Blob(['%PDF'],{type:'application/pdf'})}},
      URL:{createObjectURL:()=> 'blob:fake-pdf',revokeObjectURL:()=>revoked++},
-     File,Blob,report:x=>x.title,esc:s=>s,sum:()=> 'Итого',summary:()=>({title:'31 пог. м'}),answer:true,read:()=>[],editing:'',
+     File,Blob,report:x=>x.title,esc:s=>s,sum:()=> 'Итого',summary:()=>({title:'31 пог. м'}),answer:true,read:()=>[],editing:'',photo:'',
      navigator:{...(canShare?{canShare:()=>true,share:async v=>{shared=v}}:{})},
      window:{print:()=>printed++},console:{error:()=>{}}
    };
@@ -51,7 +52,7 @@ test('export offers download on desktop and native file share when supported',as
    return {el,context,get shared(){return shared},get printed(){return printed},get revoked(){return revoked}}
  }
  const mobile=session(true);
- mobile.el.pdf.onclick();
+ await mobile.el.pdf.onclick();
  assert.equal(mobile.el['pdf-share'].hidden,false);
  assert.equal(mobile.el['pdf-download'].hidden,false);
  assert.equal(mobile.el['pdf-download'].href,'blob:fake-pdf');
@@ -60,11 +61,11 @@ test('export offers download on desktop and native file share when supported',as
  assert.equal(mobile.shared.files[0].type,'application/pdf');
  mobile.el['pdf-print'].onclick();assert.equal(mobile.printed,1);
  mobile.el['pdf-close'].onclick();assert.equal(mobile.el['pdf-dialog'].open,false);
- mobile.el.pdf.onclick();assert.equal(mobile.revoked,1);
+ await mobile.el.pdf.onclick();assert.equal(mobile.revoked,1);
  const desktop=session(false);
- desktop.el.pdf.onclick();assert.equal(desktop.el['pdf-share'].hidden,true);assert.equal(desktop.el['pdf-download'].hidden,false);
+ await desktop.el.pdf.onclick();assert.equal(desktop.el['pdf-share'].hidden,true);assert.equal(desktop.el['pdf-download'].hidden,false);
  const broken=session(true,true);
- broken.el.pdf.onclick();assert.equal(broken.el['pdf-download'].hidden,true);assert.ok(broken.el['pdf-status'].textContent.includes('Не удалось'));
+ await broken.el.pdf.onclick();assert.equal(broken.el['pdf-download'].hidden,true);assert.ok(broken.el['pdf-status'].textContent.includes('Не удалось'));
 });
 
 test('client totals preserve missing prices and mixed units',()=>{
@@ -85,6 +86,14 @@ test('quantity uses plain words and Russian plural forms',()=>{
  assert.equal(quantityLabel('24 рул.'),'24 рулона');
  assert.equal(quantityLabel('11 рул.'),'11 рулонов');
  assert.equal(quantityLabel('31 пог. м'),'31 метр');
- assert.equal(clientData([bedroom]).items[0].spec[2],'Повтор рисунка: 63 см');
- assert.ok(clientData([bedroom]).items[0].steps.includes('Длина обоев по расчёту: 151,2 м'));
+ assert.ok(clientData([bedroom]).items[0].spec.includes('Повтор рисунка: 63 см'));
+ assert.ok(clientData([bedroom]).items[0].spec.includes('Запас материала: без дополнительного запаса (0%)'));
+ assert.ok(!JSON.stringify(clientData([bedroom])).includes('151,2 м'));
+ assert.ok(clientData([bedroom]).items[0].spec.includes('Срок поставки: 4–6 недель'));
+ assert.ok(clientData([bedroom]).items[0].material.includes('Артикул: A-001'));
+ assert.equal(safePhoto('https://example.com/image.jpg'),'');
+});
+
+test('client specification has no separate disclaimer or terms section',()=>{
+ assert.equal(clientData([bedroom]).terms,undefined);
 });

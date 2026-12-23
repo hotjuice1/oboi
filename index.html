@@ -261,7 +261,7 @@ dialog{background:var(--bg)}
 <div class="row border"><label for="match">Стыковка</label><select id="match"><option>Прямая</option><option>Без подбора</option><option>Со смещением</option></select></div><div id="pattern"></div></section>
 <details id="extras"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас по умолчанию 0%; добавляйте его по согласованию с заказчиком. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
 <details id="holes"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4h16v16M2 20h20M12 4v16M4 10h16"/></svg>Окна и двери</summary><p>Добавляйте только те крупные окна или двери, которые хотите учесть. Расстояние указывается от начала оклейки вдоль всех стен (не от угла каждой стены). Вычитаем только полосы, целиком попавшие в ширину проёма; подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
-<details id="material"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 17l5-5 4 4 4-5 5 5M8 8h.1"/></svg>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
+<details id="material"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 17l5-5 4 4 4-5 5 5M8 8h.1"/></svg>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="collection" maxlength="80" placeholder="Коллекция (необязательно)"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="text" id="delivery" maxlength="80" placeholder="Срок поставки (необязательно)"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
 <div id="breakdown" hidden class="box"></div>
 <div class="actions"><button id="copy">Копировать</button><button id="share">Поделиться</button><button id="pdf">Печать / PDF</button></div>
 <aside>PDF можно скачать или отправить прямо из калькулятора, даже без принтера.<br>Расчёты и фото хранятся только в этом браузере. Для установки на iPhone откройте в Safari меню «Поделиться» → «На экран Домой».</aside></div>
@@ -272,7 +272,7 @@ dialog{background:var(--bg)}
 <dialog id="dialog"><h2>Сохранить расчёт</h2><p>Название проекта</p><input type="text" id="project" maxlength="70" placeholder="Например, Квартира на Тверской" list="projects"><datalist id="projects"></datalist><p>Помещение</p><input type="text" id="space" maxlength="70" placeholder="Например, Спальня"><p id="error"></p><div class="actions"><button onclick="$('dialog').close()">Отмена</button><button class="primary" id="confirm">Сохранить</button></div></dialog>
 <dialog id="pdf-dialog"><h2>Расчёт в PDF</h2><p id="pdf-status">Файл готов. Сохраните его или отправьте заказчику.</p><div class="actions"><button id="pdf-share" class="primary" type="button">Поделиться PDF</button><a id="pdf-download" download="Расчёт-обоев.pdf">Скачать PDF</a><button id="pdf-print" type="button">Печать</button><button id="pdf-close" type="button">Закрыть</button></div></dialog>
 <div id="toast" hidden role="status"></div><div id="print"></div>
-<script src="pdf.js?v=3"></script><script>
+<script src="pdf.js?v=6"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function syncTheme(){
  const light=document.documentElement.classList.contains('light')
@@ -471,7 +471,8 @@ function saveHistory(){
 }
 function summary(){
  const {title,cost,brief,price,spec,steps}=answer
- return {title,cost,brief,price,spec,steps,material:[$('brand').value,$('sku').value].filter(Boolean).join(' · ')}
+ const brand=$('brand').value.trim(),collection=$('collection').value.trim(),sku=$('sku').value.trim(),delivery=$('delivery').value.trim()
+ return {title,cost,brief,price,spec,steps,brand,collection,sku,delivery,material:[brand,collection,sku].filter(Boolean).join(' · ')}
 }
 function line(o){return o.title+(o.price?' · '+money(o.cost):'')}
 function report(o){return [o.project,o.room,o.material,line(o),...o.spec,...o.steps].filter(Boolean).join('\n')}
@@ -535,7 +536,7 @@ function restore(o={}){
  for(const i of s.holes||[]){seq=Number(i)-1;opening()}
  for(const el of document.querySelectorAll('#calculator input'))el.value=s.inputs[el.id]||''
  $('holes').open=!!s.holes.length;$('extras').open=!!($('reserve').value||$('trim').value||$('price').value)
- $('material').open=!!(photo||$('sku').value||$('brand').value)
+ $('material').open=!!(photo||$('sku').value||$('brand').value||$('collection').value||$('delivery').value)
  draw()
 }
 function sample(){
@@ -606,17 +607,22 @@ $('photo').onchange=async e=>{
 async function copy(){const t=report(summary());try{await navigator.clipboard.writeText(t);notice('Расчёт скопирован')}catch{prompt('Скопируйте расчёт',t)}}
 $('copy').onclick=copy
 $('share').onclick=async()=>{try{await navigator.share({text:report(summary())})}catch(e){if(e.name!=='AbortError')copy()}}
-let pdfFile=null,pdfUrl=''
-function generatePdf(rows){
+let pdfFile=null,pdfUrl='',pdfGeneration=0
+async function generatePdf(rows){
+ const generation=++pdfGeneration
  const client=typeof OboiPdf!=='undefined'&&OboiPdf.clientData?OboiPdf.clientData(rows):null
- $('print').innerHTML=client?'<h1>Расчёт обоев</h1>'+(client.project?'<p>Проект: '+esc(client.project)+'</p>':'')+'<div class="print-total"><small>'+esc(client.totalLabel)+'</small><h2>'+esc(client.total)+'</h2>'+esc(client.pricingNote)+'</div>'+client.items.map((o,i)=>'<div class="print-item"><h2>'+String(i+1).padStart(2,'0')+' · '+esc(o.name)+'</h2>'+(o.material?'<p>'+esc(o.material)+'</p>':'')+'<p class="print-qty">Нужно купить: <b>'+esc(o.quantity)+'</b> · '+esc(o.unitLabel)+': '+esc(o.unitPrice)+' · Сумма за комнату: <b>'+esc(o.cost)+'</b></p><pre>'+esc([...o.spec,...o.steps].join('\n'))+'</pre>'+(o.preliminary?'<p>Предварительный расчёт. Количество уточняется с учётом рисунка и подрезки.</p>':'')+'</div>').join(''):'<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
+ $('print').innerHTML=client?'<h1>Спецификация обоев</h1>'+(client.project?'<p>Проект: '+esc(client.project)+'</p>':'')+'<div class="print-total"><small>'+esc(client.totalLabel)+'</small><h2>'+esc(client.total)+'</h2>'+esc(client.pricingNote)+'</div>'+client.items.map((o,i)=>'<div class="print-item"><h2>'+String(i+1).padStart(2,'0')+' · '+esc(o.name)+'</h2>'+(o.photo?'<img alt="Образец обоев" style="max-width:90pt;max-height:80pt" src="'+esc(o.photo)+'">':'')+(o.material?'<p>'+esc(o.material)+'</p>':'')+'<p class="print-qty">Нужно купить: <b>'+esc(o.quantity)+'</b> · '+esc(o.unitLabel)+': '+esc(o.unitPrice)+' · Сумма за комнату: <b>'+esc(o.cost)+'</b></p><pre>'+esc(o.spec.join('\n'))+'</pre></div>').join(''):'<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
  const dialog=$('pdf-dialog'),status=$('pdf-status')
  if(pdfUrl)URL.revokeObjectURL(pdfUrl)
  pdfFile=null;pdfUrl=''
  $('pdf-share').hidden=true;$('pdf-download').hidden=true
  status.textContent='Подготавливаем файл…'
+ $('pdf-print').disabled=true
+ if(!dialog.open)dialog.showModal()
  try{
-   const blob=OboiPdf.createReportPdf(rows,sum(rows))
+   const photos=await OboiPdf.loadPhotos(rows)
+   if(generation!==pdfGeneration)return
+   const blob=OboiPdf.createReportPdf(rows,sum(rows),undefined,new Date(),photos)
    const filename='Расчёт-обоев.pdf'
    pdfUrl=URL.createObjectURL(blob)
    const download=$('pdf-download')
@@ -632,7 +638,7 @@ function generatePdf(rows){
    console.error('PDF export:',err)
    status.textContent='Не удалось создать файл. Попробуйте обычную печать или скопируйте расчёт.'
  }
- if(!dialog.open)dialog.showModal()
+ $('pdf-print').disabled=false
 }
 $('pdf-share').onclick=async()=>{
  if(!pdfFile)return
@@ -640,8 +646,8 @@ $('pdf-share').onclick=async()=>{
  catch(err){if(err.name!=='AbortError')$('pdf-status').textContent='Не удалось открыть «Поделиться». Воспользуйтесь кнопкой «Скачать PDF».'}
 }
 $('pdf-print').onclick=()=>window.print()
-$('pdf-close').onclick=()=>$('pdf-dialog').close()
-$('pdf').onclick=()=>{if(answer){const saved=read('projects').find(o=>o.id===editing);generatePdf([{...summary(),project:saved?.project,room:saved?.room}])}}
+$('pdf-close').onclick=()=>{pdfGeneration++;$('pdf-dialog').close()}
+$('pdf').onclick=()=>{if(answer){const saved=read('projects').find(o=>o.id===editing);return generatePdf([{...summary(),project:saved?.project,room:saved?.room,photo}])}}
 function sum(rows){
  const priced=rows.filter(o=>o.price)
  return priced.length?(priced.length===rows.length?'Итого ':'С ценой '+priced.length+' из '+rows.length+' · ')+money(priced.reduce((s,o)=>s+o.cost,0)):'Цены не указаны'
