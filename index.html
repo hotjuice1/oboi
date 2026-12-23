@@ -242,6 +242,13 @@ dialog{background:var(--bg)}
 .peeking #kitten{opacity:0}
 @media(prefers-reduced-motion:reduce){#visitor,#kitten{transition:none;transform:none}}
 .unit-warning{padding:9px 10px;margin:4px 0 8px;border:1px solid var(--danger);border-radius:13px;font-size:.85rem;color:var(--danger)}.unit-warning .actions{margin:4px 0 0}.unit-warning button{min-height:44px}
+#wall-mode .wall{border-top:1px solid var(--line);padding:8px 0}
+#wall-mode .wall-head{display:flex;justify-content:space-between;align-items:center}
+#wall-mode .wall-head button{min-height:36px;color:var(--danger)}
+#wall-mode .wall-start{display:block;color:var(--dim);font-size:.77rem}
+#wall-mode select{max-width:65%;font-size:.88rem}
+#room[data-walls] #gh{grid-column:span 2}
+#pdf-download{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--soft);border-radius:25px;padding:0 12px;font-size:.875rem;font-weight:600;color:var(--accent);text-decoration:none;flex:auto}
 </style><link rel="stylesheet" href="air.css?v=dizzy-shake1"></head><body>
 <main><header>
 <img alt="" id="kitten" src="data:image/webp;base64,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">
@@ -249,22 +256,23 @@ dialog{background:var(--bg)}
 <svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
 <svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button><button id="clear"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6"/></svg>Очистить</button></div></header>
 <div id="calculator"><div class="tabs" id="types"><button><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6L8 22zM12.5 5.5l3 3m-6.5.5 2 2m-5.5 1.5 3 3"/></svg>На метраж</button><button><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5a5 2.5 0 1 0 10 0 5 2.5 0 1 0-10 0M3 5v14a5 2.5 0 0 0 10 0V5m0 1h8v13h-8"/></svg>В рулонах</button></div>
-<section><div class="row"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6.5 12 3l9 3.5v11L12 21l-9-3.5zM12 3v11m-9 3.5 9-3.5 9 3.5"/></svg>Комната</h2><select id="shape" aria-label="Как задать комнату"><option>Периметр</option><option>Длина × ширина</option></select></div><div id="room"></div></section>
+<section><div class="row"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6.5 12 3l9 3.5v11L12 21l-9-3.5zM12 3v11m-9 3.5 9-3.5 9 3.5"/></svg>Комната</h2><select id="shape" aria-label="Как задать комнату"><option>Периметр</option><option>Длина × ширина</option><option>По стенам</option></select></div><div id="room"></div><div id="wall-mode" hidden><p>Введите стены по порядку оклейки. По умолчанию каждая стена начинается новым полотном. Переносите остаток через угол только если рисунок и ширина позволяют.</p><div id="walls"></div><button id="add-wall" type="button">＋ Добавить стену</button></div></section>
 <section><div class="row"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5a4.5 2.5 0 1 0 9 0 4.5 2.5 0 1 0-9 0M3 5v14a4.5 2.5 0 0 0 9 0V5m0 1h9v13h-9m4-10 2 2m-2 2 2 2"/></svg>Обои</h2><button id="demo">Пример</button></div><div id="paper"></div>
 <div class="row border"><label for="match">Стыковка</label><select id="match"><option>Прямая</option><option>Без подбора</option><option>Со смещением</option></select></div><div id="pattern"></div></section>
-<details id="extras"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас применяется к числу полотен до раскроя. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
-<details id="holes"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4h16v16M2 20h20M12 4v16M4 10h16"/></svg>Окна и двери</summary><p>Считаем от начала оклейки вдоль стен. Вычитаем только полосы, целиком попавшие в ширину проёма. Подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
+<details id="extras"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Запас, подрезка и цена</summary><div id="extra"></div><p>Запас по умолчанию 0%; добавляйте его по согласованию с заказчиком. Припуск — суммарно сверху и снизу на каждый отрез.</p></details>
+<details id="holes"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V4h16v16M2 20h20M12 4v16M4 10h16"/></svg>Окна и двери</summary><p>Добавляйте только те крупные окна или двери, которые хотите учесть. Расстояние указывается от начала оклейки вдоль всех стен (не от угла каждой стены). Вычитаем только полосы, целиком попавшие в ширину проёма; подрезки по краям остаются в расходе.</p><div id="openings"></div><button id="add">＋ Добавить проём</button></details>
 <details id="material"><summary><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 17l5-5 4 4 4-5 5 5M8 8h.1"/></svg>Материал и фото</summary><input type="text" id="brand" maxlength="80" placeholder="Производитель"><input type="text" id="sku" maxlength="80" placeholder="Артикул"><input type="file" id="photo" accept="image/*" hidden><img id="pic" hidden alt="Образец обоев"><div class="actions"><button id="attach">Добавить фото</button><button id="remove" hidden>Убрать фото</button></div></details>
 <div id="breakdown" hidden class="box"></div>
 <div class="actions"><button id="copy">Копировать</button><button id="share">Поделиться</button><button id="pdf">Печать / PDF</button></div>
-<aside>Для PDF разверните превью печати двумя пальцами и нажмите «Поделиться».<br>Расчёты и фото хранятся только в этом браузере. Для установки на iPhone откройте в Safari меню «Поделиться» → «На экран Домой».</aside></div>
+<aside>PDF можно скачать или отправить прямо из калькулятора, даже без принтера.<br>Расчёты и фото хранятся только в этом браузере. Для установки на iPhone откройте в Safari меню «Поделиться» → «На экран Домой».</aside></div>
 <div id="list" hidden></div></main>
 <footer><div id="result" aria-live="polite">
 <div><small id="caption">К заказу</small><strong id="total"></strong><small id="hint"></small></div><button id="jump" aria-label="Перейти к полю" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button><button id="save" hidden>Сохранить</button></div>
 <nav id="nav"></nav></footer>
 <dialog id="dialog"><h2>Сохранить расчёт</h2><p>Название проекта</p><input type="text" id="project" maxlength="70" placeholder="Например, Квартира на Тверской" list="projects"><datalist id="projects"></datalist><p>Помещение</p><input type="text" id="space" maxlength="70" placeholder="Например, Спальня"><p id="error"></p><div class="actions"><button onclick="$('dialog').close()">Отмена</button><button class="primary" id="confirm">Сохранить</button></div></dialog>
+<dialog id="pdf-dialog"><h2>Расчёт в PDF</h2><p id="pdf-status">Файл готов. Сохраните его или отправьте заказчику.</p><div class="actions"><button id="pdf-share" class="primary" type="button">Поделиться PDF</button><a id="pdf-download" download="Расчёт-обоев.pdf">Скачать PDF</a><button id="pdf-print" type="button">Печать</button><button id="pdf-close" type="button">Закрыть</button></div></dialog>
 <div id="toast" hidden role="status"></div><div id="print"></div>
-<script>
+<script src="pdf.js?v=1"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function syncTheme(){
  const light=document.documentElement.classList.contains('light')
@@ -306,6 +314,31 @@ $('room').innerHTML=field('p','Периметр стен','м')+field('a','Дл�
 $('paper').innerHTML=field('w','Ширина полотна','см',[53,70,106,137])+field('l','Длина рулона','м',[8.2,10.05,15,25].map(x=>String(x).replace('.',',')))
 $('pattern').innerHTML=field('r','Раппорт<small>Шаг рисунка</small>','см')+field('shift','Смещение','см')
 $('extra').innerHTML=field('reserve','Запас','%',[0,5,10,15],'0')+field('trim','На подрезку','см',[],'0')+field('price','Цена за <span id="basis"></span>','₽',[],'—')
+let wallSeq=0
+function wallRows(){return [...$('walls').querySelectorAll('.wall')]}
+function updateWallLabels(){
+ let offset=0,known=true
+ wallRows().forEach((row,index)=>{
+   const id=row.dataset.wall
+   row.querySelector('.wall-title').textContent='Стена '+(index+1)
+   row.querySelector('.wall-start').textContent=known?'От начала оклейки: '+m(offset):'Начало: после предыдущей стены'
+   row.querySelector('.carry-row').hidden=index===0
+   row.querySelector('.remove-wall').disabled=wallRows().length===1
+   const raw=$('wall'+id).value.trim().replace(',','.'),v=Number(raw)
+   if(!raw||!Number.isFinite(v)||v<=0)known=false
+   if(known)offset+=Math.round(v*M)
+ })
+}
+function addWall(id=String(++wallSeq),carry=false){
+ wallSeq=Math.max(wallSeq,Number(id))
+ $('walls').insertAdjacentHTML('beforeend','<div class="wall" data-wall="'+id+'"><div class="wall-head"><b class="wall-title"></b><button class="remove-wall" type="button">Убрать</button></div><small class="wall-start"></small>'+field('wall'+id,'Ширина стены','м')+'<div class="row carry-row"><label for="carry'+id+'">Стык с предыдущей</label><select id="carry'+id+'"><option>Отдельно</option><option>Перенести остаток</option></select></div></div>')
+ $('carry'+id).selectedIndex=carry?1:0
+ $('wall'+id).closest('.wall').querySelector('.remove-wall').onclick=()=>{
+   if(wallRows().length<=1)return
+   $('wall'+id).closest('.wall').remove();change()
+ }
+}
+$('add-wall').onclick=()=>{addWall();change();$('wall'+wallSeq).focus()}
 function opening(){
  let i=++seq
  $('openings').insertAdjacentHTML('beforeend','<div class="hole" data-i="'+i+'">'+field('x'+i,'От начала оклейки','м',[],'0')+field('y'+i,'Ширина проёма','см')+field('z'+i,'Высота проёма','см')+field('s'+i,'От пола до проёма','см',[],'0')+'<button onclick="this.parentNode.remove();change()">Убрать проём</button></div>')
@@ -344,33 +377,57 @@ function calculate(){
  const badWidth=unitWarning('w'),badRepeat=mode!==1&&unitWarning('r')
  if(mode===1)$('warning-r').hidden=true
  if(badWidth||badRepeat){pending=$(badWidth?'w':'r');throw ['Проверьте единицы','Уточните размер в поле '+(badWidth?'ширины':'раппорта')]}
- const p=rect?2*(num('a',M)+num('b',M)):num('p',M),h=num('h',M),w=num('w',C),l=rolls?num('l',M):0,r=mode===1?0:num('r',C),shift=mode===2?num('shift',C):0
+ const separate=rect===2, walls=[],sections=[]
+ let p=0
+ if(separate){
+   for(const [index,row] of wallRows().entries()){
+     const id=row.dataset.wall,width=num('wall'+id,M),carry=index>0&&$('carry'+id).selectedIndex===1
+     walls.push({start:p,end:p+width,width,carry})
+     if(carry)sections[sections.length-1].end+=width
+     else sections.push({start:p,end:p+width})
+     p+=width
+   }
+ }else{
+   p=rect===1?2*(num('a',M)+num('b',M)):num('p',M)
+   sections.push({start:0,end:p})
+ }
+ const h=num('h',M),w=num('w',C),l=rolls?num('l',M):0,r=mode===1?0:num('r',C),shift=mode===2?num('shift',C):0
  if(shift&&shift>=r)throw ['Проверьте смещение','Оно должно быть меньше раппорта']
  const reserve=num('reserve',1000,true),trim=num('trim',C,true),price=num('price',100,true)
  pending=$('reserve')
  if(reserve>100000)throw ['Проверьте запас','Допустимо от 0 до 100%']
- const n=ceil(p/w),extra=ceil(n*reserve/100000)
+ const n=sections.reduce((total,t)=>total+ceil((t.end-t.start)/w),0),extra=ceil(n*reserve/100000)
  pending=$('w')
  if(n>5000)throw ['Слишком много полос','Проверьте единицы измерения']
- const cuts=[],ranges=[],spec=[...(rect?['Комната '+m(num('a',M))+' × '+m(num('b',M))]:[]),'Периметр '+m(p)+' · высота '+m(h),'Ширина '+fmt(w/C)+' см'+(l?' · рулон '+m(l):''),r?'Раппорт '+fmt(r/C)+' см'+(shift?' · смещение '+fmt(shift/C)+' см':''):'Без подбора', 'Подрезка '+fmt(trim/C)+' см · запас '+fmt(reserve/1000)+'%']
+ const cuts=[],ranges=[],spec=[...(rect===1?['Комната '+m(num('a',M))+' × '+m(num('b',M))]:separate?['Расчёт по стенам',...walls.map((t,i)=>'Стена '+(i+1)+' · '+m(t.width)+(t.carry?' · перенос остатка':' · отдельно'))]:[]),'Периметр '+m(p)+' · высота '+m(h),'Ширина '+fmt(w/C)+' см'+(l?' · рулон '+m(l):''),r?'Раппорт '+fmt(r/C)+' см'+(shift?' · смещение '+fmt(shift/C)+' см':''):'Без подбора', 'Подрезка '+fmt(trim/C)+' см · запас '+fmt(reserve/1000)+'%']
  for(const hole of document.querySelectorAll('.hole')){
    const i=hole.dataset.i,x=num('x'+i,M,true),y=num('y'+i,C),z=num('z'+i,C),s=num('s'+i,C,true)
    pending=$(z+s>h?'z'+i:'x'+i)
-   if(x+y>p||z+s>h||ranges.some(t=>t.x<x+y&&x<t.end))throw ['Проверьте проёмы','Выход за стену или пересечение по ширине']
+   if(x+y>p||z+s>h||(separate&&!walls.some(t=>x>=t.start&&x+y<=t.end))||ranges.some(t=>t.x<x+y&&x<t.end))throw ['Проверьте проёмы','Выход за стену или пересечение по ширине']
    ranges.push({x,end:x+y,top:h-s-z,s})
    spec.push('Проём '+m(y)+' × '+m(z)+' на отметке '+m(x)+', от пола '+m(s))
  }
  // Each allocation starts and ends on a repeat boundary. Allow for the phase of each fragment.
  const length=(size,phase)=>r?ceil((size+trim+phase%r)/r)*r:size+trim
- let full=0
- for(let j=0;j<n+extra;j++){
-   const hole=ranges.find(t=>j*w>=t.x&&(j+1)*w<=t.end),phase=j*shift
-   if(!hole){full++;cuts.push(length(h,phase))}
-   else{
-     if(hole.top)cuts.push(length(hole.top,phase))
-     if(hole.s)cuts.push(length(hole.s,phase+h-hole.s))
+ let full=0,fullLength=0,order=0
+ const addFull=phase=>{full++;fullLength=Math.max(fullLength,length(h,phase))}
+ for(const part of sections){
+   const count=ceil((part.end-part.start)/w)
+   for(let j=0;j<count;j++){
+     const left=part.start+j*w,right=separate?Math.min(part.end,left+w):left+w,phase=order++*shift
+     const hole=ranges.find(t=>left>=t.x&&right<=t.end)
+     if(!hole)addFull(phase)
+     else{
+       if(hole.top)cuts.push(length(hole.top,phase))
+       if(hole.s)cuts.push(length(hole.s,phase+h-hole.s))
+     }
    }
  }
+ // Spare strips are full height, not copies of shortened opening fragments.
+ for(let j=0;j<extra;j++)addFull(order++*shift)
+ // Conservative uniform cut: every full-height strip includes the largest
+ // repeat-aligned allowance needed for its phase in this layout.
+ if(full)cuts.unshift(...Array(full).fill(fullLength))
  pending=document.querySelector('.hole input')
  if(!cuts.length)throw ['Нет полотен','Проверьте размеры проёмов']
  const sum=cuts.reduce((a,b)=>a+b,0),bins=[]
@@ -390,9 +447,10 @@ function calculate(){
  for(const c of cuts)counts.set(c,(counts.get(c)||0)+1)
  const lengths=Array.from(counts,([c,v])=>v+' × '+m(c))
  const brief=lengths.length===1?lengths[0]:cuts.length+' отр. · '+m(sum)
- let steps=['Полос по периметру — '+n+(extra?' + '+extra+' в запас':''),'Целых полотен — '+full,...lengths.slice(0,12),...(lengths.length>12?['Всего длин — '+lengths.length]:[]),'Расход — '+m(sum)]
+ let steps=[(separate?'Полос по стенам':'Полос по периметру')+' — '+n+(extra?' + '+extra+' в запас':''),'Целых полотен — '+full,...lengths.slice(0,12),...(lengths.length>12?['Всего длин — '+lengths.length]:[]),'Расход — '+m(sum)]
  if(l)steps.push('Из первого рулона — '+bins[0].parts.length+' шт.','Остаток со всех рулонов — '+m(qty*l-sum))
- if(shift||ranges.length)steps.push('Предварительный раскрой. Закладываем подгонку каждого отреза от начала раппорта. Проверьте стыковку и старт рисунка на рулонах.')
+ if(shift)steps.push('Для целых полотен принята единая длина с запасом на смещение'+(full?' — '+m(fullLength):'')+'.')
+ if(shift||ranges.length||separate)steps.push('Предварительный раскрой. Проверьте рисунок, фактическую подрезку в углах и начало рисунка на рулонах.')
  if(price)steps.push('Цена за единицу — '+fmt(price/100)+' ₽')
  return {title,brief,cost,price,steps,spec,bins,l,qty}
 }
@@ -401,7 +459,7 @@ function read(key,fallback=[]){try{return JSON.parse(localStorage.getItem('oboi2
 function write(key,value){try{localStorage.setItem('oboi2.'+key,JSON.stringify(value));return true}catch{notice('Нет места или хранилище недоступно');return false}}
 function snapshot(){
  const inputs=Object.fromEntries([...document.querySelectorAll('#calculator input:not([type=file])')].map(e=>[e.id,e.value]))
- return {rolls,units:Object.fromEntries([...document.querySelectorAll('.units')].map(e=>[e.id,e.value])),shape:$('shape').selectedIndex,match:$('match').selectedIndex,inputs,holes:[...document.querySelectorAll('.hole')].map(e=>e.dataset.i)}
+ return {rolls,units:Object.fromEntries([...document.querySelectorAll('.units')].map(e=>[e.id,e.value])),shape:$('shape').selectedIndex,match:$('match').selectedIndex,inputs,holes:[...document.querySelectorAll('.hole')].map(e=>e.dataset.i),walls:wallRows().map(e=>({id:e.dataset.wall,carry:$('carry'+e.dataset.wall).selectedIndex===1}))}
 }
 function saveHistory(){
  clearTimeout(timer)
@@ -419,9 +477,13 @@ function line(o){return o.title+(o.price?' · '+money(o.cost):'')}
 function report(o){return [o.project,o.room,o.material,line(o),...o.spec,...o.steps].filter(Boolean).join('\n')}
 function draw(){
  const rect=$('shape').selectedIndex,mode=$('match').selectedIndex
- $('gp').hidden=!!rect;$('ga').hidden=$('gb').hidden=!rect
+ $('gp').hidden=rect!==0;$('ga').hidden=$('gb').hidden=rect!==1
+ $('wall-mode').hidden=rect!==2
+ $('room').toggleAttribute('data-walls',rect===2)
+ if(rect===2&&!wallRows().length)addWall()
+ updateWallLabels()
  $('gl').hidden=!rolls;$('gr').hidden=mode===1;$('gshift').hidden=mode!==2
- const visibleInputs=[...document.querySelectorAll('#room input,#paper input,#pattern input')].filter(el=>!el.closest('[hidden]'))
+ const visibleInputs=[...document.querySelectorAll('#room input,#wall-mode input,#paper input,#pattern input')].filter(el=>!el.closest('[hidden]'))
  visibleInputs.forEach((el,i)=>el.enterKeyHint=i+1<visibleInputs.length?'next':'done')
  $('basis').textContent=rolls?'рулон':'пог. м'
  ;[...$('types').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===rolls))
@@ -433,7 +495,7 @@ function draw(){
    b.firstChild.textContent=String(value).replace('.',',')
  }
  document.querySelectorAll('[data-field]').forEach(el=>el.setAttribute('aria-pressed',$(el.dataset.field).value.replace('.',',')===el.textContent))
- $('caption').textContent=(example?'Пример · ':'')+(mode===2||$('openings').children.length?'Предварительно':'К заказу')
+ $('caption').textContent=(example?'Пример · ':'')+(mode===2||rect===2||$('openings').children.length?'Предварительно':'К заказу')
  $('save').textContent=editing?'Обновить':'Сохранить'
  $('remove').hidden=$('pic').hidden=!photo
  if(photo&&$('pic').getAttribute('src')!==photo)$('pic').src=photo
@@ -467,8 +529,10 @@ function restore(o={}){
    e.value=s.units?.[e.id]||e.querySelector('[selected]').value
    e.dataset.prev=e.selectedIndex
  }
+ $('walls').innerHTML='';wallSeq=0
+ for(const wall of s.walls||[])addWall(wall.id,wall.carry)
  $('openings').innerHTML=''
- for(const i of s.holes){seq=Number(i)-1;opening()}
+ for(const i of s.holes||[]){seq=Number(i)-1;opening()}
  for(const el of document.querySelectorAll('#calculator input'))el.value=s.inputs[el.id]||''
  $('holes').open=!!s.holes.length;$('extras').open=!!($('reserve').value||$('trim').value||$('price').value)
  $('material').open=!!(photo||$('sku').value||$('brand').value)
@@ -542,11 +606,41 @@ $('photo').onchange=async e=>{
 async function copy(){const t=report(summary());try{await navigator.clipboard.writeText(t);notice('Расчёт скопирован')}catch{prompt('Скопируйте расчёт',t)}}
 $('copy').onclick=copy
 $('share').onclick=async()=>{try{await navigator.share({text:report(summary())})}catch(e){if(e.name!=='AbortError')copy()}}
-function printRows(rows){
+let pdfFile=null,pdfUrl=''
+function generatePdf(rows){
  $('print').innerHTML='<h1>Расчёт обоев</h1>'+rows.map(o=>'<div><pre>'+esc(report(o))+'</pre></div>').join('<hr>')+'<h2>'+esc(sum(rows))+'</h2>'
- window.print()
+ const dialog=$('pdf-dialog'),status=$('pdf-status')
+ if(pdfUrl)URL.revokeObjectURL(pdfUrl)
+ pdfFile=null;pdfUrl=''
+ $('pdf-share').hidden=true;$('pdf-download').hidden=true
+ status.textContent='Подготавливаем файл…'
+ try{
+   const blob=OboiPdf.createReportPdf(rows.map(report),sum(rows))
+   const filename='Расчёт-обоев.pdf'
+   pdfUrl=URL.createObjectURL(blob)
+   const download=$('pdf-download')
+   download.href=pdfUrl;download.download=filename;download.hidden=false
+   download.target='_blank';download.rel='noopener'
+   if(typeof File==='function'){
+     pdfFile=new File([blob],filename,{type:'application/pdf'})
+     const data={files:[pdfFile]}
+     try{$('pdf-share').hidden=!(navigator.share&&navigator.canShare?.(data))}catch{}
+   }
+   status.textContent='Файл готов. Сохраните его или отправьте заказчику.'
+ }catch(err){
+   console.error('PDF export:',err)
+   status.textContent='Не удалось создать файл. Попробуйте обычную печать или скопируйте расчёт.'
+ }
+ if(!dialog.open)dialog.showModal()
 }
-$('pdf').onclick=()=>printRows([summary()])
+$('pdf-share').onclick=async()=>{
+ if(!pdfFile)return
+ try{await navigator.share({files:[pdfFile]})}
+ catch(err){if(err.name!=='AbortError')$('pdf-status').textContent='Не удалось открыть «Поделиться». Воспользуйтесь кнопкой «Скачать PDF».'}
+}
+$('pdf-print').onclick=()=>window.print()
+$('pdf-close').onclick=()=>$('pdf-dialog').close()
+$('pdf').onclick=()=>{if(answer)generatePdf([summary()])}
 function sum(rows){
  const priced=rows.filter(o=>o.price)
  return priced.length?(priced.length===rows.length?'Итого ':'С ценой '+priced.length+' из '+rows.length+' · ')+money(priced.reduce((s,o)=>s+o.cost,0)):'Цены не указаны'
@@ -600,7 +694,7 @@ function page(i){
  const rows=read(i===1?'projects':'history')
  groups=[...new Set(rows.map(o=>o.project))].map(k=>rows.filter(o=>o.project===k))
  $('list').innerHTML='<aside>'+(i===1?'Сохраняйте комнаты под одним названием проекта, чтобы получить общую смету. Каждая позиция округляется отдельно.':'Последние 30 расчётов на этом устройстве. Фото хранятся только в проектах.')+'</aside>'+
- (rows.length?(i===2?rows.map(card).join(''):groups.map((g,j)=>'<div class="row"><h2>'+esc(g[0].project)+'</h2><button onclick="printRows(groups['+j+'])">Смета PDF</button></div><b>'+esc(sum(g))+'</b>'+g.map(card).join('')+'<br>').join('')):'<div class="box">Здесь пока пусто.<br><button onclick="page(0)">Перейти к расчёту →</button></div>')
+ (rows.length?(i===2?rows.map(card).join(''):groups.map((g,j)=>'<div class="row"><h2>'+esc(g[0].project)+'</h2><button onclick="generatePdf(groups['+j+'])">Смета PDF</button></div><b>'+esc(sum(g))+'</b>'+g.map(card).join('')+'<br>').join('')):'<div class="box">Здесь пока пусто.<br><button onclick="page(0)">Перейти к расчёту →</button></div>')
 }
 // Preserve the starting position only for an edit that opened a keyboard.
 let viewBeforeEdit=null
