@@ -1,6 +1,7 @@
 /* Retain native controls and touch layout on small and touch-only screens. */
 @media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
  :root {
+  scrollbar-gutter:stable; /* Keep desktop navigation centred when a tab is short. */
   --glass:linear-gradient(125deg,#454a78bd,#33355dad 65%,#40345eaa);
   --lit:linear-gradient(120deg,#38597e,#594c89 55%,#784d78);
   --edge:inset 0 1px 2px #ffffff42,inset 0 -2px 6px #b3a6ff21,0 3px 9px #11112a25;
