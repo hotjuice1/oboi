@@ -139,9 +139,7 @@
 }
 
 @media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
- html.light body button:enabled:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,[aria-pressed=true],:hover)),
- html.light body #types button[aria-pressed=true],
- html.light body #types.flow::before{
+ html.light body button:enabled:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,[aria-pressed=true],:hover)){
   background:radial-gradient(ellipse 96% 150% at 34% 72%,#95c1ff33,transparent 85%),var(--glass);
   --edge:inset 1px 1.5px 2px #fff,inset -1px -1px 2px #fffe,inset 3px -3px 6px #7bb6ff52,inset -3px 3px 6px #edabe757,inset 0 0 9px 3px #ffffffb8,0 2px 4px -1px #655b9f30,0 5px 11px -3px #51488f30;
  }
@@ -160,7 +158,12 @@
 }
 @media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
  html:not(.light) #types{--lit:linear-gradient(112deg,#335f89,#604d9e 58%,#874f86);--mark:#fff;--tick:#57438e}
- html.light body #types button[aria-pressed=true],html.light body #types.flow::before{box-shadow:var(--edge)}
+ html.light body :is(#types,.chips,nav) button[aria-pressed=true],
+ html.light body :is(#types,.chips,nav).flow::before{
+  color:#24204f;
+  background:radial-gradient(ellipse 75% 150% at 45% 45%,#f8faff 10%,#ebedff 47%,transparent 78%),linear-gradient(115deg,#9bd5fb,#bcacf8 52%,#f8bbdc);
+  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc5e,inset 4px 2px 6px #93deff80,inset -4px 2px 7px #ffbadd72,0 3px 8px #8970d84a;
+ }
  #types button{position:relative}
  #types button[aria-pressed=false]{background:transparent;box-shadow:none}
  html body #types button[aria-pressed=false]:enabled:hover{box-shadow:none;color:var(--ink)}
