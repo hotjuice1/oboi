@@ -160,7 +160,8 @@
  #types{--lit:linear-gradient(112deg,#335f89,#604d9e 58%,#874f86);--mark:#fff;--tick:#57438e}
  .light #types{--lit:linear-gradient(112deg,#a8d7ff,#c2baff 56%,#efbde5);--mark:#57438e;--tick:white;--selected-text:#251951}
  #types button{position:relative}
- #types button[aria-pressed=false]:not(:hover){background:transparent;box-shadow:none}
+ #types button[aria-pressed=false]{background:transparent;box-shadow:none}
+ html body #types button[aria-pressed=false]:enabled:hover{box-shadow:none;color:var(--ink)}
  #types button[aria-pressed=true]{font-weight:700}
  #types button[aria-pressed=true]::after{
   content:"";position:absolute;right:15px;width:19px;height:19px;border-radius:50%;
