@@ -195,18 +195,24 @@
   background:#ffffffbf;box-shadow:inset 0 0 0 1px #70639b26,0 2px 3px #36386c08;color:#584a99
  }
 
+ html.light #gw .chips{background:#f2f3fa;border-radius:22px;padding:3px;gap:3px}
+ html.light #gw .chips button{margin:0;min-height:32px}
+ html.light #w{font-weight:600;font-variant-numeric:tabular-nums}
+
  html.light #nav{
   position:relative;background:white;border-radius:24px;
-  box-shadow:0 4px 16px #473c8112;backdrop-filter:none;margin-bottom:12px
+  box-shadow:0 4px 16px #473c8112;backdrop-filter:none
  }
  html.light #nav button{
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;font-size:14px
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:14px
  }
- html.light #nav svg{margin:0;width:18px;height:18px}
- html.light body #nav button[aria-pressed=false]:enabled:not(:hover){
+ @media(max-height:730px){html.light #nav button{min-height:44px}}
+ html.light #nav svg{margin:0}
+ html.light body :is(#gw .chips,#nav) button[aria-pressed=false]:enabled:not(:hover){
   background:none;box-shadow:none;color:#55536b
  }
- html.light body #nav button[aria-pressed=true],html.light body #nav.flow::before{
+ html.light body :is(#gw .chips,#nav) button[aria-pressed=true],
+ html.light body :is(#gw .chips,#nav).flow::before{
   background:radial-gradient(ellipse 75% 145% at 45% 45%,#fafcff 10%,#eeefff 47%,transparent 80%),linear-gradient(115deg,#aedafa,#cebefa 52%,#fac7e1);
   box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc4a,inset 4px 2px 6px #93deff70,inset -4px 2px 7px #ffbadd66,0 3px 7px #7664c62e;
   color:#322560;font-weight:700
