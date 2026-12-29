@@ -35,6 +35,13 @@
  html body :is(button:not(#pet,#frog):enabled,#pdf-download,.mascot-picker):hover{
   box-shadow:var(--edge),inset 0 0 16px var(--shine),0 3px 10px var(--shine)
  }
+ /* Fade content beneath the fixed footer without a rectangular overhang. */
+ footer{background:none}
+ footer::before{
+  content:"";position:absolute;inset:0 var(--side);pointer-events:none;z-index:-1;
+  background:linear-gradient(transparent,var(--bg) 25px);
+  mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+ }
  html body button:disabled{cursor:default}
  html body #list .box .actions button:last-child{background:var(--glass)}
  html body :is(select:not(#mascot-choice),#room select.units){
