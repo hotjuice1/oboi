@@ -218,3 +218,23 @@
   color:#322560;font-weight:700
  }
 }
+
+/* A tiny elastic reveal, anchored to the trigger; native pickers remain intact. */
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ @supports (appearance:base-select) and (transition-behavior:allow-discrete) {
+  select::picker(select){
+   opacity:0;scale:.88 .84;transform-origin:top right;
+   transition:opacity .13s ease-out,scale .16s ease-in,
+    display .16s allow-discrete,overlay .16s allow-discrete;
+  }
+  select.units::picker(select),#mascot-choice::picker(select){transform-origin:top left}
+  select:open::picker(select){
+   opacity:1;scale:1;
+   transition:opacity .16s ease-out,scale .30s cubic-bezier(.22,.85,.32,1.20),
+    display .30s allow-discrete,overlay .30s allow-discrete;
+  }
+  @starting-style {
+   select:open::picker(select){opacity:0;scale:.78 .72}
+  }
+ }
+}
