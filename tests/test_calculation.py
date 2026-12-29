@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     fill(project="Тест",space="Комната")
     page.locator("#confirm").click()
     page.locator("#nav button").nth(1).click()
-    assert page.get_by_text("Комната",exact=True).is_visible()
+    assert page.get_by_role("heading",name="Комната",exact=True).is_visible()
     page.locator("#list").get_by_role("button",name="Открыть").click()
     total("5 пог. м")
     # Reserve only when selected, calculated as whole strips.
@@ -90,6 +90,7 @@ with sync_playwright() as pw:
     # Ensure no horizontal overflow on the phone and card nav still works.
     select("shape",2)
     fill(wall1=2)
+    page.locator("#wall1").blur()  # Navigation returns after the keyboard closes.
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#nav button").nth(1).click()
     assert page.locator("#title").inner_text()=="Проекты"

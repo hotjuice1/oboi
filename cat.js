@@ -1,5 +1,10 @@
 // The stage shares the header's baseline. The calculator owns all layout and input.
-;(()=>{
+function mountCat(){
+ const controller=new AbortController()
+ const {signal}=controller
+ function listen(target,type,handler,options={}){
+   target.addEventListener(type,handler,{...(options===true?{capture:true}:options),signal})
+ }
  const header=mascot.parentElement
  const canvas=document.createElement('canvas')
  let c=canvas.getContext('2d')
@@ -2220,7 +2225,7 @@
  }
  // Before capture a second finger is still a native pinch. After capture,
  // ignore the extra contact until it takes over from the current finger.
- document.addEventListener('touchstart',e=>{
+ listen(document,'touchstart',e=>{
    const g=pull
    if(g?.type==='touch'&&g.started){
      const navButton=e.target.closest('#nav button')
@@ -2240,7 +2245,7 @@
    const pt=e.changedTouches[0]
    startPull('touch',pt.identifier,pt.clientX,pt.clientY,e.target)
  },{passive:false,capture:true})
- document.addEventListener('touchmove',moveTouch,{passive:false,capture:true})
+ listen(document,'touchmove',moveTouch,{passive:false,capture:true})
  function finishTouch(e,cancelled=false){
    if(navTap&&changed(e,navTap.id)){
      const n=navTap,pt=changed(e,n.id);navTap=null
@@ -2260,19 +2265,19 @@
    clearTimeout(pullReleaseTimer)
    pullReleaseTimer=setTimeout(()=>{if(pull===g&&g.id==null)releasePull()},160)
  }
- window.addEventListener('touchend',e=>finishTouch(e),{passive:true})
- window.addEventListener('touchcancel',e=>finishTouch(e,true),{passive:true})
- document.addEventListener('pointerdown',e=>{
+ listen(window,'touchend',e=>finishTouch(e),{passive:true})
+ listen(window,'touchcancel',e=>finishTouch(e,true),{passive:true})
+ listen(document,'pointerdown',e=>{
    if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)
      startPull('pointer',e.pointerId,e.clientX,e.clientY,e.target)
  })
- window.addEventListener('pointermove',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)movePull(e,e.clientX,e.clientY)})
- window.addEventListener('pointerup',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId&&!pull.release)releasePull()})
- window.addEventListener('pointercancel',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)stopPull()})
- window.addEventListener('scroll',()=>{if(pull&&!topOfPage())stopPull()},{passive:true})
- window.addEventListener('resize',stopPull)
- window.addEventListener('blur',stopPull)
- window.addEventListener('hashchange',stopPull)
+ listen(window,'pointermove',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)movePull(e,e.clientX,e.clientY)})
+ listen(window,'pointerup',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId&&!pull.release)releasePull()})
+ listen(window,'pointercancel',e=>{if(pull?.type==='pointer'&&pull.id===e.pointerId)stopPull()})
+ listen(window,'scroll',()=>{if(pull&&!topOfPage())stopPull()},{passive:true})
+ listen(window,'resize',stopPull)
+ listen(window,'blur',stopPull)
+ listen(window,'hashchange',stopPull)
  const idleScenes=[2,4,5,6,...Array.from({length:10},(_,i)=>firstIdleScene+i)]
  const resetIdle=()=>nextIdle=performance.now()+(firstIdle?11000+Math.random()*8000:18000+Math.random()*16000)
  const canAnimate=()=>visible&&!document.hidden&&!motion.matches&&!guestBusy
@@ -2313,7 +2318,7 @@
    shakeAmount=shakeTarget=shakeBias=0;shakeLast=-Infinity;shakeImpulse=null;shakeReversals=0;shakeJudgmentAt=0;shakeTick=0;gravity=null;lastMotion=0
  }
  function listenShake(){
-   if(!shakeListening){window.addEventListener('devicemotion',onShakeMotion,{passive:true});shakeListening=true}
+   if(!shakeListening){listen(window,'devicemotion',onShakeMotion,{passive:true});shakeListening=true}
  }
  function setShakePreference(on){
    shakeOpted=on
@@ -2327,7 +2332,7 @@
    paintShakeButton()
    try{shakeOpted=localStorage.getItem(shakeKey)==='1'}catch{}
    if(available&&shakeOpted){listenShake();if(typeof DeviceMotionEvent.requestPermission!=='function'){shakeEnabled=true;paintShakeButton()}}
-   shakeButton.addEventListener('click',async e=>{
+   listen(shakeButton,'click',async e=>{
      e.stopPropagation()
      if(!available){notice('В этом режиме датчики движения недоступны');return}
      if(shakeEnabled){
@@ -2337,12 +2342,14 @@
        paintShakeButton();notice('Реакция на встряхивание выключена');return
      }
      try{
-       if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted'){
+       const granted=typeof DeviceMotionEvent.requestPermission!=='function'||await DeviceMotionEvent.requestPermission()==='granted'
+       if(signal.aborted)return
+       if(!granted){
          notice('Нет разрешения на датчики движения');return
        }
        shakeEnabled=true;setShakePreference(true);resetShake();listenShake();paintShakeButton()
        if($('toast').textContent==='Нет разрешения на датчики движения')$('toast').hidden=true
-     }catch{notice('Датчики движения недоступны')}
+     }catch{if(!signal.aborted)notice('Датчики движения недоступны')}
    })
  }
  function onShakeMotion(event){
@@ -2521,13 +2528,14 @@
    }
  }
  const form=$('calculator')
- new MutationObserver(resume).observe(form,{attributes:true,attributeFilter:['hidden']})
- form.addEventListener('focusin',e=>{if(e.target.matches('input[inputmode=decimal]'))react(e.target,11)})
- form.addEventListener('input',e=>{if(e.target.matches('input'))check(e.target)})
- form.addEventListener('change',e=>{
+ const changes=new MutationObserver(resume)
+ changes.observe(form,{attributes:true,attributeFilter:['hidden']})
+ listen(form,'focusin',e=>{if(e.target.matches('input[inputmode=decimal]'))react(e.target,11)})
+ listen(form,'input',e=>{if(e.target.matches('input'))check(e.target)})
+ listen(form,'change',e=>{
    if(e.target.matches('select')){react(e.target,e.target.matches('.units')?12:11);check(e.target)}
  })
- document.addEventListener('click',e=>{
+ listen(document,'click',e=>{
    const button=e.target.closest('button')
    if(!button){
      const control=e.target.closest('summary, input[inputmode=decimal],select')
@@ -2621,14 +2629,14 @@
      else if(count===2)playDouble(performance.now())
    },tapGap)
  }
- pet.addEventListener('pointerdown',e=>{
+ listen(pet,'pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||!canAnimate())return
    clearTimeout(advance);clearTimeout(feedback)
    if(pet.hasPointerCapture?.(e.pointerId)===false)pet.setPointerCapture(e.pointerId)
    hand={x:e.clientX,y:e.clientY,id:e.pointerId}
    hand.timer=setTimeout(()=>{hand.held=true;play(19)},430)
  })
- pet.addEventListener('pointermove',e=>{
+ listen(pet,'pointermove',e=>{
    if(hand?.id!==e.pointerId)return
    const x=e.clientX-hand.x,y=e.clientY-hand.y
    if(Math.hypot(x,y)>8||hand.moved){
@@ -2638,7 +2646,7 @@
      hand.moved=true
    }
  })
- pet.addEventListener('pointerup',e=>{
+ listen(pet,'pointerup',e=>{
    if(hand?.id!==e.pointerId)return
    const short=!hand.moved&&!hand.held&&abs(e.clientY-hand.y)<12
    cancelHand()
@@ -2648,9 +2656,9 @@
    if(hand?.id!==e.pointerId)return
    cancelHand();resetTaps()
  }
- pet.addEventListener('pointercancel',cancelPointer)
- pet.addEventListener('lostpointercapture',cancelPointer)
- pet.addEventListener('click',e=>{if(!e.detail)tap()})
+ listen(pet,'pointercancel',cancelPointer)
+ listen(pet,'lostpointercapture',cancelPointer)
+ listen(pet,'click',e=>{if(!e.detail)tap()})
  const tour=[...specials,34,35,...Array.from({length:22},(_,i)=>i+1),
    ...Array.from({length:10},(_,i)=>firstIdleScene+i),...epicIds,lunchScene]
  let index=0
@@ -2686,23 +2694,35 @@
    cancelHand();clearTimeout(feedback);resetTaps()
    setScene(danceDemo()&&canAnimate()?playlistNext():1,performance.now());restart()
  }
- new ResizeObserver(resize).observe(canvas)
- new IntersectionObserver(([entry])=>{
+ const sizes=new ResizeObserver(resize)
+ sizes.observe(canvas)
+ const visibility=new IntersectionObserver(([entry])=>{
+   if(signal.aborted)return
    if(visible!==entry.isIntersecting){visible=entry.isIntersecting;resume()}
- }).observe(canvas)
+ })
+ visibility.observe(canvas)
  // Keep the preview over the form through pointerup so the tap cannot edit a field.
- rush.addEventListener('click',e=>{
+ listen(rush,'click',e=>{
    e.stopPropagation()
    resume()
  })
- document.addEventListener('pointerdown',e=>{
+ listen(document,'pointerdown',e=>{
    if(isOverlay(scene)&&reelIndex<0&&!pet.contains(e.target))resume()
  },true)
- document.addEventListener('visibilitychange',resume)
- motion.addEventListener('change',resume)
- addEventListener('hashchange',hash)
+ listen(document,'visibilitychange',resume)
+ listen(motion,'change',resume)
+ listen(window,'hashchange',hash)
  pet.hidden=motion.matches;resize();mascot.classList.add('live')
  setScene(1,performance.now());restart();hash();activateShakeButton()
-})()
-
-
+ return ()=>{
+   controller.abort()
+   changes.disconnect();sizes.disconnect();visibility.disconnect()
+   stopPull();resetTaps();cancelHand()
+   clearTimeout(feedback);clearTimeout(nap);cancelAnimationFrame(frame)
+   for(const node of [rush,pullCanvas,canvas,pet,lunchBubble,shakeButton])node.remove()
+   header.classList.remove('running','lunch-active')
+   mascot.classList.remove('live')
+   if($('title').querySelector('a'))$('title').textContent=current?labels[current]:'Расчёт обоев'
+   delete window.catSceneBusy
+ }
+}
