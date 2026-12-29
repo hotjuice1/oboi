@@ -815,6 +815,34 @@ document.addEventListener('visibilitychange',endPeek)
 window.addEventListener('pagehide',endPeek)
 window.addEventListener('beforeprint',endPeek)
 
+// Smooth discrete desktop mouse-wheel steps; leave touch, trackpads and native controls alone.
+;(()=>{
+ const desktop=matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+ const openSelect=CSS.supports('selector(select:open)')
+ let targetY=0,lastWheel=-Infinity,direction=0
+ const reset=()=>{lastWheel=-Infinity}
+ addEventListener('pointerdown',reset,{passive:true})
+ addEventListener('keydown',reset,{passive:true})
+ addEventListener('wheel',event=>{
+  if(!desktop.matches||!event.cancelable||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey){reset();return}
+  const el=event.target instanceof Element?event.target:null
+  if(el?.closest('select,textarea,[contenteditable],dialog,#pet,#frog')||document.querySelector('dialog[open]')||(openSelect&&document.querySelector('select:open'))){reset();return}
+  const mode=event.deltaMode,y=event.deltaY,abs=Math.abs(y)
+  if(!y||Math.abs(event.deltaX)>=abs||(mode===0&&(abs<60||!Number.isInteger(y)||abs%20!==0))){reset();return}
+  for(let parent=el;parent&&parent!==document.body&&parent!==document.documentElement;parent=parent.parentElement){
+   if(parent.scrollHeight>parent.clientHeight+1&&/^(auto|scroll)$/.test(getComputedStyle(parent).overflowY)){reset();return}
+  }
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight)
+  if(!max){reset();return}
+  const now=performance.now(),sign=Math.sign(y)
+  if(now-lastWheel>250||direction!==sign)targetY=scrollY
+  const delta=mode===1?y*40:mode===2?y*innerHeight:y
+  targetY=Math.max(0,Math.min(max,targetY+delta));lastWheel=now;direction=sign
+  event.preventDefault()
+  scrollTo({top:targetY,behavior:'smooth'})
+ },{passive:false})
+})()
+
 restore(read('draft',{}));page(0)
 addEventListener('pagehide',saveHistory)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Офлайн-режим недоступен'))
