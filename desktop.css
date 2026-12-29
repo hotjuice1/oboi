@@ -163,8 +163,8 @@
  html.light body :is(#types,.chips,nav) button[aria-pressed=true],
  html.light body :is(#types,.chips,nav).flow::before{
   color:#443875;
-  background:var(--pearl-fill);
-  box-shadow:var(--pearl-edge);
+  background:radial-gradient(ellipse 75% 150% at 45% 45%,#f8faff 10%,#ebedff 47%,transparent 78%),linear-gradient(115deg,#9bd5fb,#bcacf8 52%,#f8bbdc);
+  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc5e,inset 4px 2px 6px #93deff80,inset -4px 2px 7px #ffbadd72,0 3px 8px #8970d84a;
  }
  #types button{position:relative}
  #types button[aria-pressed=false]{background:transparent;box-shadow:none}
@@ -215,8 +215,8 @@
  }
  html.light body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=true],
  html.light body :is(#gw .chips,#greserve .chips,#nav).flow::before{
-  background:var(--pearl-fill);
-  box-shadow:var(--pearl-edge);
+  background:radial-gradient(ellipse 75% 145% at 45% 45%,#fafcff 10%,#eeefff 47%,transparent 80%),linear-gradient(115deg,#aedafa,#cebefa 52%,#fac7e1);
+  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc4a,inset 4px 2px 6px #93deff70,inset -4px 2px 7px #ffbadd66,0 3px 7px #7664c62e;
   color:#443875;font-weight:700
  }
 }
