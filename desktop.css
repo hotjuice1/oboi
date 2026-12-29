@@ -1,0 +1,118 @@
+/* Retain native controls and touch layout on small and touch-only screens. */
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ :root {
+  --glass:linear-gradient(125deg,#454a78bd,#33355dad 65%,#40345eaa);
+  --lit:linear-gradient(120deg,#38597e,#594c89 55%,#784d78);
+  --edge:inset 0 1px 2px #ffffff42,inset 0 -2px 6px #b3a6ff21,0 3px 9px #11112a25;
+  --menu:#222443ed;
+  --shine:#a2a3ff40;
+  --field:#1b203a;
+ }
+ :root.light {
+  --glass:linear-gradient(122deg,#ffffffda,#efecfcbf 60%,#fff5f9b0);
+  --lit:linear-gradient(110deg,#ddf6ff,#e8dfff 54%,#ffe1ef);
+  --edge:inset 0 1.5px 2px white,inset 0 -2px 5px #b3a6f329,0 3px 9px #59488619;
+  --menu:radial-gradient(ellipse at 85% 105%,#ffc5dd7d,transparent 62%),linear-gradient(122deg,#fafaff85,#e6dbff73 55%,#ffffff5e);
+  --shine:#9885ff40;
+  --field:white;
+ }
+ html body button:not(:where(#pet,#frog)),html body .mascot-picker,html body #pdf-download{
+  border-radius:24px;background:var(--glass);box-shadow:var(--edge);
+  transition:transform .14s,box-shadow .16s;
+ }
+ html body :is(#clear,#demo,#add,#add-wall,.remove-wall){padding-inline:15px;min-height:36px}
+ html body .chips span{background:none;border:0}
+ html body .chips button{min-height:36px;margin-block:4px}
+ html body :is(.chips,.tabs,nav) button[aria-pressed=true],
+ html body #shake-toggle[aria-pressed=true]{
+  background:var(--lit);box-shadow:var(--edge),inset 0 0 12px var(--shine);color:var(--selected-text);font-weight:650
+ }
+ html body #calculator .chips button[aria-pressed=true] span{background:none;color:inherit;font-weight:650;box-shadow:none}
+ html body #result :is(#save,#jump),html body .actions :is(#confirm,#pdf-share,#pdf-download,#pdf){
+  background:linear-gradient(115deg,#50579b,#675099 64%,#80598f);color:#fff;
+  box-shadow:inset 0 1px 3px #ffffff9e,inset 0 -3px 7px #30266342,0 4px 12px #50377726
+ }
+ html body :is(button:not(#pet,#frog):enabled,#pdf-download,.mascot-picker):hover{
+  box-shadow:var(--edge),inset 0 0 16px var(--shine),0 3px 10px var(--shine)
+ }
+ html body button:disabled{cursor:default}
+ html body #list .box .actions button:last-child{background:var(--glass)}
+ html body :is(select:not(#mascot-choice),#room select.units){
+  border-radius:16px;box-shadow:var(--edge);background-color:var(--soft);
+  padding:0 23px 0 10px;background-position:right 7px center;
+  align-self:center;min-height:34px;
+ }
+ html body :is(select.units,#room select.units){width:55px;max-width:none;padding-left:4px}
+ html body select:not(#mascot-choice):hover{background-color:var(--track)}
+ html body #room .row:is(:focus-within,:has(select:open)){
+  border-color:transparent;outline:0;position:relative;isolation:isolate;
+  background:transparent;box-shadow:none
+ }
+ #room .row:is(:focus-within,:has(select:open)):before{
+  content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 75% 100% at 0% 0%,#a7d6ffad,#d1e8ff40 46%,transparent 86%),
+   radial-gradient(ellipse 70% 105% at 100% 100%,#ffb3d3a8,#ffe1f145 52%,transparent 90%),var(--field);
+  box-shadow:inset 0 0 5px 1px #fff5,inset 7px 5px 14px -5px #7f9dff96,inset -7px -6px 15px -5px #e598e6ac,inset 0 0 14px #c5bafa88;
+  filter:blur(.65px)
+ }
+ html body #room select:focus{outline:none}
+ html body #room select:focus-visible{outline:2px solid var(--focus)}
+ @supports (appearance:base-select){
+  html body select,html body #room select.units,select::picker(select){appearance:base-select}
+  html body :is(select:not(#mascot-choice),#room select.units){
+   background:var(--glass);padding:0 9px;justify-content:space-between;align-items:center;gap:6px
+  }
+  html body :is(select.units,#room select.units){padding:0 6px}
+  select::picker-icon{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+  select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+  select::picker(select){
+   padding:8px;border-radius:29px;border:1px solid #ffffff99;background:var(--menu);
+   backdrop-filter:blur(16px) saturate(160%);color:var(--ink);font:500 15px Arial,sans-serif;
+   box-shadow:var(--edge),inset 2px 0 3px #fff5,inset -2px -2px 3px #fff6,0 13px 25px -6px #58477d42;
+   min-width:205px;margin-block:7px;max-height:90vh
+  }
+  .light body .mascot-picker{
+   color:#51458c;box-shadow:0 0 0 1.5px #8371c481,0 2px 6px #6c59af14;background:#ffffff8c
+  }
+  .light .mascot-picker:focus-within:not(:has(:focus-visible)){outline:none}
+  #mascot-choice{min-width:100%;max-width:100%}
+  #mascot-choice::picker(select){min-width:203px;margin-block:8px;margin-left:-1px}
+  .light select::picker(select){
+   color:#423d60;border-color:#ffffffba;backdrop-filter:blur(14px) saturate(175%);
+   box-shadow:inset 0 2px 2px #fff,inset 2px 0 3px #fffd,inset -2px -2px 3px #fffd,
+     inset 0 -5px 9px #b3a6f34d,0 1px 2px #4123741f,0 13px 25px -6px #58477d42
+  }
+  .light select option:checked{
+   background:linear-gradient(110deg,#e5faffd9,#eee6ffed 58%,#ffe5f2cb);
+   box-shadow:inset 0 1.5px 1px white,inset 0 -1px 2px #fff9,0 3px 9px #59488626;
+   color:#443875
+  }
+  select.units::picker(select){min-width:212px;margin-left:12px;position-area:right span-bottom;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline}
+  select.units option{font-size:0;gap:0}
+  select.units option:before{display:grid;place-items:center;width:31px;height:31px;margin-right:10px;border-radius:50%;background:#ffffffac;color:#584b88;font-size:14px}
+  select.units option:nth-child(1):before{content:"м"}
+  select.units option:nth-child(2):before{content:"см"}
+  select.units option:nth-child(3):before{content:"мм"}
+  select option{
+   display:flex;align-items:center;gap:10px;height:44px;padding:0 13px 0 10px;
+   border-radius:23px;background:transparent;color:inherit;text-align:left
+  }
+  select option+option{margin-top:3px}
+  select option:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+  select option:checked:focus-visible{outline:none}
+  select option:hover,select option:focus-visible{background:var(--glass)}
+  select option:checked{background:var(--lit);box-shadow:var(--edge);font-weight:600;color:var(--selected-text)}
+  select option::checkmark{
+   content:"";order:2;margin-left:auto;border-radius:50%;width:18px;height:18px;flex:none;
+   background:#7460bc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L20 7' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px 13px no-repeat;
+   box-shadow:0 2px 4px #55479936
+  }
+  select.units option:after{font-size:14px}
+  select.units option:nth-child(1):after{content:"Метры"}
+  select.units option:nth-child(2):after{content:"Сантиметры"}
+  select.units option:nth-child(3):after{content:"Миллиметры"}
+  #mascot-choice option:before{content:"";width:31px;height:31px;border-radius:50%;background-color:#ffffff95;box-shadow:inset 0 1px 1px white;background-position:center;background-repeat:no-repeat}
+  #mascot-choice option:nth-child(1):before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2010V4l5%203a13%2013%200%200%201%206%200l5-3v6c4%208-2%2011-8%2011S0%2018%204%2010ZM8%2012v1m8-1v1m-5%203h2%22%20stroke%3D%22%23625397%22%20fill%3D%22none%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+  #mascot-choice option:nth-child(2):before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2011C0%204%209%202%2010%208h4c1-6%2010-4%207%203%204%205%200%2010-9%2010S-1%2016%203%2011ZM6.5%208.5v.8m11-0.8v.8M7%2015q5%204%2010%200%22%20stroke%3D%22%23625397%22%20fill%3D%22none%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+ }
+}
