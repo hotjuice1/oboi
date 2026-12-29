@@ -16,6 +16,8 @@
   --menu:radial-gradient(ellipse at 85% 105%,#ffc5dd7d,transparent 62%),linear-gradient(122deg,#fafaff85,#e6dbff73 55%,#ffffff5e);
   --shine:#9885ff40;
   --field:white;
+  --pearl-fill:radial-gradient(ellipse 96% 150% at 34% 72%,#95c1ff33,transparent 85%),var(--glass);
+  --pearl-edge:inset 1px 1.5px 2px #fff,inset -1px -1px 2px #fffe,inset 3px -3px 6px #7bb6ff52,inset -3px 3px 6px #edabe757,inset 0 0 9px 3px #ffffffb8,0 2px 4px -1px #655b9f30,0 5px 11px -3px #51488f30;
  }
  html body button:not(:where(#pet,#frog)),html body .mascot-picker,html body #pdf-download{
   border-radius:24px;background:var(--glass);box-shadow:var(--edge);
@@ -140,8 +142,8 @@
 
 @media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
  html.light body button:enabled:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,[aria-pressed=true],:hover)){
-  background:radial-gradient(ellipse 96% 150% at 34% 72%,#95c1ff33,transparent 85%),var(--glass);
-  --edge:inset 1px 1.5px 2px #fff,inset -1px -1px 2px #fffe,inset 3px -3px 6px #7bb6ff52,inset -3px 3px 6px #edabe757,inset 0 0 9px 3px #ffffffb8,0 2px 4px -1px #655b9f30,0 5px 11px -3px #51488f30;
+  background:var(--plain-button,#ffffff85);
+  --edge:var(--plain-edge,inset 0 1px 4px white);
  }
 }
 @media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
@@ -160,9 +162,9 @@
  html:not(.light) #types{--lit:linear-gradient(112deg,#335f89,#604d9e 58%,#874f86);--mark:#fff;--tick:#57438e}
  html.light body :is(#types,.chips,nav) button[aria-pressed=true],
  html.light body :is(#types,.chips,nav).flow::before{
-  color:#24204f;
-  background:radial-gradient(ellipse 75% 150% at 45% 45%,#f8faff 10%,#ebedff 47%,transparent 78%),linear-gradient(115deg,#9bd5fb,#bcacf8 52%,#f8bbdc);
-  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc5e,inset 4px 2px 6px #93deff80,inset -4px 2px 7px #ffbadd72,0 3px 8px #8970d84a;
+  color:#443875;
+  background:var(--pearl-fill);
+  box-shadow:var(--pearl-edge);
  }
  #types button{position:relative}
  #types button[aria-pressed=false]{background:transparent;box-shadow:none}
@@ -213,9 +215,9 @@
  }
  html.light body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=true],
  html.light body :is(#gw .chips,#greserve .chips,#nav).flow::before{
-  background:radial-gradient(ellipse 75% 145% at 45% 45%,#fafcff 10%,#eeefff 47%,transparent 80%),linear-gradient(115deg,#aedafa,#cebefa 52%,#fac7e1);
-  box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc4a,inset 4px 2px 6px #93deff70,inset -4px 2px 7px #ffbadd66,0 3px 7px #7664c62e;
-  color:#322560;font-weight:700
+  background:var(--pearl-fill);
+  box-shadow:var(--pearl-edge);
+  color:#443875;font-weight:700
  }
 }
 
@@ -236,5 +238,33 @@
   @starting-style {
    select:open::picker(select){opacity:0;scale:.78 .72}
   }
+ }
+}
+
+/* Pearl glass for selected controls; quiet original glass for ordinary buttons. */
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ html.light{
+  --plain-button:#ffffff85;
+  --plain-edge:inset 0 1px 4px white,inset 0 0 0 1px #70639b26,0 1px 3px #36386c08;
+ }
+ html.light body button:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,.tabs>button,.chips>button,nav>button,[aria-pressed=true])),
+ html.light body .mascot-picker,
+ html.light body :is(select:not(#mascot-choice),#room select.units):not(:hover),
+ html.light body :is(#shape,#room select.units):not(:hover){
+  background:var(--plain-button);
+  box-shadow:var(--plain-edge);
+  --edge:var(--plain-edge);--shine:#a2a3ff0e
+ }
+ html.light body #theme{
+  background:var(--pearl-fill);box-shadow:inset 0 1px 4px white
+ }
+ html.light body #clear{
+  background:var(--plain-button);box-shadow:inset 0 1px 4px white
+ }
+ html.light body #result #jump,html.light body .actions :is(#confirm,#pdf-share,#pdf-download,#pdf){
+  background:var(--pearl-fill);box-shadow:var(--pearl-edge);color:#40336f
+ }
+ @supports (appearance:base-select){
+  html.light select option:checked{background:var(--pearl-fill);box-shadow:var(--pearl-edge)}
  }
 }
