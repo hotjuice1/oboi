@@ -331,3 +331,21 @@
   html:not(.light) select option:checked{background:var(--night-pearl);box-shadow:var(--night-plain-edge);color:#f7f8ff}
  }
 }
+
+/* Quiet pixel-art lunch shower, confined to the empty desktop margins. */
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ #lunch-rain{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+ #lunch-rain .lunch-lane{position:absolute;top:0;bottom:0;overflow:hidden;width:calc(50% - 286px)}
+ #lunch-rain .left{left:0}
+ #lunch-rain .right{right:0}
+ #lunch-rain .lunch-food{position:absolute;left:var(--x);top:0;width:var(--size);height:var(--size);opacity:.83;animation:lunch-fall var(--fall) linear var(--delay) infinite}
+ #lunch-rain svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+ @keyframes lunch-fall{
+  0%{transform:translate3d(-50%,-85px,0) rotate(calc(-1 * var(--tilt)))}
+  50%{transform:translate3d(calc(-50% + var(--drift)),50vh,0) rotate(var(--tilt))}
+  100%{transform:translate3d(-50%,calc(100vh + 85px),0) rotate(calc(-1 * var(--tilt)))}
+ }
+}
+@media not screen, (max-width:1023px), (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+ #lunch-rain{display:none!important}
+}
