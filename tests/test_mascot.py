@@ -49,6 +49,27 @@ with sync_playwright() as pw:
     expect(choice).to_have_value("frog")
     expect(frog).to_have_attribute("data-scene","wave")
     expect(page.locator("#total")).to_have_text("31 пог. м")
+    # Force a stretch after the greeting and check that input wins immediately.
+    page.evaluate("window.realRandom = Math.random; Math.random = () => .9")
+    page.clock.fast_forward(1800)
+    expect(frog).to_have_attribute("data-scene","idle")
+    frame = frog.locator("canvas").evaluate("c=>c.toDataURL()")
+    page.clock.run_for(1100)
+    assert frog.locator("canvas").evaluate("c=>c.toDataURL()") != frame
+    page.clock.fast_forward(5000)
+    expect(frog).to_have_attribute("data-scene","stretch")
+    page.evaluate("Math.random = window.realRandom")
+    page.tap("#frog")
+    expect(frog).to_have_attribute("data-scene","hop")
+    page.emulate_media(reduced_motion="reduce")
+    expect(frog).to_have_attribute("data-scene","idle")
+    frame = frog.locator("canvas").evaluate("c=>c.toDataURL()")
+    page.clock.run_for(5500)
+    assert frog.locator("canvas").evaluate("c=>c.toDataURL()") == frame
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
+    page.tap("#frog")
+    expect(frog).to_have_attribute("data-scene","hop")
     page.evaluate("location.hash='cat=1'")
     for _ in range(20):
         page.clock.fast_forward(6000)
