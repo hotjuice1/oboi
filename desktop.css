@@ -268,3 +268,79 @@
   html.light select option:checked{background:var(--pearl-fill);box-shadow:var(--pearl-edge)}
  }
 }
+
+/* Dark desktop theme mirrors the approved light layout and interaction hierarchy. */
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ html:not(.light){
+  --night-plain:#ffffff0b;
+  --night-plain-edge:inset 0 1px 3px #dce5ff19,inset 0 0 0 1px #b6c8ff23,0 1px 3px #070d2426;
+  --night-rim:radial-gradient(ellipse 75% 150% at 45% 45%,#34405f 10%,#343650 47%,transparent 78%),linear-gradient(115deg,#518bc5,#7363ae 52%,#a66892);
+  --night-rim-edge:inset 0 1px 2px #e4e6ff73,inset 0 -3px 7px #8877d65e,inset 4px 2px 6px #79b7f570,inset -4px 2px 7px #c987b368,0 3px 8px #11142e45;
+  --night-pearl:radial-gradient(ellipse 96% 150% at 34% 72%,#7db7ff23,transparent 85%),linear-gradient(122deg,#303954,#31334d 60%,#3e304d);
+  --menu:radial-gradient(ellipse at 85% 105%,#7c3e6d55,transparent 62%),linear-gradient(122deg,#293956ef,#252943f0 55%,#33243deb);
+ }
+ html:not(.light) h1{font-weight:480}
+ html:not(.light) h2{font-weight:540}
+ html:not(.light) #calculator section:first-of-type{
+  background:#232b49e6;border:1px solid #bdcfff24;border-radius:20px;
+  box-shadow:0 3px 15px #080c221f;padding-bottom:10px;margin-top:10px
+ }
+ html:not(.light) #calculator section:first-of-type>.row{min-height:50px}
+ html:not(.light) #calculator section:first-of-type h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
+ html:not(.light) #calculator section:first-of-type h2 svg{color:#bdcaff}
+ html:not(.light) body #room .row{border-radius:13px;padding:8px 11px}
+ html:not(.light) body #room .row:not(:focus-within,:has(select:open)){
+  background:#191f37;box-shadow:inset 0 0 0 1px #b7c8f321
+ }
+ html:not(.light) #room input{font-size:21px;font-variant-numeric:tabular-nums}
+ html:not(.light) #room .row:is(:focus-within,:has(select:open)):before{
+  background:radial-gradient(ellipse 75% 100% at 0% 0%,#568bc586,#39538145 46%,transparent 86%),
+   radial-gradient(ellipse 70% 105% at 100% 100%,#b46c9c7d,#6742603d 52%,transparent 90%),#1d2742;
+  box-shadow:inset 0 0 5px 1px #d2e0ff35,inset 7px 5px 14px -5px #7f9dff96,inset -7px -6px 15px -5px #e598e660,inset 0 0 14px #c5bafa45
+ }
+ html:not(.light) :is(#gw,#greserve) .chips{background:#151a30;border-radius:22px;padding:3px;gap:3px}
+ html:not(.light) :is(#gw,#greserve) .chips button{margin:0;min-height:32px}
+ html:not(.light) :is(#w,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
+ html:not(.light) #nav{
+  position:relative;background:#20243b;border-radius:24px;
+  box-shadow:0 4px 16px #080b232b;backdrop-filter:none
+ }
+ html:not(.light) #nav button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:14px
+ }
+ @media(max-height:730px){html:not(.light) #nav button{min-height:44px}}
+ html:not(.light) #nav svg{margin:0}
+ html:not(.light) body :is(#types,#gw .chips,#greserve .chips,#nav) button[aria-pressed=false]:enabled{
+  background:none;box-shadow:none;color:var(--dim)
+ }
+ html:not(.light) body :is(#types,.chips,nav) button[aria-pressed=true],
+ html:not(.light) body :is(#types,.chips,nav).flow::before{
+  background:var(--night-rim);box-shadow:var(--night-rim-edge);color:#f7f8ff
+ }
+ html:not(.light) #types button[aria-pressed=true]::before,
+ html:not(.light) #types button[aria-pressed=true]::after{content:none}
+ html:not(.light) body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=true]{font-weight:700}
+ html:not(.light) body button:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,.tabs>button,.chips>button,nav>button,[aria-pressed=true])),
+ html:not(.light) body .mascot-picker,
+ html:not(.light) body :is(select:not(#mascot-choice),#room select.units):not(:hover){
+  background:var(--night-plain);box-shadow:var(--night-plain-edge);
+  --edge:var(--night-plain-edge);--shine:#b1c6ff12
+ }
+ html:not(.light) body #theme{
+  background:var(--night-pearl);box-shadow:inset 0 1px 4px #dce5ff24
+ }
+ html:not(.light) body #clear{
+  background:var(--night-plain);box-shadow:inset 0 1px 4px #dce5ff24
+ }
+ html:not(.light) body #result #jump,html:not(.light) body .actions :is(#confirm,#pdf-share,#pdf-download,#pdf){
+  background:var(--night-pearl);box-shadow:var(--night-plain-edge);color:#e8eaff
+ }
+ @supports (appearance:base-select){
+  html:not(.light) select::picker(select){
+   color:#e7e9f9;border-color:#cfe1ff55;backdrop-filter:blur(14px) saturate(175%);
+   box-shadow:inset 0 2px 2px #d6dfff45,inset 2px 0 3px #bdcfff35,inset -2px -2px 3px #e8c2ed27,
+    inset 0 -5px 9px #a0a9ff1a,0 1px 2px #080d24,0 13px 25px -6px #080d2499
+  }
+  html:not(.light) select option:checked{background:var(--night-pearl);box-shadow:var(--night-plain-edge);color:#f7f8ff}
+ }
+}
