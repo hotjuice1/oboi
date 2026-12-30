@@ -197,9 +197,9 @@
   background:#ffffffbf;box-shadow:inset 0 0 0 1px #70639b26,0 2px 3px #36386c08;color:#584a99
  }
 
- html.light :is(#gw,#greserve) .chips{background:#f2f3fa;border-radius:22px;padding:3px;gap:3px}
- html.light :is(#gw,#greserve) .chips button{margin:0;min-height:32px}
- html.light :is(#w,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
+ html.light :is(#gw,#gl,#greserve) .chips{background:#f2f3fa;border-radius:22px;padding:3px;gap:3px}
+ html.light :is(#gw,#gl,#greserve) .chips button{margin:0;min-height:32px}
+ html.light :is(#w,#l,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
 
  html.light #nav{
   position:relative;background:white;border-radius:24px;
@@ -210,11 +210,11 @@
  }
  @media(max-height:730px){html.light #nav button{min-height:44px}}
  html.light #nav svg{margin:0}
- html.light body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=false]:enabled:not(:hover){
+ html.light body :is(#gw .chips,#gl .chips,#greserve .chips,#nav) button[aria-pressed=false]:enabled:not(:hover){
   background:none;box-shadow:none;color:#55536b
  }
- html.light body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=true],
- html.light body :is(#gw .chips,#greserve .chips,#nav).flow::before{
+ html.light body :is(#gw .chips,#gl .chips,#greserve .chips,#nav) button[aria-pressed=true],
+ html.light body :is(#gw .chips,#gl .chips,#greserve .chips,#nav).flow::before{
   background:radial-gradient(ellipse 75% 145% at 45% 45%,#fafcff 10%,#eeefff 47%,transparent 80%),linear-gradient(115deg,#aedafa,#cebefa 52%,#fac7e1);
   box-shadow:inset 0 1px 2px white,inset 0 -3px 7px #9274fc4a,inset 4px 2px 6px #93deff70,inset -4px 2px 7px #ffbadd66,0 3px 7px #7664c62e;
   color:#443875;font-weight:700
@@ -298,9 +298,9 @@
    radial-gradient(ellipse 70% 105% at 100% 100%,#b46c9c7d,#6742603d 52%,transparent 90%),#1d2742;
   box-shadow:inset 0 0 5px 1px #d2e0ff35,inset 7px 5px 14px -5px #7f9dff96,inset -7px -6px 15px -5px #e598e660,inset 0 0 14px #c5bafa45
  }
- html:not(.light) :is(#gw,#greserve) .chips{background:#151a30;border-radius:22px;padding:3px;gap:3px}
- html:not(.light) :is(#gw,#greserve) .chips button{margin:0;min-height:32px}
- html:not(.light) :is(#w,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
+ html:not(.light) :is(#gw,#gl,#greserve) .chips{background:#151a30;border-radius:22px;padding:3px;gap:3px}
+ html:not(.light) :is(#gw,#gl,#greserve) .chips button{margin:0;min-height:32px}
+ html:not(.light) :is(#w,#l,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
  html:not(.light) #nav{
   position:relative;background:#20243b;border-radius:24px;
   box-shadow:0 4px 16px #080b232b;backdrop-filter:none
@@ -310,7 +310,7 @@
  }
  @media(max-height:730px){html:not(.light) #nav button{min-height:44px}}
  html:not(.light) #nav svg{margin:0}
- html:not(.light) body :is(#types,#gw .chips,#greserve .chips,#nav) button[aria-pressed=false]:enabled{
+ html:not(.light) body :is(#types,#gw .chips,#gl .chips,#greserve .chips,#nav) button[aria-pressed=false]:enabled{
   background:none;box-shadow:none;color:var(--dim)
  }
  html:not(.light) body :is(#types,.chips,nav) button[aria-pressed=true],
@@ -319,7 +319,7 @@
  }
  html:not(.light) #types button[aria-pressed=true]::before,
  html:not(.light) #types button[aria-pressed=true]::after{content:none}
- html:not(.light) body :is(#gw .chips,#greserve .chips,#nav) button[aria-pressed=true]{font-weight:700}
+ html:not(.light) body :is(#gw .chips,#gl .chips,#greserve .chips,#nav) button[aria-pressed=true]{font-weight:700}
  html:not(.light) body button:not(:where(#pet,#frog,#save,#jump,#confirm,#pdf-share,#pdf,.tabs>button,.chips>button,nav>button,[aria-pressed=true])),
  html:not(.light) body .mascot-picker,
  html:not(.light) body :is(select:not(#mascot-choice),#room select.units):not(:hover){
