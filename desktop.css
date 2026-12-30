@@ -67,17 +67,6 @@
  }
  html body :is(select.units,#room select.units){width:55px;max-width:none;padding-left:4px}
  html body select:not(#mascot-choice):hover{background-color:var(--track)}
- html body #room .row:is(:focus-within,:has(select:open)){
-  border-color:transparent;outline:0;position:relative;isolation:isolate;
-  background:transparent;box-shadow:none
- }
- #room .row:is(:focus-within,:has(select:open)):before{
-  content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(ellipse 75% 100% at 0% 0%,#a7d6ffad,#d1e8ff40 46%,transparent 86%),
-   radial-gradient(ellipse 70% 105% at 100% 100%,#ffb3d3a8,#ffe1f145 52%,transparent 90%),var(--field);
-  box-shadow:inset 0 0 5px 1px #fff5,inset 7px 5px 14px -5px #7f9dff96,inset -7px -6px 15px -5px #e598e6ac,inset 0 0 14px #c5bafa88;
-  filter:blur(.65px)
- }
  html body #room select:focus{outline:none}
  html body #room select:focus-visible{outline:2px solid var(--focus)}
  @supports (appearance:base-select){
@@ -189,7 +178,8 @@
  html.light #calculator section:first-of-type h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
  html.light #calculator section:first-of-type h2 svg{color:#7366b4}
  html.light body #room .row{border-radius:13px;padding:8px 11px}
- html.light body #room .row:not(:focus-within,:has(select:open)){
+ html.light body #room .row,
+ html.light body #room .row:is(:focus-within,:has(select:open)){
   background:#f6f7fc;box-shadow:inset 0 0 0 1px #e4e6f3
  }
  html.light #room input{font-size:21px;font-variant-numeric:tabular-nums}
@@ -289,15 +279,12 @@
  html:not(.light) #calculator section:first-of-type h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
  html:not(.light) #calculator section:first-of-type h2 svg{color:#bdcaff}
  html:not(.light) body #room .row{border-radius:13px;padding:8px 11px}
- html:not(.light) body #room .row:not(:focus-within,:has(select:open)){
+ html:not(.light) body #room .row,
+ html:not(.light) body #room .row:is(:focus-within,:has(select:open)){
   background:#191f37;box-shadow:inset 0 0 0 1px #b7c8f321
  }
  html:not(.light) #room input{font-size:21px;font-variant-numeric:tabular-nums}
- html:not(.light) #room .row:is(:focus-within,:has(select:open)):before{
-  background:radial-gradient(ellipse 75% 100% at 0% 0%,#568bc586,#39538145 46%,transparent 86%),
-   radial-gradient(ellipse 70% 105% at 100% 100%,#b46c9c7d,#6742603d 52%,transparent 90%),#1d2742;
-  box-shadow:inset 0 0 5px 1px #d2e0ff35,inset 7px 5px 14px -5px #7f9dff96,inset -7px -6px 15px -5px #e598e660,inset 0 0 14px #c5bafa45
- }
+
  html:not(.light) :is(#gw,#gl,#greserve) .chips{background:#151a30;border-radius:22px;padding:3px;gap:3px}
  html:not(.light) :is(#gw,#gl,#greserve) .chips button{margin:0;min-height:32px}
  html:not(.light) :is(#w,#l,#reserve){font-weight:600;font-variant-numeric:tabular-nums}
