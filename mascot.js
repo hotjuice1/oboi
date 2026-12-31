@@ -3,7 +3,7 @@
  const root=document.documentElement,choice=$('mascot-choice')
  // Local PixelFX atlas. Both characters use their existing scene clocks.
  const atlas=new Image()
- atlas.src='pixelfx/atlas.png?v=1'
+ atlas.src='pixelfx/atlas.png?v=2'
  function effect(ctx,frame,x,y,w,h){
    if(!atlas.naturalWidth)return
    ctx.drawImage(atlas,frame%8*136,Math.floor(frame/8)*84,w,h,x,y,w,h)
@@ -100,9 +100,31 @@
          ctx.fillRect(a,b,4,1);ctx.fillRect(a,b+3,4,1)
          ctx.fillRect(a+2,b+1,1,1);ctx.fillRect(a+1,b+2,1,1)
        }
+     }else if(scene==='stretch'){
+       for(const side of [-1,1]){
+         const age=i-(side<0?4:6)
+         if(age<0||age>5)continue
+         const a=x+side*(17+(age>>1)),b=29-age
+         const r=[1,2,2,1,1,0][age]
+         ctx.fillStyle='#ed9b42'
+         ctx.fillRect(a-r,b,2*r+1,1);ctx.fillRect(a,b-r,1,2*r+1)
+         ctx.fillStyle='#fff9bd';ctx.fillRect(a,b,1,1)
+       }
      }else if(scene==='bubbles'){
        for(let j=0;j<4;j++){
          const t=(i+j*4)%16,a=x+(j%2?1:-1)*(9+t),b=29-t*1.7
+         if(t>=13){
+           // Pop before the bubble reaches the upper edge of the canvas.
+           const r=t-9
+           ctx.fillStyle='#329fbd'
+           ctx.fillRect(a-r,7,1,1);ctx.fillRect(a+r,7,1,1)
+           if(t<15){
+             ctx.fillStyle='#80e5eb'
+             ctx.fillRect(a-2,7-r,2,1);ctx.fillRect(a+2,7+r,1,2)
+             ctx.fillStyle='#fff';ctx.fillRect(a+1,6-r,1,1)
+           }
+           continue
+         }
          ctx.strokeStyle='#54c7c9';ctx.beginPath();ctx.arc(a,b,1+t/5,0,Math.PI*2);ctx.stroke()
          ctx.fillStyle='#fff';ctx.fillRect(a-1,b-1,1,1)
        }

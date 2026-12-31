@@ -12,6 +12,6 @@ https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, M
 
 This calculator uses only transparent frames adapted from PixelFX
 https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826
-(arcane/portal, arcane/rune-circle, water/splash, pickups/collect-burst).
+(arcane/portal, arcane/rune-circle, water/splash, pickups/collect-burst, impacts/heavy-landing without cracks or rocks).
 Cropped, recolored, downsampled and palette-indexed for the mascot canvases.
 No gallery font, actor, or runtime is bundled.

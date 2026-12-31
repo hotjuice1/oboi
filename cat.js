@@ -770,7 +770,10 @@ function mountCat(effect){
      p.pose=[[-16+10*laugh,-23-11*laugh],[16+6*laugh,-22-17*laugh]]
      shadow(a.x,61,a.s);shadow(p.x,64,1);actor(a);actor(p)
      const heart=P(.46,.964,.07)
-     emote(32-26*heart,-38-18*heart-5*sin(q*3),'heart',heart*(1.35+.13*sin(q*5)))
+     const hx=32-26*heart,hy=-38-18*heart-5*sin(q*3)
+     const spark=Math.floor((t-.53)*seconds[id]*12)
+     if(spark>=0&&spark<12)effect(c,124+spark,Math.round(hx)-38,Math.round(hy)-38,76,76)
+     emote(hx,hy,'heart',heart*(1.35+.13*sin(q*5)))
      return
    }
    if(id===81){
@@ -858,6 +861,9 @@ function mountCat(effect){
      if(t>.3)p.pose=[[-17-10*air,-23-21*air],[17+10*air,-23-24*air-18*smile]]
      p.feet=air>0?[[-10,-4-10*air],[10,-4-6*air]]:null
      shadow(p.x,57+walk*12,p.s*(1-.5*air))
+     // Anchor the dust to the floor at touchdown, behind the feet.
+     const dust=Math.floor((t-.65)*seconds[id]*12)
+     if(dust>=0&&dust<12)effect(c,112+dust,19-60,69-28,120,42)
      // A wind-blown scarf and petals move at different depths.
      const y=p.y-39*p.s+crouch*8
      poly('#e14857',p.x,y-3,p.x-44,y-8+5*sin(q*5),p.x-69,y+5*sin(q*7),p.x-40,y+3,p.x,y+6)
@@ -916,9 +922,17 @@ function mountCat(effect){
      actor(p)
      return
    }
-   // The two apertures share one continuous fall and clip both copies at the sill.
-   const bottom=77,top=-76,open=P(.085,.963,.103),fall=S(.23,.81)*3
-   const dy=fall%1*(bottom-top)
+   // Carry one whole silhouette through the floor before it exits the ceiling.
+   const bottom=74,top=-73,open=P(.085,.963,.103)
+   const travel=clamp((t-.23)/.58)
+   // Short acceleration and braking ramps keep the middle passes readable.
+   const ramp=.14,edge=min(travel,1-travel)
+   const distance=(edge<ramp?edge*edge/(2*ramp):edge-ramp/2)/(1-ramp)
+   const fall=3*(travel<.5?distance:1-distance)
+   const clearance=106,offset=(fall%1)*(bottom-top+clearance)
+   const entering=offset<clearance
+   p.y=entering?bottom+offset:top+offset-clearance
+   const span=52*open,depth=11*open
    function door(y,col,front){
      if(open<.01)return
      if(!front)layer(0,y,0,open,y===top?-open:open,()=>{
@@ -926,17 +940,26 @@ function mountCat(effect){
        const frame=Math.floor(t*seconds[id]*10)%24
        effect(c,(y===top?24:0)+frame,-68,-14,136,28)
      })
-     else layer(0,y,0,open,open,()=>shape('M-52 0Q0 22 52 0',col,4))
+     else{
+       const rim=new Path2D()
+       rim.ellipse(0,y,span,depth,0,0,y===top?-PI:PI,y===top)
+       shape(rim,col,3*open)
+     }
    }
    door(bottom,'#55d5dd');door(top,'#ed8758')
-   c.save();c.beginPath();c.rect(-100,top,200,bottom-top);c.clip()
+   c.save()
+   if(travel>0&&travel<1){
+     c.beginPath()
+     c.ellipse(0,top,span,depth,0,PI,tau)
+     c.ellipse(0,bottom,span,depth,0,0,PI)
+     c.closePath();c.clip()
+   }
+   const air=P(.23,.81,.065)
    p.mood=fall<.05?'sly':'shock';p.yaw=.36*cos(q*4);p.shirt='#26808d';p.stripes=true
    p.pose=sides.map(d=>[d*(17+7*open),-21-19*open+sin(q*9+d)*8])
-   for(let i=0;i<2;i++){
-     p.y=bottom+dy-(bottom-top)*i;p.tilt=sin(q*7)*.21
-     p.feet=[[-8,-8-4*sin(q*8)],[8,-8+4*sin(q*8)]]
-     actor(p)
-   }
+   p.tilt=sin(q*7)*.21
+   p.feet=sides.map(d=>[8*d,-4-4*air*(1-d*sin(q*8))])
+   actor(p)
    c.restore();door(bottom,'#55d5dd',true);door(top,'#ed8758',true)
  }
  // A small projected mesh for the close-ups. The cheek, brow and chin rings
