@@ -1,5 +1,5 @@
 // The stage shares the header's baseline. The calculator owns all layout and input.
-function mountCat(){
+function mountCat(effect){
  const controller=new AbortController()
  const {signal}=controller
  function listen(target,type,handler,options={}){
@@ -899,6 +899,11 @@ function mountCat(){
      p.mood=t>.66?'shock':'sly';p.look=1
      p.prop=h=>layer(...h[1],a,1,1,()=>{tile(-1,-27,3,31,'#64303f');tile(-1,-28,3,5,'#ffc079')})
      shadow(0,67,1-.35*float)
+     // The runes expand as the wand lifts and close under the landing paws.
+     const radius=P(.21,.86,.13)
+     if(radius>0)layer(0,67,0,radius,radius,()=>{
+       effect(c,48+Math.floor(t*seconds[id]*12)%48,-68,-64,136,84)
+     })
      for(let j=0;j<4;j++){
        const u=P(.24+.05*j,.92-.017*j,.12),phase=q*1.2+j*PI/2
        let x=cos(phase)*62,y=80-108*u+sin(phase)*22
@@ -916,7 +921,11 @@ function mountCat(){
    const dy=fall%1*(bottom-top)
    function door(y,col,front){
      if(open<.01)return
-     if(!front){oval(0,y,52*open,10*open,'#1a1731');ring(0,y,52*open,col,4,.21)}
+     if(!front)layer(0,y,0,open,y===top?-open:open,()=>{
+       oval(0,0,52,10,'#1a1731');ring(0,0,52,col,4,.21)
+       const frame=Math.floor(t*seconds[id]*10)%24
+       effect(c,(y===top?24:0)+frame,-68,-14,136,28)
+     })
      else layer(0,y,0,open,open,()=>shape('M-52 0Q0 22 52 0',col,4))
    }
    door(bottom,'#55d5dd');door(top,'#ed8758')

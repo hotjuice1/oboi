@@ -1,12 +1,19 @@
 // One mounted character owns the stage and its input at a time.
 ;(()=>{
  const root=document.documentElement,choice=$('mascot-choice')
+ // Local PixelFX atlas. Both characters use their existing scene clocks.
+ const atlas=new Image()
+ atlas.src='pixelfx/atlas.png?v=1'
+ function effect(ctx,frame,x,y,w,h){
+   if(!atlas.naturalWidth)return
+   ctx.drawImage(atlas,frame%8*136,Math.floor(frame/8)*84,w,h,x,y,w,h)
+ }
  let unmount
  function select(kind){
    endPeek()
    unmount?.()
    root.dataset.mascot=choice.value=kind
-   unmount=kind==='frog'?mountFrog():mountCat()
+   unmount=kind==='frog'?mountFrog():mountCat(effect)
  }
  choice.addEventListener('change',()=>{
    select(choice.value)
@@ -72,6 +79,8 @@
      const breathe=motion.matches?0:Math.round(Math.sin(elapsed/450))
      const y=Math.round(2-5*hop)+(pose===17?3:scene==='sleep'?4+breathe:0)
      ctx.clearRect(0,0,canvas.width,48)
+     // Touchdown starts on the first tucked pose after the airborne frames.
+     if(scene==='hop'&&i>=8)effect(ctx,96+i-8,x-30,25,60,24)
      if(mirror){ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1)}
      ctx.drawImage(sheet,pose%6*48,Math.floor(pose/6)*48,48,48,x-24,y,48,48)
      if(mirror)ctx.restore()
@@ -79,6 +88,8 @@
        ctx.fillStyle='#ee689d'
        for(const side of [-1,1]){
          const a=x+side*(16+Math.round(3*Math.sin(i/4))),b=22-i
+         const age=i-(side<0?0:2)
+         if(age>=0&&age<12)effect(ctx,100+age,a-10,b-8,20,20)
          for(const [j,row] of ['01010','11111','11111','01110','00100'].entries())
            for(let k=0;k<5;k++)if(row[k]==='1')ctx.fillRect(a+k-2,b+j,1,1)
        }
