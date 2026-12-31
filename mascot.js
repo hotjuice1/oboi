@@ -28,9 +28,13 @@
    const ctx=canvas.getContext('2d'),sheet=new Image()
    const controller=new AbortController(),options={signal:controller.signal}
    const motion=matchMedia('(prefers-reduced-motion: reduce)')
-   // The 6×10 local atlas contains poses rendered from Frog_LowPoly.glb.
+   // The 6×13 local atlas contains poses rendered from Frog_LowPoly.glb.
    const clips={
      wave:[8,9,10,11,12,13,48,48,48,49,50,51,52,53,53,54,55,56,57,52,57,58,59,8],
+     // Poses follow the 32-frame rows of the local PixelFX sheet.
+     firefly:[0,5,6,7,7,6,6,5,0,66,67,68,69,70,71,69,68,66,2,3,4,4,3,3,4,4,3,2,8,1,1,0],
+     plane:[0,2,3,4,4,3,2,72,73,74,75,75,75,75,75,75,74,73,72,5,6,7,7,6,5,0,47,1,24,25,24,0],
+     bloom:[0,0,2,3,3,60,61,62,63,64,65,65,64,63,64,65,63,61,8,66,68,76,76,77,77,65,63,61,8,1,24,0],
      blink:[1,1],look:[2,3,4,4,3,2,0,5,6,7,7,6,5],
      stretch:[47,47,28,29,30,31,32,33,33,33,33,32,32,31,30,29,28,0],
      step:[34,35,36,37,38,45,38,37,36,35,34,0],
@@ -43,10 +47,22 @@
    // Ease into a breath, pause at the top, then settle before the next gesture.
    const breath=[0,24,25,26,27,27,27,26,25,24,0,0,0]
    const gestures=['look','curious','step','stretch']
-   let interval,mirror=false,previous
+   const props=new Image()
+   props.src='pixelfx/pond.png?v=1'
+   const stories=['firefly','plane','bloom']
+   let pending=[],interval,mirror=false,previous,firstStory,lastStory
    function nextRest(){
      if(++rests>=8)return play('sleep')
      const r=Math.random()
+     // Leave a few quiet breaths between stories and see all three before repeating.
+     if(rests===1)firstStory=2+Math.floor(Math.random()*2)
+     if(!hand&&props.naturalWidth&&(rests===firstStory||rests===firstStory+4)){
+       if(!pending.length)pending=stories.slice()
+       const choices=pending.filter(name=>name!==lastStory)
+       lastStory=choices[Math.floor(Math.random()*choices.length)]
+       pending.splice(pending.indexOf(lastStory),1)
+       return play(lastStory)
+     }
      if(r<.08)return play('bubbles')
      if(r<.48)return play('blink')
      const choices=gestures.filter(name=>name!==previous)
@@ -92,7 +108,8 @@
    function draw(){
      if(!loaded||!visible||document.hidden||options.signal.aborted)return
      const elapsed=performance.now()-start
-     const frameMs=scene==='wave'?64:90
+     const story=stories.indexOf(scene)
+     const frameMs=story>=0?80:scene==='wave'?64:90
      const clip=clips[scene],i=Math.floor(elapsed/frameMs)
      if(clip&&scene!=='sleep'&&i>=clip.length)return play('idle')
      let pose=clip?.[i]??clip?.[0]??0
@@ -112,7 +129,9 @@
      if(mirror){ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1)}
      ctx.drawImage(sheet,pose%6*48,Math.floor(pose/6)*48,48,48,x-24,y,48,48)
      if(mirror)ctx.restore()
-     if(scene==='wave'){
+     if(story>=0){
+       ctx.drawImage(props,i%8*64,(story*4+Math.floor(i/8))*48,64,48,x-32,0,64,48)
+     }else if(scene==='wave'){
        butterfly(x,i)
      }else if(scene==='love'){
        ctx.fillStyle='#ee689d'
@@ -204,7 +223,7 @@
    motion.addEventListener('change',resume,options)
    sheet.onload=()=>{loaded=true;play('wave')}
    sheet.onerror=()=>notice('Не удалось загрузить лягушонка')
-   sheet.src='frog.png?v=3'
+   sheet.src='frog.png?v=4'
    return ()=>{
      cancel();clearTimeout(timer);controller.abort()
      viewport.disconnect();size.disconnect()

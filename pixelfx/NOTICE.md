@@ -15,3 +15,6 @@ https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f282
 (arcane/portal, arcane/rune-circle, water/splash, pickups/collect-burst, impacts/heavy-landing without cracks or rocks).
 Cropped, recolored, downsampled and palette-indexed for the mascot canvases.
 No gallery font, actor, or runtime is bundled.
+
+pond.png combines adapted frames from weather/fireflies and nature/healing-bloom
+with a custom paper plane and PixelFX core sparkle trails from the same revision.

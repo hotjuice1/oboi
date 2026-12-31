@@ -1,9 +1,10 @@
-const cacheName='oboi-v5.71'
+const cacheName='oboi-v5.72'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
- await cache.addAll(['./','./index.html','./icon.svg?v=16','./kitten-180.png','./kitten-192.png','./kitten-512.png','./app.webmanifest','./air.css?v=frog1','./desktop.css?v=17','./cat.js?v=fx3','./mascot.js?v=6','./frog.png?v=3','./pdf.js?v=6','./lunch-rain.js?v=1'])
+ await cache.addAll(['./','./index.html','./icon.svg?v=16','./kitten-180.png','./kitten-192.png','./kitten-512.png','./app.webmanifest','./air.css?v=frog1','./desktop.css?v=17','./cat.js?v=fx3','./mascot.js?v=7','./frog.png?v=4','./pdf.js?v=6','./lunch-rain.js?v=1'])
  // Optional artwork must never block installation.
  await cache.add('./pixelfx/atlas.png?v=2').catch(()=>{})
+ await cache.add('./pixelfx/pond.png?v=1').catch(()=>{})
  await cache.add('./guests.json').catch(()=>{})
  await self.skipWaiting()
 })()))

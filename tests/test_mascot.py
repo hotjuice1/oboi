@@ -70,6 +70,20 @@ with sync_playwright() as pw:
     page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
     page.tap("#frog")
     expect(frog).to_have_attribute("data-scene","hop")
+    # Exercise each story offline. A tap must interrupt even the FX peak.
+    page.evaluate("Math.random = () => .1")
+    for story in ("firefly", "plane", "bloom", "firefly"):
+        page.clock.fast_forward(1800)
+        page.clock.fast_forward(5500)
+        expect(frog).to_have_attribute("data-scene","blink")
+        page.clock.fast_forward(300)
+        page.clock.fast_forward(5500)
+        expect(frog).to_have_attribute("data-scene",story)
+        page.clock.run_for(960)
+        expect(cat).to_have_count(0)
+        page.tap("#frog")
+        expect(frog).to_have_attribute("data-scene","hop")
+    page.evaluate("Math.random = window.realRandom")
     page.evaluate("location.hash='cat=1'")
     for _ in range(20):
         page.clock.fast_forward(6000)
