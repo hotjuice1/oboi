@@ -28,9 +28,9 @@
    const ctx=canvas.getContext('2d'),sheet=new Image()
    const controller=new AbortController(),options={signal:controller.signal}
    const motion=matchMedia('(prefers-reduced-motion: reduce)')
-   // The 6×8 local atlas contains poses rendered from Frog_LowPoly.glb.
+   // The 6×10 local atlas contains poses rendered from Frog_LowPoly.glb.
    const clips={
-     wave:[8,9,10,11,12,13,12,11,10,11,12,13,12,11,10,9,8],
+     wave:[8,9,10,11,12,13,48,48,48,49,50,51,52,53,53,54,55,56,57,52,57,58,59,8],
      blink:[1,1],look:[2,3,4,4,3,2,0,5,6,7,7,6,5],
      stretch:[47,47,28,29,30,31,32,33,33,33,33,32,32,31,30,29,28,0],
      step:[34,35,36,37,38,45,38,37,36,35,34,0],
@@ -62,10 +62,38 @@
      start=performance.now()
      draw()
    }
+   // The butterfly rests on the raised hand before taking off on the upswing.
+   const flight=[[-30,13],[-27,15],[-24,16],[-21,16],[-19,18],[-17,21],
+     [-15,24],[-15,24],[-15,24],[-15,25],[-15,26],[-16,22],[-19,17],
+     [-22,13],[-23,9],[-22,6],[-20,3],[-17,0],[-13,-3]]
+   function butterfly(x,i){
+     if(i>=flight.length)return
+     const [dx,y]=flight[i],a=x+dx
+     const spread=[4,3,1,2][i%4]
+     for(const side of [-1,1]){
+       for(let j=1;j<=spread;j++){
+         const u=a+side*j,top=y-1-Math.ceil(j/2)
+         ctx.fillStyle='#a43770'
+         ctx.fillRect(u,top,1,y-top+1)
+         ctx.fillStyle='#ff849a'
+         ctx.fillRect(u,top+1,1,y-top)
+         if(j<spread){
+           ctx.fillStyle='#eb586d'
+           ctx.fillRect(u,y+1,1,j===2?2:1)
+         }
+       }
+       ctx.fillStyle='#ffdf86'
+       ctx.fillRect(a+side,y,1,1)
+       if(spread>2)ctx.fillRect(a+3*side,y-2,1,1)
+     }
+     ctx.fillStyle='#56335d'
+     ctx.fillRect(a,y-1,1,4)
+   }
    function draw(){
      if(!loaded||!visible||document.hidden||options.signal.aborted)return
      const elapsed=performance.now()-start
-     const clip=clips[scene],i=Math.floor(elapsed/90)
+     const frameMs=scene==='wave'?64:90
+     const clip=clips[scene],i=Math.floor(elapsed/frameMs)
      if(clip&&scene!=='sleep'&&i>=clip.length)return play('idle')
      let pose=clip?.[i]??clip?.[0]??0
      if(scene==='idle'&&!motion.matches){
@@ -84,16 +112,8 @@
      if(mirror){ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1)}
      ctx.drawImage(sheet,pose%6*48,Math.floor(pose/6)*48,48,48,x-24,y,48,48)
      if(mirror)ctx.restore()
-     if(scene==='wave'&&pose>=11){
-       // Short stepped strokes follow the two outward sweeps of the hand.
-       const age=i<8?i-3:i-9
-       const a=x-19-Math.min(age,3),b=28-Math.min(age,3)*2
-       ctx.fillStyle='#349fba'
-       ctx.fillRect(a,b,1,3);ctx.fillRect(a+1,b-2,1,2);ctx.fillRect(a+1,b+3,1,2)
-       if(age>0&&age<4){
-         ctx.fillStyle='#85e4e1'
-         ctx.fillRect(a-3,b-1,1,5);ctx.fillRect(a-2,b-3,1,2);ctx.fillRect(a-2,b+4,1,2)
-       }
+     if(scene==='wave'){
+       butterfly(x,i)
      }else if(scene==='love'){
        ctx.fillStyle='#ee689d'
        for(const side of [-1,1]){
@@ -140,7 +160,7 @@
        }
      }
      if(motion.matches)return
-     timer=setTimeout(draw,scene==='idle'?Math.ceil(interval):scene==='sleep'?350:90)
+     timer=setTimeout(draw,scene==='idle'?Math.ceil(interval):scene==='sleep'?350:frameMs)
    }
    function cancel(){
      clearTimeout(hold);hand=null
@@ -184,7 +204,7 @@
    motion.addEventListener('change',resume,options)
    sheet.onload=()=>{loaded=true;play('wave')}
    sheet.onerror=()=>notice('Не удалось загрузить лягушонка')
-   sheet.src='frog.png?v=2'
+   sheet.src='frog.png?v=3'
    return ()=>{
      cancel();clearTimeout(timer);controller.abort()
      viewport.disconnect();size.disconnect()
