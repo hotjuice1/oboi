@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     expect(page.locator("#pet,#scene,#cat-lunch-bubble,#shake-toggle")).to_have_count(0)
     expect(page.locator("#kitten")).to_be_hidden()
     page.tap("#frog")
-    expect(frog).to_have_attribute("data-scene","hop")
+    expect(frog).to_have_attribute("data-scene","twins")
     choice.select_option("cat")
     expect(frog).to_have_count(0)
     expect(cat).to_have_count(1)
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     expect(frog).to_have_attribute("data-scene","stretch")
     page.evaluate("Math.random = window.realRandom")
     page.tap("#frog")
-    expect(frog).to_have_attribute("data-scene","hop")
+    expect(frog).to_have_attribute("data-scene","twins")
     page.emulate_media(reduced_motion="reduce")
     expect(frog).to_have_attribute("data-scene","idle")
     frame = frog.locator("canvas").evaluate("c=>c.toDataURL()")
@@ -68,25 +68,20 @@ with sync_playwright() as pw:
     assert frog.locator("canvas").evaluate("c=>c.toDataURL()") == frame
     page.emulate_media(reduced_motion="no-preference")
     page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
-    page.tap("#frog")
-    expect(frog).to_have_attribute("data-scene","hop")
-    # Exercise each story offline. A tap must interrupt even the FX peak.
-    page.evaluate("Math.random = () => .1")
-    for story in ("firefly", "plane", "bloom", "firefly"):
-        page.clock.fast_forward(1800)
-        page.clock.fast_forward(5500)
-        expect(frog).to_have_attribute("data-scene","blink")
-        page.clock.fast_forward(300)
-        page.clock.fast_forward(5500)
-        expect(frog).to_have_attribute("data-scene",story)
-        page.clock.run_for(960)
-        expect(cat).to_have_count(0)
+    # Taps advance the sequence offline, including during another scene.
+    for story in ("firefly", "ufo", "hop", "twins"):
         page.tap("#frog")
-        expect(frog).to_have_attribute("data-scene","hop")
-    page.evaluate("Math.random = window.realRandom")
+        expect(frog).to_have_attribute("data-scene",story)
+        frame = frog.locator("canvas").evaluate("c=>c.toDataURL()")
+        page.clock.run_for(640)
+        assert frog.locator("canvas").evaluate("c=>c.toDataURL()") != frame
+        expect(cat).to_have_count(0)
+    page.clock.fast_forward(3500)
+    expect(frog).to_have_attribute("data-scene","idle")
     page.evaluate("location.hash='cat=1'")
     for _ in range(20):
         page.clock.fast_forward(6000)
+        assert frog.get_attribute("data-scene") not in ("twins", "firefly", "ufo")
     expect(frog).to_have_attribute("data-scene","sleep")
     expect(cat).to_have_count(0)
     expect(page.locator("#visitor")).to_be_hidden()
