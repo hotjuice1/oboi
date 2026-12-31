@@ -793,6 +793,19 @@ function mountCat(effect){
            poly(['#67204b','#b33659','#e86169','#d44559','#943159','#5b254e'][j],0,-19,x,y,x+8,y-4,x+18,abs(j-2)*4)
          }
          tile(-1,-23,3,6,'#562542')
+         // Three raindrops bounce off the sloping canopy as it sways.
+         for(let j=0;j<3;j++){
+           const age=Math.floor((t-.39-j*.14)*seconds[id]*16)
+           if(age<0||age>=7)continue
+           const hit=[-28,17,36][j],rim=-19+abs(hit)*.56
+           if(age===0)tile(hit-1,rim-6,2,6,'#d2efff')
+           else for(const d of sides){
+             const h=d<0?10:14,u=age/7
+             const x=hit+d*(2+age*2),y=rim-4*h*u*(1-u)
+             tile(x,y,3,age<4?4:2,'#85c8ed')
+             if(age<5)tile(x,y,2,2,'#f6fcff')
+           }
+         }
        })
      })
      actor(p)
@@ -894,6 +907,17 @@ function mountCat(effect){
          trail.lineTo(X*cos(g.a)+Y*sin(g.a),Y*cos(g.a)-X*sin(g.a))
        }
        trail.lineTo(0,0);shape(trail,'#7acca94f')
+       // Sample the tip in the same local coordinates as the blade trail.
+       if((t>.31&&t<.48)||(t>.56&&t<.73)){
+         for(let j=1;j<=7;j++){
+           const u=t-j*.009
+           if(!((u>.31&&u<.41)||(u>.56&&u<.66)))continue
+           const tip=grip(u),r=tip.length+6+j%3*3
+           const X=tip.x+tip.dx-p.x-g.x+r*sin(tip.a),Y=tip.y-g.y-r*cos(tip.a)
+           const x=X*cos(g.a)+Y*sin(g.a),y=Y*cos(g.a)-X*sin(g.a)
+           tile(x,y,j<4?4:2,j<4?4:2,j<3?'#eeffff':'#53eada')
+         }
+       }
        tile(-2,-g.length-6,5,g.length,'#83d9db');tile(-3,-8,6,16,'#292141');tile(-6,-9,12,3,'#9b95b6')
      })
      shadow(p.x,p.y,1);actor(p);return
@@ -2000,6 +2024,23 @@ function mountCat(effect){
      if(left[2]>.01)paw(...left)
      if(right[2]>.01)paw(...right)
      if(id===18||id===13||id===19){
+       if(id===18){
+         for(const d of sides){
+           const age=Math.floor((t-(d<0?.14:.28))*seconds[id]*14)
+           if(age>=0&&age<11){
+             const y=d<0?-12-33*t:-8-35*t
+             const x=d<0?-54:53
+             layer(x,y,0,.8,.8,()=>effect(c,124+age,-38,-38,76,76))
+             // Keep the outer glint legible on the 0.34x header raster.
+             if(age>=2&&age<9){
+               const u=x+d*(10+age),v=y-age*2,r=age<6?6:3
+               tile(u-r,v-2,r*2,4,'#ff95cc')
+               tile(u-2,v-r,4,r*2,'#ffd5f0')
+               if(age<6)tile(u-2,v-2,4,4,'#fff8db')
+             }
+           }
+         }
+       }
        heart(-54,-12-33*t,a)
        heart(53,-8-35*t,.74*b)
      }

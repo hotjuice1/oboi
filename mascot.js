@@ -84,7 +84,17 @@
      if(mirror){ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1)}
      ctx.drawImage(sheet,pose%6*48,Math.floor(pose/6)*48,48,48,x-24,y,48,48)
      if(mirror)ctx.restore()
-     if(scene==='love'){
+     if(scene==='wave'&&pose>=11){
+       // Short stepped strokes follow the two outward sweeps of the hand.
+       const age=i<8?i-3:i-9
+       const a=x-19-Math.min(age,3),b=28-Math.min(age,3)*2
+       ctx.fillStyle='#349fba'
+       ctx.fillRect(a,b,1,3);ctx.fillRect(a+1,b-2,1,2);ctx.fillRect(a+1,b+3,1,2)
+       if(age>0&&age<4){
+         ctx.fillStyle='#85e4e1'
+         ctx.fillRect(a-3,b-1,1,5);ctx.fillRect(a-2,b-3,1,2);ctx.fillRect(a-2,b+4,1,2)
+       }
+     }else if(scene==='love'){
        ctx.fillStyle='#ee689d'
        for(const side of [-1,1]){
          const a=x+side*(16+Math.round(3*Math.sin(i/4))),b=22-i
